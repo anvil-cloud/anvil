@@ -874,3 +874,22 @@ errors, and a `Record` maps directly to a dict or map in Python and Go.
   the block back adopts the account from Suspended instead of failing on its
   email.
 - **Still open:** core-account marking, and init writing the core accounts.
+
+## Decision: core accounts by name; break glass and a small SCP baseline built (2026-11-30)
+
+- **Core accounts are known by fixed names** (`emergency`, `log-archive`,
+  `audit`, in Security). Damien found a `core: '…'` field annoying; a
+  separate block would take accounts out of their OU. Preview says which
+  account is which.
+- **The emergency account holds break glass only**: `protectBreakGlass`
+  denies everything except the `break-glass-*` users (sign in, own password
+  and MFA, switch into `OrganizationAccountAccessRole`) and root managing
+  those users. Its default VPCs are deleted. `anvil-org-automation` is
+  exempt so Org can keep its own setup there.
+- **Baseline kept small on purpose**: `protectAnvilRoles`,
+  `protectAccessRole`, `denyMemberRoot`, `denyRegionOptIn` at Root, `denyAll`
+  on Suspended. The first org already had AWS-console SCPs denying leaving
+  the org and restricting regions, so those weren't duplicated.
+- **Still open:** imported accounts' `OrganizationAccountAccessRole` (their
+  trust still names management), disabling `anvil-org-automation` on
+  removal now that break glass exists, and init writing the core accounts.

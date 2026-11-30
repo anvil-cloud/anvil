@@ -14,9 +14,9 @@ Part of the [Org design](README.md).
 | Hard stop: type `yes`, or `--yes-create-accounts` / `--yes-suspend-accounts` in CI | built |
 | Account quota check | built |
 | Readiness | partial: assume `anvil-org-automation` with backoff; no per-region checks, no separate `AccountReady` resource yet |
-| Removing a created account | partial: moved to Suspended, tagged `anvil:lifecycle=suspended`, released. `anvil-org-automation` is **not** disabled yet: until break glass exists it's the only way back in |
-| `OrganizationAccountAccessRole` (break glass) in created accounts | not built (break glass isn't) |
-| Core accounts written by init, and how Audit/Log Archive are marked | not built (open) |
+| Removing a created account | partial: moved to Suspended, tagged `anvil:lifecycle=suspended`, released. `anvil-org-automation` is **not** disabled yet (see Break glass build status) |
+| `OrganizationAccountAccessRole` (break glass) in created accounts | built (imported accounts: not yet) |
+| Core accounts, known by name (`emergency`, `log-archive`, `audit` in Security) | built; init doesn't write them yet |
 
 ### Starting layouts (anvil org init)
 
@@ -60,11 +60,9 @@ accounts (the log bucket in Log Archive, security services in Audit, shared
 networking in Network).
 
 - *Today* init writes OUs only, plus a commented example of a created and an
-  imported account. Account creation is built, but init doesn't write the
-  core accounts yet: how a core account is marked (so Org knows `audit` is
-  the delegated admin) is still open. Log Archive, Audit and Emergency
-  stay required: preview fails, saying what to add, if account creation is
-  in use without them.
+  imported account; it doesn't write the core accounts yet. Log Archive,
+  Audit and Emergency are required once Org creates any account: preview
+  fails, with the lines to add, without them.
 - Removing a written account follows the removal rule (see Removing an
   account); there's no tier to step down.
 
@@ -132,10 +130,15 @@ new Org({
 - **Naming is the user's.** Docs recommend `<workload>-<environment>`
   (`payments-prod`) and `sandbox-<name>`, which App linking then names
   directly; nothing enforces it.
-- **Core accounts** (Log Archive, Audit, Emergency) are written by init and
-  are ordinary entries in Security. How Org knows which one is Audit (a
-  marker field, fixed names, or a separate block) is decided when account
-  creation is built; preview fails with the line to add if one is missing.
+- **Core accounts are known by name**: `emergency`, `log-archive` and
+  `audit`, written in Security like any other account, with nothing extra.
+  Preview says which account it treats as which. Rules: all three are
+  required once Org creates any account; they must be in Security; they must
+  be created by Org (never imported, so nothing is already running in
+  them); and they can't be renamed, into or out of (`renamedFrom`). Chosen
+  over a `core: 'emergency'` field (one more thing to remember, on three
+  accounts only) and a separate top-level block (accounts would no longer
+  sit in their OU).
 - **Every entry carries `enable: true`**, created or imported, so every OU
   and account looks the same. Imports add `import: { accountId }` instead of
   being created (see Importing existing accounts).

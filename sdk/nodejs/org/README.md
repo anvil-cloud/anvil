@@ -27,7 +27,10 @@ org/
 └── notifications/    09-notifications (topic.ts, watch.ts)
 ```
 
-`ous/` and `accounts/` exist so far; the rest are added as each feature is built.
+`ous/`, `accounts/` (with `core.ts`, the core accounts by name) and
+`guardrails/` (the first baseline rules) exist so far; break glass's role is
+created by the `OrgAccount` provider resource. The rest are added as each
+feature is built.
 
 Custom resources with their own create/update/delete logic (like
 `OrgImportedAccount`) live in the Go provider (`provider/aws/org*/`), so all

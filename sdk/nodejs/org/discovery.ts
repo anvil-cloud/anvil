@@ -24,6 +24,8 @@ export function writeOrgSettings(ous: PlannedOu[], accounts: PlannedAccount[]): 
         ou: a.ou,
         kind: a.kind,
         ...(a.accountId ? { accountId: a.accountId } : {}),
+        ...(a.email ? { email: a.email } : {}),
+        ...(a.core ? { core: a.core } : {}),
         ...(a.renamedFrom ? { renamedFrom: a.renamedFrom } : {}),
       })),
     };

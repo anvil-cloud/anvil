@@ -4,6 +4,7 @@
 import { OrgConfig } from '../config';
 import { PlannedOu } from '../ous/plan';
 import { OrgAccountConfig } from './config';
+import { CoreAccount, markCoreAccounts } from './core';
 
 /** One account Org will manage. */
 export interface PlannedAccount {
@@ -23,6 +24,8 @@ export interface PlannedAccount {
   renamedFrom?: string;
   /** Tags for this account only (merged over the org-wide tags). */
   tags: Record<string, string>;
+  /** Which of Org's own jobs this account does, known by its name (see core.ts). */
+  core?: CoreAccount;
 }
 
 /** AWS: account names are 1-50 characters. */
@@ -166,5 +169,6 @@ export function planOrgAccounts(config: OrgConfig, ous: PlannedOu[]): PlannedAcc
         `Add Suspended: { enable: true } to ou.`
     );
   }
+  markCoreAccounts(planned);
   return planned;
 }

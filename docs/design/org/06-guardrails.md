@@ -4,6 +4,27 @@ Part of the [Org design](README.md).
 
 ## Guardrails
 
+**Built so far** (TypeScript SDK, `guardrails/` with one file per rule):
+a first, small baseline, always on, with nothing to configure.
+
+| Policy | Attached to | Rules |
+|---|---|---|
+| `anvil-baseline` | Root | `protectAnvilRoles`, `protectAccessRole`, `denyMemberRoot`, `denyRegionOptIn` |
+| `anvil-suspended` | Suspended | `denyAll` (except `OrganizationAccountAccessRole`) |
+| `anvil-break-glass` | emergency account | `protectBreakGlass` |
+
+- **`protectAnvilRoles` also exempts `OrganizationAccountAccessRole`**, not
+  only `anvil-org-automation`: the import bootstrap creates
+  `anvil-org-automation` through it, and it's break glass.
+- **`denyMemberRoot` skips the emergency account** (by
+  `aws:PrincipalAccount`); `protectBreakGlass` limits that root to managing
+  the `break-glass-*` users.
+- **Not built:** `allowedRegions` (orgs may already have a region SCP, as
+  the first org tested did), `denyIamUsers`, `protectSecurityServices`
+  (comes with CloudTrail), RCPs, declarative policies, the Prod/NonProd and
+  Sandbox rules, `run(ctx)` weakening, slot counting, and preview's
+  rule-by-rule listing (preview shows the policies as resources).
+
 | Tool | Controls | Example |
 |---|---|---|
 | SCP | What principals **in** your accounts can do | Nobody can stop CloudTrail |

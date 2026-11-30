@@ -787,6 +787,10 @@
     "anvil:aws:OrgAccount": {
       "description": "A member account created by an Anvil Org. Used by anvil.Org; deleting it never closes the account: it's moved to Suspended, tagged anvil:lifecycle=suspended and released.",
       "inputProperties": {
+        "breakGlassHome": {
+          "description": "This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.",
+          "type": "boolean"
+        },
         "deployerArns": {
           "description": "Exact IAM ARNs anvil-org-automation trusts (Org's deployers).",
           "items": {
@@ -796,6 +800,10 @@
         },
         "email": {
           "description": "Root email, used only at creation. AWS needs the root user to change it, so a later change here is ignored with a warning.",
+          "type": "string"
+        },
+        "emergencyAccountId": {
+          "description": "The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.",
           "type": "string"
         },
         "name": {
@@ -831,6 +839,10 @@
           "description": "ARN of anvil-org-automation in the account.",
           "type": "string"
         },
+        "breakGlassHome": {
+          "description": "Whether this is the emergency account.",
+          "type": "boolean"
+        },
         "deployerArns": {
           "description": "IAM ARNs anvil-org-automation trusts.",
           "items": {
@@ -840,6 +852,10 @@
         },
         "email": {
           "description": "The email in config.",
+          "type": "string"
+        },
+        "emergencyAccountId": {
+          "description": "The emergency account's ID.",
           "type": "string"
         },
         "name": {
@@ -5150,5 +5166,5 @@
       "type": "object"
     }
   },
-  "version": "0.1.29"
+  "version": "0.1.30"
 }

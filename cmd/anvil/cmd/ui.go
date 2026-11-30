@@ -290,6 +290,10 @@ type EventHandler struct {
 	// accounts are only distinguishable by name).
 	showNames bool
 
+	// cliPrefix is the command group in hints, e.g. "anvil org" for Org
+	// projects ("anvil" when empty).
+	cliPrefix string
+
 	// logFile is a full, unfiltered run log written to .anvil/<command>.log.
 	// Unlike stdout (which is summarised and TTY-gated), it captures every
 	// resource op and the raw diagnostic messages — including program
@@ -300,6 +304,13 @@ type EventHandler struct {
 type diagError struct {
 	urn     string
 	message string
+}
+
+func (h *EventHandler) cli() string {
+	if h.cliPrefix != "" {
+		return h.cliPrefix
+	}
+	return "anvil"
 }
 
 func NewEventHandler(verbose bool, command string) *EventHandler {
@@ -711,16 +722,18 @@ func (h *EventHandler) PrintSummary(stage string) {
 	fmt.Println()
 	switch h.command {
 	case "deploy":
+		hint := fmt.Sprintf("  Run `%s preview` to check for drift", h.cli())
 		if isTTY() {
-			fmt.Println(dim("  Run `anvil preview` to check for drift"))
+			fmt.Println(dim(hint))
 		} else {
-			fmt.Println("  Run `anvil preview` to check for drift")
+			fmt.Println(hint)
 		}
 	case "preview":
+		hint := fmt.Sprintf("  Run `%s deploy` to apply these changes", h.cli())
 		if isTTY() {
-			fmt.Println(dim("  Run `anvil deploy` to apply these changes"))
+			fmt.Println(dim(hint))
 		} else {
-			fmt.Println("  Run `anvil deploy` to apply these changes")
+			fmt.Println(hint)
 		}
 	case "destroy":
 		if isTTY() {

@@ -64,7 +64,12 @@ type Args struct {
 	OrgName       string            `pulumi:"orgName"`
 	Tags          map[string]string `pulumi:"tags,optional"`
 	DeployerArns  []string          `pulumi:"deployerArns"`
+	// Break glass. Empty when the org has no emergency account yet.
+	EmergencyAccountID string `pulumi:"emergencyAccountId,optional"`
+	BreakGlassHome     *bool  `pulumi:"breakGlassHome,optional"`
 }
+
+func (a Args) home() bool { return a.BreakGlassHome != nil && *a.BreakGlassHome }
 
 func (a *Args) Annotate(an infer.Annotator) {
 	an.Describe(&a.Name, "The account name. Changing it renames the account (account:PutAccountName).")
@@ -74,6 +79,8 @@ func (a *Args) Annotate(an infer.Annotator) {
 	an.Describe(&a.OrgName, "The Org project name, tagged on the account as anvil:org.")
 	an.Describe(&a.Tags, "Extra tags on the account.")
 	an.Describe(&a.DeployerArns, "Exact IAM ARNs anvil-org-automation trusts (Org's deployers).")
+	an.Describe(&a.EmergencyAccountID, "The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.")
+	an.Describe(&a.BreakGlassHome, "This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.")
 }
 
 // State is the resource output.
@@ -241,6 +248,28 @@ func setUp(ctx context.Context, cfg aws.Config, org *organizations.Client, id st
 	}
 	if _, err := orgaccount.EnsureAutomationRole(ctx, member, id, in.DeployerArns); err != nil {
 		return err
+	}
+
+	// Break glass: OrganizationAccountAccessRole, trusting only the emergency
+	// account's break-glass-* users.
+	emergencyID := in.EmergencyAccountID
+	if in.home() {
+		emergencyID = id
+	}
+	if emergencyID != "" {
+		if err := orgaccount.EnsureAccessRole(ctx, member, id, emergencyID); err != nil {
+			return err
+		}
+	}
+	// The emergency account holds nothing but break glass.
+	if in.home() {
+		notes, err := orgaccount.DeleteDefaultVPCs(ctx, member)
+		if err != nil {
+			return fmt.Errorf("account %s: deleting default VPCs: %w", in.Name, err)
+		}
+		for _, n := range notes {
+			p.GetLogger(ctx).Infof("%s: default VPC left in %s", in.Name, n)
+		}
 	}
 
 	// Renames run inside the account, so the org doesn't need trusted access
