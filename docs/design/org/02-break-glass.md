@@ -4,6 +4,23 @@ Part of the [Org design](README.md).
 
 ## Break glass
 
+**Built so far** (TypeScript SDK and `anvil:aws:OrgAccount`):
+
+| Piece | Status |
+|---|---|
+| `OrganizationAccountAccessRole` in every created account (emergency included), trust as below | built |
+| `protectBreakGlass` SCP on the emergency account | built. `anvil-org-automation` is exempt from it, so Org can keep its own setup there (its role, the break-glass role, removing default VPCs; alert rules later) |
+| Emergency account's default VPCs deleted | built, every region an SCP doesn't deny |
+| Preflight: break-glass users with MFA, with setup steps | built (warning, never fails the run) |
+| `protectAccessRole` at Root | built |
+| `OrganizationAccountAccessRole` in imported accounts | not yet: their existing role still trusts management |
+| Every use alerts | not built (needs CloudTrail) |
+| `centralRoot` | not built |
+
+The break-glass users need an identity policy too (an IAM user can't assume
+a role with trust alone): preflight's steps say to give each an inline
+policy allowing `sts:AssumeRole` on `role/OrganizationAccountAccessRole`.
+
 Break glass is how people still get in when everything else is broken. It
 follows AWS Well-Architected SEC03-BP03 ("Establish emergency access
 process"): the human credentials are created by hand and kept offline, the

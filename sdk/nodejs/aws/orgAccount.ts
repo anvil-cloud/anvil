@@ -43,6 +43,10 @@ export class OrgAccount extends pulumi.CustomResource {
      */
     declare public /*out*/ readonly automationRoleArn: pulumi.Output<string>;
     /**
+     * Whether this is the emergency account.
+     */
+    declare public readonly breakGlassHome: pulumi.Output<boolean | undefined>;
+    /**
      * IAM ARNs anvil-org-automation trusts.
      */
     declare public readonly deployerArns: pulumi.Output<string[]>;
@@ -50,6 +54,10 @@ export class OrgAccount extends pulumi.CustomResource {
      * The email in config.
      */
     declare public readonly email: pulumi.Output<string>;
+    /**
+     * The emergency account's ID.
+     */
+    declare public readonly emergencyAccountId: pulumi.Output<string | undefined>;
     /**
      * The account name.
      */
@@ -104,8 +112,10 @@ export class OrgAccount extends pulumi.CustomResource {
             if (args?.suspendedOuId === undefined && !opts.urn) {
                 throw new Error("Missing required property 'suspendedOuId'");
             }
+            resourceInputs["breakGlassHome"] = args?.breakGlassHome;
             resourceInputs["deployerArns"] = args?.deployerArns;
             resourceInputs["email"] = args?.email;
+            resourceInputs["emergencyAccountId"] = args?.emergencyAccountId;
             resourceInputs["name"] = args?.name;
             resourceInputs["orgName"] = args?.orgName;
             resourceInputs["ouId"] = args?.ouId;
@@ -117,8 +127,10 @@ export class OrgAccount extends pulumi.CustomResource {
         } else {
             resourceInputs["accountId"] = undefined /*out*/;
             resourceInputs["automationRoleArn"] = undefined /*out*/;
+            resourceInputs["breakGlassHome"] = undefined /*out*/;
             resourceInputs["deployerArns"] = undefined /*out*/;
             resourceInputs["email"] = undefined /*out*/;
+            resourceInputs["emergencyAccountId"] = undefined /*out*/;
             resourceInputs["name"] = undefined /*out*/;
             resourceInputs["orgName"] = undefined /*out*/;
             resourceInputs["ouId"] = undefined /*out*/;
@@ -136,6 +148,10 @@ export class OrgAccount extends pulumi.CustomResource {
  */
 export interface OrgAccountArgs {
     /**
+     * This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.
+     */
+    breakGlassHome?: pulumi.Input<boolean>;
+    /**
      * Exact IAM ARNs anvil-org-automation trusts (Org's deployers).
      */
     deployerArns: pulumi.Input<pulumi.Input<string>[]>;
@@ -143,6 +159,10 @@ export interface OrgAccountArgs {
      * Root email, used only at creation. AWS needs the root user to change it, so a later change here is ignored with a warning.
      */
     email: pulumi.Input<string>;
+    /**
+     * The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.
+     */
+    emergencyAccountId?: pulumi.Input<string>;
     /**
      * The account name. Changing it renames the account (account:PutAccountName).
      */

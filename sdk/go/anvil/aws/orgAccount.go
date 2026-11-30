@@ -20,10 +20,14 @@ type OrgAccount struct {
 	AccountId pulumi.StringOutput `pulumi:"accountId"`
 	// ARN of anvil-org-automation in the account.
 	AutomationRoleArn pulumi.StringOutput `pulumi:"automationRoleArn"`
+	// Whether this is the emergency account.
+	BreakGlassHome pulumi.BoolPtrOutput `pulumi:"breakGlassHome"`
 	// IAM ARNs anvil-org-automation trusts.
 	DeployerArns pulumi.StringArrayOutput `pulumi:"deployerArns"`
 	// The email in config.
 	Email pulumi.StringOutput `pulumi:"email"`
+	// The emergency account's ID.
+	EmergencyAccountId pulumi.StringPtrOutput `pulumi:"emergencyAccountId"`
 	// The account name.
 	Name pulumi.StringOutput `pulumi:"name"`
 	// The Org project name.
@@ -96,10 +100,14 @@ func (OrgAccountState) ElementType() reflect.Type {
 }
 
 type orgAccountArgs struct {
+	// This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.
+	BreakGlassHome *bool `pulumi:"breakGlassHome"`
 	// Exact IAM ARNs anvil-org-automation trusts (Org's deployers).
 	DeployerArns []string `pulumi:"deployerArns"`
 	// Root email, used only at creation. AWS needs the root user to change it, so a later change here is ignored with a warning.
 	Email string `pulumi:"email"`
+	// The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.
+	EmergencyAccountId *string `pulumi:"emergencyAccountId"`
 	// The account name. Changing it renames the account (account:PutAccountName).
 	Name string `pulumi:"name"`
 	// The Org project name, tagged on the account as anvil:org.
@@ -114,10 +122,14 @@ type orgAccountArgs struct {
 
 // The set of arguments for constructing a OrgAccount resource.
 type OrgAccountArgs struct {
+	// This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.
+	BreakGlassHome pulumi.BoolPtrInput
 	// Exact IAM ARNs anvil-org-automation trusts (Org's deployers).
 	DeployerArns pulumi.StringArrayInput
 	// Root email, used only at creation. AWS needs the root user to change it, so a later change here is ignored with a warning.
 	Email pulumi.StringInput
+	// The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.
+	EmergencyAccountId pulumi.StringPtrInput
 	// The account name. Changing it renames the account (account:PutAccountName).
 	Name pulumi.StringInput
 	// The Org project name, tagged on the account as anvil:org.
@@ -227,6 +239,11 @@ func (o OrgAccountOutput) AutomationRoleArn() pulumi.StringOutput {
 	return o.ApplyT(func(v *OrgAccount) pulumi.StringOutput { return v.AutomationRoleArn }).(pulumi.StringOutput)
 }
 
+// Whether this is the emergency account.
+func (o OrgAccountOutput) BreakGlassHome() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *OrgAccount) pulumi.BoolPtrOutput { return v.BreakGlassHome }).(pulumi.BoolPtrOutput)
+}
+
 // IAM ARNs anvil-org-automation trusts.
 func (o OrgAccountOutput) DeployerArns() pulumi.StringArrayOutput {
 	return o.ApplyT(func(v *OrgAccount) pulumi.StringArrayOutput { return v.DeployerArns }).(pulumi.StringArrayOutput)
@@ -235,6 +252,11 @@ func (o OrgAccountOutput) DeployerArns() pulumi.StringArrayOutput {
 // The email in config.
 func (o OrgAccountOutput) Email() pulumi.StringOutput {
 	return o.ApplyT(func(v *OrgAccount) pulumi.StringOutput { return v.Email }).(pulumi.StringOutput)
+}
+
+// The emergency account's ID.
+func (o OrgAccountOutput) EmergencyAccountId() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *OrgAccount) pulumi.StringPtrOutput { return v.EmergencyAccountId }).(pulumi.StringPtrOutput)
 }
 
 // The account name.

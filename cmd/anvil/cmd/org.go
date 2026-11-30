@@ -150,6 +150,7 @@ func runOrg(ctx context.Context, deploy bool) error {
 	}
 
 	// ── Accounts: permanent changes are listed, quota-checked and confirmed ──
+	checkBreakGlass(ctx, awsCfg, plan, st)
 	changes := planAccountChanges(plan, st)
 	printAccountChanges(changes)
 	if err := checkAccountQuota(ctx, awsCfg, len(changes.Create)); err != nil {
@@ -167,6 +168,7 @@ func runOrg(ctx context.Context, deploy bool) error {
 	}
 	handler := NewEventHandler(orgVerbose, command)
 	handler.showNames = true
+	handler.cliPrefix = "anvil org"
 	eventCh := make(chan events.EngineEvent)
 	go func() {
 		for event := range eventCh {

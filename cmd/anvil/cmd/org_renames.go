@@ -33,6 +33,8 @@ type orgPlanAccount struct {
 	Ou          string `json:"ou"`
 	Kind        string `json:"kind"` // "create" or "import"
 	AccountID   string `json:"accountId,omitempty"`
+	Email       string `json:"email,omitempty"`
+	Core        string `json:"core,omitempty"` // "emergency", "logArchive" or "audit"
 	RenamedFrom string `json:"renamedFrom,omitempty"`
 }
 

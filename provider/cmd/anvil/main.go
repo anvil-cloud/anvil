@@ -65,5 +65,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	p.Run(context.Background(), "anvil", "0.1.28")
+	p.Run(context.Background(), "anvil", "0.1.30")
 }

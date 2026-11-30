@@ -23,6 +23,14 @@
           "type": "array",
           "items": { "type": "string" },
           "description": "Exact IAM ARNs anvil-org-automation trusts (Org's deployers)."
+        },
+        "emergencyAccountId": {
+          "type": "string",
+          "description": "The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA."
+        },
+        "breakGlassHome": {
+          "type": "boolean",
+          "description": "This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted."
         }
       },
       "requiredInputs": ["name", "email", "ouId", "suspendedOuId", "orgName", "deployerArns"],
@@ -42,6 +50,8 @@
           "items": { "type": "string" },
           "description": "IAM ARNs anvil-org-automation trusts."
         },
+        "emergencyAccountId": { "type": "string", "description": "The emergency account's ID." },
+        "breakGlassHome": { "type": "boolean", "description": "Whether this is the emergency account." },
         "accountId": { "type": "string", "description": "The new account's ID." },
         "rootEmail": { "type": "string", "description": "The root email the account was created with." },
         "automationRoleArn": { "type": "string", "description": "ARN of anvil-org-automation in the account." }

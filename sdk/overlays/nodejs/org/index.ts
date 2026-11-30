@@ -7,11 +7,14 @@ import { planOrgOus } from './ous/plan';
 import { createOus } from './ous/create';
 import { planOrgAccounts } from './accounts/plan';
 import { createAccounts } from './accounts/create';
+import { planGuardrails } from './guardrails/plan';
+import { createGuardrails } from './guardrails/create';
 import { isDiscovery, writeOrgSettings } from './discovery';
 
 export * from './config';
 export { PlannedOu, planOrgOus } from './ous/plan';
 export { PlannedAccount, planOrgAccounts } from './accounts/plan';
+export { PlannedPolicy, planGuardrails } from './guardrails/plan';
 
 /**
  * Org manages an AWS Organization with secure defaults: the multi-account
@@ -19,10 +22,16 @@ export { PlannedAccount, planOrgAccounts } from './accounts/plan';
  * with `anvil org deploy`. Org never creates or deletes the organization
  * itself; create it in the console first, with all features enabled.
  *
- * Everything Org manages is listed in config: nothing is implied. Org
- * creates the listed OUs, creates the listed accounts (or imports existing
- * ones) and places each in its OU. `anvil org init` scaffolds the
- * recommended layout.
+ * Every OU and account Org manages is listed in config. Org creates the
+ * listed OUs, creates the listed accounts (or imports existing ones) and
+ * places each in its OU. On top, always:
+ * - break glass: OrganizationAccountAccessRole in every created account,
+ *   trusting only the `emergency` account's break-glass-* users;
+ * - baseline guardrails (SCPs): protectAnvilRoles, protectAccessRole,
+ *   denyMemberRoot and denyRegionOptIn at Root, denyAll on Suspended, and
+ *   protectBreakGlass on the emergency account.
+ * `emergency`, `log-archive` and `audit` in Security are Org's core accounts,
+ * known by name. `anvil org init` scaffolds the recommended layout.
  *
  * @example
  * ```typescript
@@ -60,6 +69,7 @@ export class Org {
     // discovery, before any AWS call.
     const plannedOus = planOrgOus(config);
     const plannedAccounts = planOrgAccounts(config, plannedOus);
+    const plannedPolicies = planGuardrails(plannedOus, plannedAccounts);
     writeOrgSettings(plannedOus, plannedAccounts);
     // Discovery only needs to know this is an Org; it never creates resources.
     if (isDiscovery()) return;
@@ -86,10 +96,17 @@ export class Org {
     });
 
     const ouIds = createOus(plannedOus, rootId, provider);
-    const accountIds = createAccounts(plannedAccounts, ouIds, project, config.defaults?.tags ?? {}, deployerArns);
+    const accounts = createAccounts(plannedAccounts, ouIds, project, config.defaults?.tags ?? {}, deployerArns);
+    const policyIds = createGuardrails(
+      plannedPolicies,
+      { rootId, ouIds, emergencyAccountId: accounts.emergencyAccountId },
+      provider
+    );
 
     this.ou = ouIds;
-    this.accounts = accountIds;
+    this.accounts = accounts.ids;
+    this.guardrails = policyIds;
+    this.emergencyAccountId = accounts.emergencyAccountId;
     this.orgId = orgId;
     this.rootId = rootId;
     this.managementAccountId = managementAccountId;
