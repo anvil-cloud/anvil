@@ -18,6 +18,14 @@ export interface Rule {
   /** One line: what it blocks. */
   blocks: string;
   statements(ctx: RuleContext): Record<string, unknown>[];
+  /**
+   * Its own SCP's name, for a rule that doesn't pack into its target's
+   * baseline policy (an opt-in rule the org may already have by hand, so it
+   * can be swapped one for one).
+   */
+  policy?: string;
+  /** Preview lines under the rule's name, as [label, text]. */
+  preview?: [string, string][];
 }
 
 /** Anvil's one exempt principal, by exact role name in every account. */

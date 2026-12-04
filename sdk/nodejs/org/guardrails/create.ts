@@ -31,7 +31,7 @@ class Guardrail extends pulumi.ComponentResource {
       {
         name: p.name,
         type: 'SERVICE_CONTROL_POLICY',
-        description: `Anvil Org baseline: ${p.rules.map((r) => r.name).join(', ')}. Managed by anvil org.`,
+        description: `Anvil Org ${p.rules.some((r) => r.policy !== undefined) ? 'guardrail' : 'baseline'}: ${p.rules.map((r) => r.name).join(', ')}. Managed by anvil org.`,
         content,
       },
       { parent: this, provider }

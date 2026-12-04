@@ -30,6 +30,8 @@ export { PlannedPolicy, planGuardrails } from './guardrails/plan';
  * - baseline guardrails (SCPs): protectAnvilRoles, protectAccessRole,
  *   denyMemberRoot and denyRegionOptIn at Root, denyAll on Suspended, and
  *   protectBreakGlass on the emergency account.
+ * `guardrails` turns on opt-in rules: today `allowedRegions` (its own SCP,
+ * anvil-allowed-regions, at Root).
  * `emergency`, `log-archive` and `audit` in Security are Org's core accounts,
  * known by name. `anvil org init` scaffolds the recommended layout.
  *
@@ -69,8 +71,8 @@ export class Org {
     // discovery, before any AWS call.
     const plannedOus = planOrgOus(config);
     const plannedAccounts = planOrgAccounts(config, plannedOus);
-    const plannedPolicies = planGuardrails(plannedOus, plannedAccounts);
-    writeOrgSettings(plannedOus, plannedAccounts);
+    const plannedPolicies = planGuardrails(plannedOus, plannedAccounts, config.guardrails);
+    writeOrgSettings(plannedOus, plannedAccounts, plannedPolicies);
     // Discovery only needs to know this is an Org; it never creates resources.
     if (isDiscovery()) return;
 
