@@ -5,11 +5,16 @@ import { AllowedRegionsConfig } from '../config';
  * Global services: their requests are signed as us-east-1 (or another fixed
  * region) whatever region the caller works in, so a plain region deny breaks
  * them. Always exempt; not configurable. Based on AWS's example region-deny
- * SCP and Control Tower's region deny, without the regional services those
- * exempt for convenience (kms, config, waf-regional, wafv2, acm, …): ACM and
- * WAFv2 are allowed in us-east-1 only, by the usEast1 settings.
+ * SCP and Control Tower's region deny, plus what the console needs to work
+ * from any region: sign-in and Identity Center, CloudWatch and CloudWatch
+ * Logs reads (CloudFront and billing metrics, CloudFront Function logs live
+ * in us-east-1), KMS, Config, Access Analyzer, Service Quotas and
+ * CloudShell. Log reads only: log-group writes outside `regions` stay denied
+ * (see UsEast1OnlyExemptLogGroups). ACM and WAFv2 are allowed in us-east-1
+ * only, by the usEast1 settings.
  */
 export const globalServiceActions = [
+  'access-analyzer:*',
   'account:*',
   'aws-marketplace:*',
   'aws-marketplace-management:*',
@@ -18,6 +23,13 @@ export const globalServiceActions = [
   'budgets:*',
   'ce:*',
   'cloudfront:*',
+  'cloudshell:*',
+  'cloudwatch:BatchGet*',
+  'cloudwatch:Describe*',
+  'cloudwatch:GenerateQuery',
+  'cloudwatch:Get*',
+  'cloudwatch:List*',
+  'config:*',
   'consolidatedbilling:*',
   'cur:*',
   'directconnect:*',
@@ -28,7 +40,18 @@ export const globalServiceActions = [
   'globalaccelerator:*',
   'health:*',
   'iam:*',
+  'identitystore:*',
+  'identitystore-auth:*',
   'invoicing:*',
+  'kms:*',
+  'logs:Describe*',
+  'logs:FilterLogEvents',
+  'logs:Get*',
+  'logs:List*',
+  'logs:StartLiveTail',
+  'logs:StartQuery',
+  'logs:StopLiveTail',
+  'logs:StopQuery',
   'networkmanager:*',
   'notifications:*',
   'notifications-contacts:*',
@@ -45,33 +68,48 @@ export const globalServiceActions = [
   's3:ListMultiRegionAccessPoints',
   's3:PutAccountPublicAccessBlock',
   'savingsplans:*',
+  'servicequotas:*',
   'shield:*',
+  'signin:*',
+  'sso:*',
+  'sso-directory:*',
+  'sso-oauth:*',
   'sts:*',
   'support:*',
   'supportapp:*',
   'supportplans:*',
   'sustainability:*',
+  'tag:GetResources',
   'tax:*',
   'trustedadvisor:*',
 ];
 
-/** What CloudFront-scope WAF needs from CloudWatch Logs in us-east-1. */
+/** What CloudFront-scope WAF needs from CloudWatch Logs in us-east-1, beyond the log reads every region gets. */
 const wafLogActions = [
-  'logs:*LogGroup', // Create, Delete, Tag, Untag, ListTags
+  'logs:CreateLogGroup',
+  'logs:DeleteLogGroup',
   'logs:*RetentionPolicy',
-  'logs:*Resource', // TagResource, UntagResource, ListTagsForResource
-  'logs:Describe*',
+  'logs:Tag*', // TagResource, TagLogGroup
+  'logs:Untag*',
   'logs:*LogDelivery',
-  'logs:ListLogDeliveries',
-  'logs:*ResourcePolic*',
-  'logs:Get*',
-  'logs:FilterLogEvents',
-  'logs:*Query',
+  'logs:*ResourcePolicy',
 ];
 /** What Lambda@Edge's execution role does to log its runs. */
 const edgeLogActions = ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents'];
-/** The log-group actions limited to the exempt log groups in us-east-1. */
-const logGroupWriteActions = ['logs:*LogGroup', 'logs:*RetentionPolicy', 'logs:*Resource', 'logs:CreateLogStream', 'logs:PutLogEvents'];
+/**
+ * The log-group writes limited to the exempt log groups in us-east-1. Writes
+ * only, named exactly: reads (Describe*, Get*, List*, …) are exempt
+ * everywhere and must not match here.
+ */
+const logGroupWriteActions = [
+  'logs:CreateLogGroup',
+  'logs:DeleteLogGroup',
+  'logs:*RetentionPolicy',
+  'logs:Tag*',
+  'logs:Untag*',
+  'logs:CreateLogStream',
+  'logs:PutLogEvents',
+];
 /** WAF only delivers to log groups named aws-waf-logs-*. */
 const wafLogGroups = 'arn:aws:logs:*:*:log-group:aws-waf-logs-*';
 /** Lambda@Edge logs to /aws/lambda/us-east-1.<function> in the region it ran in. */
@@ -219,7 +257,8 @@ export function allowedRegionsStatements(p: AllowedRegionsPlan): Record<string, 
 export function allowedRegionsPreview(p: AllowedRegionsPlan): [string, string][] {
   const lines: [string, string][] = [
     ['allow', p.regions.join(', ')],
-    ['exempt', 'global services (iam, organizations, sts, route53, cloudfront, support, billing, …)'],
+    ['exempt', 'global services (iam, organizations, sts, sso, signin, route53, cloudfront, support, billing, …)'],
+    ['', 'console reads (cloudwatch and logs reads), kms, config, access-analyzer, servicequotas, cloudshell'],
   ];
   if (p.regions.includes(usEast1)) {
     lines.push(['us-east-1', 'allowed (in regions): acm, waf and Lambda@Edge need no exemption']);

@@ -105,12 +105,59 @@ test('us-east-1 in regions: no us-east-1 statements, no edge-shaped denies', () 
   );
 });
 
-test('the global exemptions never include regional services', () => {
-  for (const a of ['kms:*', 'config:*', 'wafv2:*', 'waf-regional:*', 'acm:*', 'lambda:*', 'logs:*', 's3:*', 'ec2:*']) {
+test('the global exemptions: console needs in, regional data services and log writes out', () => {
+  for (const a of ['wafv2:*', 'waf-regional:*', 'acm:*', 'lambda:*', 'logs:*', 's3:*', 'ec2:*', 'cloudwatch:*', 'dynamodb:*']) {
     assert.ok(!globalServiceActions.includes(a), a);
   }
-  for (const a of ['iam:*', 'organizations:*', 'sts:*', 'route53:*', 'cloudfront:*', 'support:*']) {
+  for (const a of [
+    'iam:*', 'organizations:*', 'sts:*', 'route53:*', 'cloudfront:*', 'support:*',
+    'cloudwatch:BatchGet*', 'cloudwatch:Describe*', 'cloudwatch:Get*', 'cloudwatch:List*', 'cloudwatch:GenerateQuery',
+    'kms:*', 'config:*', 'access-analyzer:*', 'servicequotas:*', 'tag:GetResources', 'cloudshell:*',
+    'signin:*', 'sso:*', 'sso-oauth:*', 'sso-directory:*', 'identitystore:*', 'identitystore-auth:*',
+    'logs:Describe*', 'logs:Get*', 'logs:List*', 'logs:FilterLogEvents', 'logs:StartQuery', 'logs:StopQuery',
+    'logs:StartLiveTail', 'logs:StopLiveTail',
+  ]) {
     assert.ok(globalServiceActions.includes(a), a);
+  }
+  // Every log action exempted everywhere is a read.
+  for (const a of globalServiceActions.filter((a) => a.startsWith('logs:'))) {
+    assert.match(a, /^logs:(Describe|Get|List|FilterLogEvents|Start|Stop)/, a);
+    assert.doesNotMatch(a, /Create|Put|Delete|Tag|Associate/, a);
+  }
+});
+
+/** IAM action matching: case-insensitive, * matches anything. */
+function matches(pattern: string, action: string): boolean {
+  const re = new RegExp('^' + pattern.split('*').map((p) => p.replace(/[.+?^${}()|[\]\\]/g, '\\$&')).join('.*') + '$', 'i');
+  return re.test(action);
+}
+
+test('log reads in us-east-1 are not caught by the log-group write deny; writes still are', () => {
+  for (const cfg of [{ regions: ['ap-southeast-2'] }, { regions: ['ap-southeast-2'], usEast1: { lambdaEdge: true } }]) {
+    const d = doc(cfg);
+    const writes = sid(d, 'UsEast1OnlyExemptLogGroups')!;
+    const reads = [
+      'logs:DescribeLogGroups', 'logs:DescribeLogStreams', 'logs:GetLogEvents', 'logs:GetQueryResults',
+      'logs:ListTagsLogGroup', 'logs:ListTagsForResource', 'logs:FilterLogEvents', 'logs:StartQuery',
+      'logs:StopQuery', 'logs:StartLiveTail', 'logs:StopLiveTail',
+    ];
+    for (const a of reads) {
+      assert.ok(!writes.Action.some((p: string) => matches(p, a)), `${a} caught by the write deny`);
+      assert.ok(sid(d, 'UsEast1OnlyAnvilNeeds')!.NotAction.some((p: string) => matches(p, a)), `${a} not exempt in us-east-1`);
+      assert.ok(sid(d, 'DenyOutsideAllowedRegions')!.NotAction.some((p: string) => matches(p, a)), `${a} not exempt elsewhere`);
+    }
+    // Residency: storing logs in us-east-1 outside the exempt log groups stays denied.
+    for (const a of ['logs:CreateLogGroup', 'logs:CreateLogStream', 'logs:PutLogEvents', 'logs:PutRetentionPolicy', 'logs:TagResource']) {
+      assert.ok(writes.Action.some((p: string) => matches(p, a)), `${a} not limited to exempt log groups`);
+    }
+    assert.equal([writes.NotResource].flat()[0], 'arn:aws:logs:*:*:log-group:aws-waf-logs-*');
+    // ...and outside the regions (not us-east-1), log writes aren't exempt at all without lambdaEdge.
+    const outside = sid(d, 'DenyOutsideAllowedRegions')!.NotAction;
+    if (!cfg.usEast1) {
+      for (const a of ['logs:CreateLogGroup', 'logs:PutLogEvents']) {
+        assert.ok(!outside.some((p: string) => matches(p, a)), `${a} exempt outside regions`);
+      }
+    }
   }
 });
 
@@ -118,7 +165,8 @@ test('preview lines follow the design', () => {
   const lines = allowedRegions({ regions: ['ap-southeast-2'], usEast1: { lambdaEdge: true } }).preview!;
   const text = lines.map(([l, t]) => `${l} ${t}`).join('\n');
   assert.match(text, /^allow ap-southeast-2$/m);
-  assert.match(text, /^exempt global services \(iam, organizations, sts, route53, cloudfront, support/m);
+  assert.match(text, /^exempt global services \(iam, organizations, sts, sso, signin, route53, cloudfront, support/m);
+  assert.match(text, /console reads \(cloudwatch and logs reads\), kms, config/);
   assert.match(text, /^us-east-1 acm, waf \(aws-waf-logs-\* log groups only\)$/m);
   assert.match(text, /lambdaEdge on \(usEast1\.lambdaEdge: true\), edge-shaped only/);
   assert.match(text, /^logs \/aws\/lambda\/us-east-1\.\* in every region/m);
@@ -169,7 +217,12 @@ test('size: every region and every exemption fits, and oversize fails at plan ti
     'il-central-1', 'me-south-1', 'me-central-1', 'mx-central-1', 'sa-east-1',
   ];
   const size = policyDocument('anvil-allowed-regions', [allowedRegions({ regions: every, usEast1: { lambdaEdge: true } })], {}).length;
-  assert.ok(size < maxScpSize / 2, `${size} characters`);
+  assert.ok(size <= maxScpSize, `${size} characters`);
+  // Realistic configs (a few regions, every exemption) also fit the pre-2026 limit of 5,120.
+  for (const regions of [['ap-southeast-2', 'ap-northeast-1'], ['ap-southeast-2', 'ap-southeast-4', 'ap-northeast-1', 'eu-west-1']]) {
+    const s = policyDocument('anvil-allowed-regions', [allowedRegions({ regions, usEast1: { lambdaEdge: true } })], {}).length;
+    assert.ok(s <= 5120, `${regions.join(', ')}: ${s} characters`);
+  }
   const huge = { ...allowedRegions({ regions: ['eu-west-1'] }), statements: () => allowedRegionsStatements({ regions: Array(900).fill('eu-west-1'), acm: true, waf: true, lambdaEdge: false }) };
   assert.throws(() => policyDocument('anvil-allowed-regions', [huge], {}), /SCP anvil-allowed-regions \(allowedRegions\) is \d+ characters; AWS allows 10240\. Shorten its config/);
 });

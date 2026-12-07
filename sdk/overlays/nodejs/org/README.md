@@ -60,6 +60,11 @@ guardrails: {
 - **Replacing a hand-made region SCP:** region SCPs intersect, so a region
   must be allowed by every one that applies. Turn `allowedRegions` on with
   the same regions, deploy, then detach the console policy.
+- **Always exempt**, from every region: global services (IAM,
+  Organizations, STS, Route 53, CloudFront, Support, billing), sign-in and
+  Identity Center, CloudWatch and CloudWatch Logs reads, KMS, Config, Access
+  Analyzer, Service Quotas and CloudShell (`globalServiceActions` in
+  `rules/allowedRegions.ts`). Log writes are never exempt that way.
 - **WAF logs hold client IPs, URIs and headers** and CloudFront-scope WAF
   logs live in us-east-1. For data residency set `usEast1.waf: false` or keep
   WAF logging off.

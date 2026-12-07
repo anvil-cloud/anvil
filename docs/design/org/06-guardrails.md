@@ -27,9 +27,19 @@ a first, small baseline, always on, with nothing to configure.
   both means a region must be allowed by both; preview says so. No
   principal is exempt (see Anvil's exemption). It's built as designed
   below, with these details:
-  - The global `NotAction` list follows AWS's example and Control Tower
-    but leaves out the regional services they exempt for convenience
-    (`kms`, `config`, `waf-regional`, `wafv2`, `acm`, `fms`, `sso`).
+  - The global `NotAction` list follows AWS's example and Control Tower,
+    plus what the console needs from any region, so it can replace a
+    hand-made region SCP: sign-in and Identity Center (`signin`, `sso`,
+    `sso-oauth`, `sso-directory`, `identitystore`, `identitystore-auth`),
+    CloudWatch reads (`BatchGet*`, `Describe*`, `Get*`, `List*`,
+    `GenerateQuery`; CloudFront and billing metrics live in us-east-1),
+    CloudWatch Logs reads (`Describe*`, `Get*`, `List*`, `FilterLogEvents`,
+    `Start`/`StopQuery`, `Start`/`StopLiveTail`; CloudFront Function logs),
+    `kms`, `config`, `access-analyzer`, `servicequotas`, `tag:GetResources`
+    and `cloudshell`. It leaves out `waf-regional`, `wafv2`, `acm` and
+    `fms`. **Logs are reads only:** log-group writes outside `regions` stay
+    denied, and in us-east-1 `UsEast1OnlyExemptLogGroups` names its write
+    actions exactly so no read matches it (tested).
   - us-east-1 gets its own statements only when it isn't in `regions` and
     one of `acm`, `waf`, `lambdaEdge` is on. With us-east-1 in `regions`
     there are no edge-shaped denies (they'd break ordinary functions
@@ -41,9 +51,12 @@ a first, small baseline, always on, with nothing to configure.
   - Edge-shaped denies also cover `lambda:InvokeAsync` and
     `lambda:InvokeFunctionUrl`; VPC and layers are denied on
     `CreateFunction` and `UpdateFunctionConfiguration`.
-  - Size: 1.0k (acm, waf off) to 3.7k characters (`lambdaEdge` on), ~4.2k
-    with every region listed; checked at plan time against 10,240, so an
-    oversized policy fails preview before anything changes.
+  - Size: 1.4k (acm, waf off), 3.3k (default, two regions), 4.5k
+    (`lambdaEdge` on), 5.4k with every region and `lambdaEdge`. The global
+    list appears twice (outside the regions, and in us-east-1), so each
+    exemption costs about twice its length. Checked at plan time against
+    10,240, so an oversized policy fails preview before anything changes;
+    realistic configs also stay under the pre-2026 limit of 5,120.
   - Preview prints the rule's lines (allow / exempt / us-east-1 / logs /
     notes) before Pulumi's preview, `+` until the policy is in state.
   - *Still to confirm on a deploy:* the Lambda@Edge checks below, and the
