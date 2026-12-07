@@ -55,8 +55,18 @@ func resolveBackendForStage(stage string) string {
 		return defaultBackendURL
 	}
 
-	bucketName := resolveBucketName(stage, config.Project, sc.ID)
-	return fmt.Sprintf("s3://%s", bucketName)
+	return stageBackendURL(resolveBucketName(stage, config.Project, sc.ID), sc.Region)
+}
+
+// stageBackendURL is the s3:// backend URL for a stage's state bucket. It
+// names the bucket's region: without it Pulumi reaches the bucket through the
+// credentials' default region (AWS_REGION or the profile's), and fails with
+// BucketRegionError whenever that isn't the stage's region.
+func stageBackendURL(bucket, region string) string {
+	if region == "" {
+		return fmt.Sprintf("s3://%s", bucket)
+	}
+	return fmt.Sprintf("s3://%s?region=%s", bucket, region)
 }
 
 // resolveRegionForStage determines the AWS region for a specific stage.

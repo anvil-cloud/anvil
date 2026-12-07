@@ -173,3 +173,20 @@ func TestStateBucketFromBackend(t *testing.T) {
 		}
 	}
 }
+
+// A stage's backend URL names its bucket's region, so Pulumi reaches the bucket
+// even when the credentials' default region is another one.
+func TestStageBackendURL(t *testing.T) {
+	for _, c := range []struct{ bucket, region, want string }{
+		{"dev-anvil-state-app-abc123", "ap-northeast-1", "s3://dev-anvil-state-app-abc123?region=ap-northeast-1"},
+		{"dev-anvil-state-app-abc123", "", "s3://dev-anvil-state-app-abc123"},
+	} {
+		got := stageBackendURL(c.bucket, c.region)
+		if got != c.want {
+			t.Errorf("stageBackendURL(%q, %q) = %q, want %q", c.bucket, c.region, got, c.want)
+		}
+		if b := stateBucketFromBackend(got); b != c.bucket {
+			t.Errorf("stateBucketFromBackend(%q) = %q, want %q", got, b, c.bucket)
+		}
+	}
+}
