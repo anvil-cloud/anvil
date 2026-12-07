@@ -48,7 +48,8 @@ _utilities.register(
    "anvil:aws:SvelteKitSite": "SvelteKitSite",
    "anvil:aws:Vpc": "Vpc",
    "anvil:aws:VpcEndpoint": "VpcEndpoint",
-   "anvil:aws:Waf": "Waf"
+   "anvil:aws:Waf": "Waf",
+   "anvil:aws:WebFunction": "WebFunction"
   }
  },
  {
@@ -84,4 +85,6 @@ from .aws import queue_grants  # noqa: F401
 from .aws import event_bus_grants  # noqa: F401
 from .aws import dynamo_db_grants  # noqa: F401
 from .aws import kinesis_stream_grants  # noqa: F401
+from .aws import web_function_grants  # noqa: F401
+from .aws import svelte_kit_site_grants  # noqa: F401
 from .aws import dsql_grants  # noqa: F401

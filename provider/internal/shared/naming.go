@@ -15,6 +15,8 @@ var NameLimits = map[string]int{
 	"oac":             64,  // CloudFront origin access control (unique per account)
 	"lambda-oac":      64,  // CloudFront origin access control for a Lambda origin
 	"lambda":          64,  // Lambda function name
+	"web":             64,  // Lambda Web Function name
+	"web-oac":         64,  // CloudFront origin access control for a Web Function origin
 	"function":        64,  // GCP Cloud Function
 	"role":            64,  // IAM Role
 	"policy":          128, // IAM Policy

@@ -25,6 +25,7 @@ import (
 	awsvpc "github.com/anvil-cloud/anvil/provider/aws/vpc"
 	awsvpcEndpoint "github.com/anvil-cloud/anvil/provider/aws/vpcEndpoint"
 	awswaf "github.com/anvil-cloud/anvil/provider/aws/waf"
+	awswebfunction "github.com/anvil-cloud/anvil/provider/aws/webfunction"
 	gcpbucket "github.com/anvil-cloud/anvil/provider/gcp/bucket"
 	gcpfunction "github.com/anvil-cloud/anvil/provider/gcp/function"
 	awsorgAccount "github.com/anvil-cloud/anvil/provider/aws/orgAccount"
@@ -51,6 +52,7 @@ func main() {
 			infer.ComponentF(awsvpc.NewVpc),
 			infer.ComponentF(awsvpcEndpoint.NewVpcEndpoint),
 			infer.ComponentF(awswaf.NewWaf),
+			infer.ComponentF(awswebfunction.NewWebFunction),
 			infer.ComponentF(gcpbucket.NewBucket),
 			infer.ComponentF(gcpfunction.NewFunction),
 		).
@@ -65,5 +67,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	p.Run(context.Background(), "anvil", "0.1.30")
+	p.Run(context.Background(), "anvil", "0.1.31")
 }

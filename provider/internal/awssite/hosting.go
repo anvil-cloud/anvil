@@ -31,6 +31,12 @@ type HostingInputs struct {
 	// Hatch is the component's hatch map; Hosting reads its
 	// "responseHeadersPolicy" entry.
 	Hatch map[string]map[string]interface{}
+
+	// WebFunction selects the Web Function server origin instead of a Lambda
+	// Function URL: protection is "none" | "oac" (default "oac"), and the
+	// Function URL OAC and edge signer are not created. The origin creates its
+	// own OAC (see WebFunctionOrigin).
+	WebFunction bool
 }
 
 // Hosting is the shared hosting layer for every site component: server
@@ -69,7 +75,11 @@ func NewHosting(ctx *pulumi.Context, parent pulumi.Resource, name string, in Hos
 	logArgs := &pulumi.LogArgs{Resource: parent}
 
 	// ── Protection mode ──
-	resolved, err := ResolveProtection(in.Protection, in.Waf != nil, in.OriginProtection)
+	resolve := ResolveProtection
+	if in.WebFunction {
+		resolve = ResolveWebFunctionProtection
+	}
+	resolved, err := resolve(in.Protection, in.Waf != nil, in.OriginProtection)
 	if err != nil {
 		return nil, err
 	}
@@ -94,7 +104,7 @@ func NewHosting(ctx *pulumi.Context, parent pulumi.Resource, name string, in Hos
 	}
 
 	// ── Lambda OAC: CloudFront signs requests to the AWS_IAM Function URL ──
-	if IsIAMProtected(h.Mode) {
+	if IsIAMProtected(h.Mode) && !in.WebFunction {
 		h.lambdaOAC = &cloudfront.OriginAccessControl{}
 		err = ctx.RegisterResource("aws:cloudfront/originAccessControl:OriginAccessControl", name+"-lambda-oac", pulumi.Map{
 			"name":                          pulumi.String(OACName(ctx, name, "lambda-oac")),
@@ -119,7 +129,7 @@ func NewHosting(ctx *pulumi.Context, parent pulumi.Resource, name string, in Hos
 	}
 
 	// ── Edge signer (edge-oac) ──
-	if UsesEdgeSigner(h.Mode) {
+	if UsesEdgeSigner(h.Mode) && !in.WebFunction {
 		h.edgeSignerArn, err = SetupEdgeSigner(ctx, parent, name)
 		if err != nil {
 			return nil, err

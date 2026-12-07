@@ -1,0 +1,320 @@
+{
+  "resources": {
+    "anvil:aws:WebFunction": {
+      "isComponent": true,
+      "description": "WebFunction is a Node HTTP server on a Lambda Web Function behind CloudFront.",
+      "inputProperties": {
+        "bootCheck": {
+          "type": "boolean",
+          "description": "BootCheck starts the built server locally before upload, and fails the deploy if it doesn't listen within 10 s; Lambda would otherwise route all traffic to a server that crashes on startup. Your shell's environment is used, not environment. Turn it off for servers that can't start outside AWS. Default: true."
+        },
+        "dns": {
+          "description": "Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.",
+          "$ref": "#/types/anvil:aws:SiteDns"
+        },
+        "domain": {
+          "type": "string",
+          "description": "Domain is the hostname on prod stages, e.g. \"api.example.com\". Other stages insert the stage name just above the zone: \"api.\u003cstage\u003e.example.com\". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns)."
+        },
+        "entry": {
+          "type": "string",
+          "description": "Entry is the server's source file without an extension, relative to the project root, e.g. \"services/api/server\" for services/api/server.ts. The server must listen on PORT (set for you; see portPrelude) within 10 seconds."
+        },
+        "environment": {
+          "type": "object",
+          "description": "Environment variables for the server at runtime. Values accept plain strings and Outputs (e.g. table.name). 32 KB in total; names starting with AWS_ are reserved. Put secrets in Secrets Manager or SSM.",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "files": {
+          "type": "array",
+          "description": "Files are globs, relative to the project root, of runtime files to ship next to the bundle at the same relative paths, e.g. [\"templates/**/*.html\"]. Read them relative to process.cwd(). A glob matching nothing fails the build.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "format": {
+          "description": "Format is the bundle's module format: \"esm\" (default) or \"cjs\".",
+          "$ref": "#/types/anvil:aws:WebFunctionFormat"
+        },
+        "hatch": {
+          "type": "string",
+          "description": "Hatch overrides the underlying resources' properties. Keys: function, revision, endpoint, role, logGroup, codeBucket, distribution, responseHeadersPolicy."
+        },
+        "logRetention": {
+          "type": "string",
+          "description": "LogRetention is how long logs are kept: \"7d\" | \"30d\" | \"90d\" | \"1y\" | \"3y\" | \"6y\" | \"7y\". Default: \"30d\"."
+        },
+        "originProtection": {
+          "type": "boolean",
+          "description": "OriginProtection locks CloudFront to a CDN/proxy in front of it (Cloudflare, Fastly, Akamai, nginx, ...). Requests without the x-origin-secret header are rejected at the edge; configure the proxy to send it with the originSecret output as the value."
+        },
+        "performance": {
+          "description": "Performance sets scaling and throttling.",
+          "$ref": "#/types/anvil:aws:WebFunctionPerformance"
+        },
+        "portPrelude": {
+          "type": "boolean",
+          "description": "PortPrelude sets PORT from AWS_LAMBDA_HTTP_ENDPOINT before the server starts, so a server that listens on PORT works unchanged. Default: true."
+        },
+        "protection": {
+          "description": "Protection controls who can call the Web Function endpoint. \"oac\" (default): only this CloudFront distribution; every other caller, including IAM principals in the account, is denied. \"none\": the endpoint is public, so anyone who learns it can go around CloudFront and any WAF.",
+          "$ref": "#/types/anvil:aws:WebFunctionProtection"
+        },
+        "securityHeaders": {
+          "description": "SecurityHeaders configures the security headers CloudFront adds to every response. On by default; headers the app sets itself win.",
+          "$ref": "#/types/anvil:aws:SiteSecurityHeaders"
+        },
+        "sourceMaps": {
+          "type": "boolean",
+          "description": "SourceMaps ships index.js.map and turns on --enable-source-maps, so stack traces point at your source. Default: true."
+        },
+        "timeout": {
+          "type": "integer",
+          "description": "Timeout is the most a request may take, in seconds, 3–900. It also bounds a whole streamed response. CloudFront waits at most 60 s unless its origin response timeout quota is raised. Default: 30."
+        },
+        "waf": {
+          "description": "Waf attaches a WAF WebACL to the CloudFront distribution.",
+          "$ref": "#/types/anvil:aws:SiteWaf"
+        }
+      },
+      "requiredInputs": [
+        "entry"
+      ],
+      "properties": {
+        "cloudFrontDistributionId": {
+          "type": "string",
+          "description": "CloudFrontDistributionID is the distribution's ID."
+        },
+        "dnsRecords": {
+          "type": "string",
+          "description": "DNSRecords lists the DNS records for the domain (to add yourself under manual DNS)."
+        },
+        "endpointUrl": {
+          "type": "string",
+          "description": "EndpointURL is the Web Function endpoint itself. Under \"oac\" it only answers CloudFront."
+        },
+        "functionArn": {
+          "type": "string",
+          "description": "FunctionArn is the Web Function's ARN."
+        },
+        "functionName": {
+          "type": "string",
+          "description": "FunctionName is the Web Function's name."
+        },
+        "originSecret": {
+          "type": "string",
+          "description": "OriginSecret is the x-origin-secret header value to configure in the CDN/proxy. Secret. Only set when originProtection is on."
+        },
+        "roleArn": {
+          "type": "string",
+          "description": "RoleArn is the execution role; grants attach to it."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL is the public URL: the custom domain, or the CloudFront domain."
+        }
+      },
+      "required": [
+        "url",
+        "endpointUrl",
+        "functionName",
+        "functionArn",
+        "roleArn",
+        "cloudFrontDistributionId",
+        "dnsRecords",
+        "originSecret"
+      ]
+    }
+  },
+  "types": {
+    "anvil:aws:SiteCrossOriginOpenerPolicy": {
+      "description": "Cross-Origin-Opener-Policy: isolates the site's browser window from windows on other sites. Default: \"same-origin-allow-popups\".",
+      "enum": [
+        {
+          "description": "Isolated from other sites, but popups it opens (OAuth sign-in, payments) still work. Default.",
+          "name": "SameOriginAllowPopups",
+          "value": "same-origin-allow-popups"
+        },
+        {
+          "description": "Strict isolation. Breaks sign-in and payment popups that report back to the page.",
+          "name": "SameOrigin",
+          "value": "same-origin"
+        },
+        {
+          "description": "No Cross-Origin-Opener-Policy header.",
+          "name": "None",
+          "value": "none"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:SiteDns": {
+      "type": "object",
+      "description": "SiteDnsArgs controls where the site's DNS records are created. Only used when domain is set. Set at most one of route53, cloudflare or manual. Without any, Anvil uses Route53 when it finds a matching public hosted zone and falls back to manual otherwise. An existing record for a name the site needs fails the deploy; Anvil never overwrites it.",
+      "properties": {
+        "cloudflare": {
+          "description": "Cloudflare creates the records in the Cloudflare zone for the domain, using the API token in the CLOUDFLARE_API_TOKEN environment variable (needed on destroy too). The token needs Zone \u003e Zone \u003e Read and Zone \u003e DNS \u003e Edit on the zone, plus Zone \u003e Transform Rules \u003e Edit when originProtection is on.",
+          "$ref": "#/types/anvil:aws:SiteDnsCloudflare"
+        },
+        "manual": {
+          "type": "boolean",
+          "description": "Manual creates no DNS records; the dnsRecords output lists the records to add yourself, and the deploy waits until the certificate validates."
+        },
+        "route53": {
+          "description": "Route53 creates the records in the public hosted zone for the domain, in this AWS account or the account of roleArn. The deploy fails if there isn't one.",
+          "$ref": "#/types/anvil:aws:SiteDnsRoute53"
+        },
+        "zone": {
+          "type": "string",
+          "description": "Zone is the DNS zone the domain belongs to, e.g. \"example.com\". Default: the last two labels of domain. Set it for domains such as \"www.example.co.uk\"."
+        }
+      }
+    },
+    "anvil:aws:SiteDnsCloudflare": {
+      "type": "object",
+      "description": "SiteDnsCloudflareArgs configures Cloudflare DNS for a site.",
+      "properties": {
+        "proxied": {
+          "type": "boolean",
+          "description": "Proxied routes traffic through Cloudflare's proxy in front of CloudFront. Default: true. The zone's SSL/TLS mode must be \"Full (strict)\". Cloudflare's free certificate only covers one level of subdomain, so proxied names like \"www.\u003cstage\u003e.example.com\" need Advanced Certificate Manager with Total TLS; Anvil warns about them. While proxied, CloudFront still accepts requests sent to it directly unless originProtection is on."
+        }
+      }
+    },
+    "anvil:aws:SiteDnsRoute53": {
+      "type": "object",
+      "description": "SiteDnsRoute53Args configures Route53 DNS for a site.",
+      "properties": {
+        "roleArn": {
+          "type": "string",
+          "description": "RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials."
+        }
+      }
+    },
+    "anvil:aws:SiteFrameOptions": {
+      "description": "Whether other sites can embed this one in a frame (X-Frame-Options). Default: \"sameorigin\".",
+      "enum": [
+        {
+          "description": "Only pages on this site can frame it. Default.",
+          "name": "Sameorigin",
+          "value": "sameorigin"
+        },
+        {
+          "description": "No site can frame it, including this one.",
+          "name": "Deny",
+          "value": "deny"
+        },
+        {
+          "description": "No X-Frame-Options header — any site can embed it. Use only for sites meant to be embedded elsewhere.",
+          "name": "None",
+          "value": "none"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:SiteHsts": {
+      "type": "object",
+      "description": "SiteHstsArgs configures optional Strict-Transport-Security directives. Both are hard to undo — browsers remember them for the max-age (1 year).",
+      "properties": {
+        "includeSubDomains": {
+          "type": "boolean",
+          "description": "IncludeSubDomains applies HSTS to every subdomain of the site's domain. Default: false."
+        },
+        "preload": {
+          "type": "boolean",
+          "description": "Preload marks the domain as eligible for browsers' built-in HSTS preload list. Requires includeSubDomains. Default: false."
+        }
+      }
+    },
+    "anvil:aws:SiteSecurityHeaders": {
+      "type": "object",
+      "description": "SiteSecurityHeadersArgs configures the security headers CloudFront adds to every response. On by default: Strict-Transport-Security (1 year), X-Content-Type-Options: nosniff, X-Frame-Options: SAMEORIGIN, Referrer-Policy: strict-origin-when-cross-origin, a Permissions-Policy that turns off camera, microphone, geolocation, USB and Topics, and Cross-Origin-Opener-Policy: same-origin-allow-popups. A header your app sets itself always takes priority. Content-Security-Policy is not set — configure it in the framework (e.g. SvelteKit's kit.csp).",
+      "properties": {
+        "crossOriginOpenerPolicy": {
+          "description": "CrossOriginOpenerPolicy isolates the site's browser window from windows on other sites. \"same-origin-allow-popups\" (default): isolated, but popups it opens (OAuth sign-in, payments) still work. \"same-origin\": strict isolation — breaks sign-in and payment popups that report back. \"none\": no Cross-Origin-Opener-Policy header.",
+          "$ref": "#/types/anvil:aws:SiteCrossOriginOpenerPolicy"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Enabled turns the security headers on or off. Default: true."
+        },
+        "frameOptions": {
+          "description": "FrameOptions controls whether other sites can embed this one in a frame. \"sameorigin\" (default): only pages on this site. \"deny\": never. \"none\": no X-Frame-Options header — the site can be embedded anywhere.",
+          "$ref": "#/types/anvil:aws:SiteFrameOptions"
+        },
+        "hsts": {
+          "description": "Hsts adds optional Strict-Transport-Security directives.",
+          "$ref": "#/types/anvil:aws:SiteHsts"
+        },
+        "permissionsPolicy": {
+          "type": "string",
+          "description": "PermissionsPolicy is the Permissions-Policy header value: which browser features the site (and anything it embeds) may use. Default: \"camera=(), microphone=(), geolocation=(), usb=(), browsing-topics=()\". Set your own value to allow a feature, e.g. \"camera=(self), microphone=(self)\", or \"none\" to send no Permissions-Policy header."
+        }
+      }
+    },
+    "anvil:aws:SiteWaf": {
+      "type": "object",
+      "description": "SiteWafArgs attaches a WAF to the site. Composes freely with originProtection. While a WAF is attached, protection defaults to \"edge-oac\" so the server Function URL can't be used to bypass the WAF.",
+      "properties": {
+        "arn": {
+          "type": "string",
+          "description": "Arn is the ARN of a WAF WebACL with CLOUDFRONT scope (us-east-1). Pass waf.arn from an Anvil Waf component."
+        }
+      },
+      "required": [
+        "arn"
+      ]
+    },
+    "anvil:aws:WebFunctionFormat": {
+      "description": "The bundle's module format. Default: \"esm\".",
+      "enum": [
+        {
+          "description": "ES modules, with a require() shim for CommonJS dependencies. Default.",
+          "name": "Esm",
+          "value": "esm"
+        },
+        {
+          "description": "CommonJS.",
+          "name": "Cjs",
+          "value": "cjs"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:WebFunctionPerformance": {
+      "type": "object",
+      "description": "WebFunctionPerformanceArgs groups scaling and throttling.",
+      "properties": {
+        "maxConcurrency": {
+          "type": "integer",
+          "description": "MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64."
+        },
+        "maxEnvironments": {
+          "type": "integer",
+          "description": "MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap."
+        },
+        "rateLimit": {
+          "type": "integer",
+          "description": "RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit."
+        }
+      }
+    },
+    "anvil:aws:WebFunctionProtection": {
+      "description": "Who can call the Web Function endpoint. Default: \"oac\".",
+      "enum": [
+        {
+          "description": "Only this CloudFront distribution, signed with an OAC. Every other caller, including IAM principals in the account, is denied. Default.",
+          "name": "Oac",
+          "value": "oac"
+        },
+        {
+          "description": "Public endpoint. Anyone who learns it can call the server directly, bypassing CloudFront and any WAF or proxy.",
+          "name": "None",
+          "value": "none"
+        }
+      ],
+      "type": "string"
+    }
+  }
+}

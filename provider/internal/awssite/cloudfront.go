@@ -15,7 +15,9 @@ type CloudFrontArgs struct {
 	// Name is the component name, used to derive origin IDs.
 	Name string
 
-	// Bucket is the S3 bucket for static assets (S3 origin).
+	// Bucket is the S3 bucket for static assets (S3 origin). Nil means the
+	// distribution has no S3 origin: every request goes to the server
+	// (WebFunction).
 	Bucket *s3.Bucket
 
 	// OAC is the Origin Access Control for the S3 origin.
@@ -25,8 +27,14 @@ type CloudFrontArgs struct {
 	LambdaOriginDomain pulumi.StringOutput
 
 	// LambdaOAC is the Origin Access Control for the Lambda origin. Only set when
-	// the Function URL is IAM-protected; nil means the Lambda origin is unsigned.
+	// the Function URL (or Web Function endpoint) is IAM-protected; nil means
+	// the Lambda origin is unsigned.
 	LambdaOAC *cloudfront.OriginAccessControl
+
+	// OriginReadTimeout is how long CloudFront waits for the server origin to
+	// respond, in seconds (1–60 without a quota increase). Zero means
+	// CloudFront's default, 30.
+	OriginReadTimeout int
 
 	// Domain is the optional custom domain. Empty string means use the CloudFront default cert.
 	Domain string
@@ -83,6 +91,19 @@ func BuildCloudFrontArgs(args CloudFrontArgs) pulumi.Map {
 	if args.LambdaOAC != nil {
 		lambdaOrigin["originAccessControlId"] = args.LambdaOAC.ID()
 	}
+	if args.OriginReadTimeout > 0 {
+		lambdaOrigin["customOriginConfig"].(pulumi.Map)["originReadTimeout"] = pulumi.Int(args.OriginReadTimeout)
+	}
+
+	origins := pulumi.Array{}
+	if args.Bucket != nil {
+		origins = append(origins, pulumi.Map{
+			"domainName":            args.Bucket.BucketRegionalDomainName,
+			"originId":              pulumi.String(s3OriginID),
+			"originAccessControlId": args.OAC.ID(),
+		})
+	}
+	origins = append(origins, lambdaOrigin)
 
 	var viewerCertificate pulumi.Map
 	if args.Domain != "" {
@@ -103,14 +124,7 @@ func BuildCloudFrontArgs(args CloudFrontArgs) pulumi.Map {
 		"httpVersion":       pulumi.String("http2and3"),
 		"priceClass":        pulumi.String("PriceClass_100"),
 		"defaultRootObject": pulumi.String(""),
-		"origins": pulumi.Array{
-			pulumi.Map{
-				"domainName":            args.Bucket.BucketRegionalDomainName,
-				"originId":              pulumi.String(s3OriginID),
-				"originAccessControlId": args.OAC.ID(),
-			},
-			lambdaOrigin,
-		},
+		"origins":           origins,
 		// Default: all requests → Lambda (SSR).
 		"defaultCacheBehavior": pulumi.Map{
 			"targetOriginId":        pulumi.String(lambdaOriginID),

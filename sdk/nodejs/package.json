@@ -1,6 +1,6 @@
 {
   "name": "@anvil-cloud/sdk",
-  "version": "0.1.28",
+  "version": "0.1.31",
   "description": "Anvil — secure-by-default cloud infrastructure components",
   "homepage": "https://anvilcloud.dev",
   "repository": "https://github.com/anvil-cloud/anvil",
@@ -9,7 +9,7 @@
     "build": "tsc && cp package.json bin/"
   },
   "dependencies": {
-    "@pulumi/aws": "^7.21.0",
+    "@pulumi/aws": "^7.55.0",
     "@pulumi/gcp": "^9.0.0",
     "@pulumi/pulumi": "^3.0.0"
   },

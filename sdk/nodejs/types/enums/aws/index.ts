@@ -457,9 +457,25 @@ export const SiteProtection = {
 } as const;
 
 /**
- * Who can invoke the site's server Lambda Function URL. Default: "none", or "edge-oac" while a WAF is attached or origin protection is enabled. An explicit value always wins.
+ * Who can invoke the site's server. With compute "event": default "none", or "edge-oac" while a WAF is attached or origin protection is enabled. With compute "web": "oac" (default) or "none". An explicit value always wins.
  */
 export type SiteProtection = (typeof SiteProtection)[keyof typeof SiteProtection];
+
+export const SvelteKitSiteCompute = {
+    /**
+     * A Lambda function behind a Function URL, through the Lambda Web Adapter. Default.
+     */
+    Event: "event",
+    /**
+     * A Lambda Web Function running adapter-node's server as is. Protection is "oac" (default) or "none"; request bodies aren't limited to 1 MB. Only in regions with Web Functions (not ap-southeast-2 yet).
+     */
+    Web: "web",
+} as const;
+
+/**
+ * Where the site's server runs. Default: "event". Switching keeps the distribution, domain and DNS records; only the server is replaced.
+ */
+export type SvelteKitSiteCompute = (typeof SvelteKitSiteCompute)[keyof typeof SvelteKitSiteCompute];
 
 export const VpcNatType = {
     /**
@@ -505,3 +521,35 @@ export const WafScope = {
  * What a WAF protects.
  */
 export type WafScope = (typeof WafScope)[keyof typeof WafScope];
+
+export const WebFunctionFormat = {
+    /**
+     * ES modules, with a require() shim for CommonJS dependencies. Default.
+     */
+    Esm: "esm",
+    /**
+     * CommonJS.
+     */
+    Cjs: "cjs",
+} as const;
+
+/**
+ * The bundle's module format. Default: "esm".
+ */
+export type WebFunctionFormat = (typeof WebFunctionFormat)[keyof typeof WebFunctionFormat];
+
+export const WebFunctionProtection = {
+    /**
+     * Only this CloudFront distribution, signed with an OAC. Every other caller, including IAM principals in the account, is denied. Default.
+     */
+    Oac: "oac",
+    /**
+     * Public endpoint. Anyone who learns it can call the server directly, bypassing CloudFront and any WAF or proxy.
+     */
+    None: "none",
+} as const;
+
+/**
+ * Who can call the Web Function endpoint. Default: "oac".
+ */
+export type WebFunctionProtection = (typeof WebFunctionProtection)[keyof typeof WebFunctionProtection];

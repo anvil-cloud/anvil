@@ -18731,6 +18731,184 @@ func (o WafRateLimitArgsPtrOutput) WindowSeconds() pulumi.IntPtrOutput {
 	}).(pulumi.IntPtrOutput)
 }
 
+// WebFunctionPerformanceArgs groups scaling and throttling.
+type WebFunctionPerformance struct {
+	// MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+	MaxConcurrency *int `pulumi:"maxConcurrency"`
+	// MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+	MaxEnvironments *int `pulumi:"maxEnvironments"`
+	// RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+	RateLimit *int `pulumi:"rateLimit"`
+}
+
+// WebFunctionPerformanceInput is an input type that accepts WebFunctionPerformanceArgs and WebFunctionPerformanceOutput values.
+// You can construct a concrete instance of `WebFunctionPerformanceInput` via:
+//
+//	WebFunctionPerformanceArgs{...}
+type WebFunctionPerformanceInput interface {
+	pulumi.Input
+
+	ToWebFunctionPerformanceOutput() WebFunctionPerformanceOutput
+	ToWebFunctionPerformanceOutputWithContext(context.Context) WebFunctionPerformanceOutput
+}
+
+// WebFunctionPerformanceArgs groups scaling and throttling.
+type WebFunctionPerformanceArgs struct {
+	// MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+	MaxConcurrency pulumi.IntPtrInput `pulumi:"maxConcurrency"`
+	// MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+	MaxEnvironments pulumi.IntPtrInput `pulumi:"maxEnvironments"`
+	// RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+	RateLimit pulumi.IntPtrInput `pulumi:"rateLimit"`
+}
+
+func (WebFunctionPerformanceArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*WebFunctionPerformance)(nil)).Elem()
+}
+
+func (i WebFunctionPerformanceArgs) ToWebFunctionPerformanceOutput() WebFunctionPerformanceOutput {
+	return i.ToWebFunctionPerformanceOutputWithContext(context.Background())
+}
+
+func (i WebFunctionPerformanceArgs) ToWebFunctionPerformanceOutputWithContext(ctx context.Context) WebFunctionPerformanceOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WebFunctionPerformanceOutput)
+}
+
+func (i WebFunctionPerformanceArgs) ToWebFunctionPerformancePtrOutput() WebFunctionPerformancePtrOutput {
+	return i.ToWebFunctionPerformancePtrOutputWithContext(context.Background())
+}
+
+func (i WebFunctionPerformanceArgs) ToWebFunctionPerformancePtrOutputWithContext(ctx context.Context) WebFunctionPerformancePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WebFunctionPerformanceOutput).ToWebFunctionPerformancePtrOutputWithContext(ctx)
+}
+
+// WebFunctionPerformancePtrInput is an input type that accepts WebFunctionPerformanceArgs, WebFunctionPerformancePtr and WebFunctionPerformancePtrOutput values.
+// You can construct a concrete instance of `WebFunctionPerformancePtrInput` via:
+//
+//	        WebFunctionPerformanceArgs{...}
+//
+//	or:
+//
+//	        nil
+type WebFunctionPerformancePtrInput interface {
+	pulumi.Input
+
+	ToWebFunctionPerformancePtrOutput() WebFunctionPerformancePtrOutput
+	ToWebFunctionPerformancePtrOutputWithContext(context.Context) WebFunctionPerformancePtrOutput
+}
+
+type webFunctionPerformancePtrType WebFunctionPerformanceArgs
+
+func WebFunctionPerformancePtr(v *WebFunctionPerformanceArgs) WebFunctionPerformancePtrInput {
+	return (*webFunctionPerformancePtrType)(v)
+}
+
+func (*webFunctionPerformancePtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**WebFunctionPerformance)(nil)).Elem()
+}
+
+func (i *webFunctionPerformancePtrType) ToWebFunctionPerformancePtrOutput() WebFunctionPerformancePtrOutput {
+	return i.ToWebFunctionPerformancePtrOutputWithContext(context.Background())
+}
+
+func (i *webFunctionPerformancePtrType) ToWebFunctionPerformancePtrOutputWithContext(ctx context.Context) WebFunctionPerformancePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(WebFunctionPerformancePtrOutput)
+}
+
+// WebFunctionPerformanceArgs groups scaling and throttling.
+type WebFunctionPerformanceOutput struct{ *pulumi.OutputState }
+
+func (WebFunctionPerformanceOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WebFunctionPerformance)(nil)).Elem()
+}
+
+func (o WebFunctionPerformanceOutput) ToWebFunctionPerformanceOutput() WebFunctionPerformanceOutput {
+	return o
+}
+
+func (o WebFunctionPerformanceOutput) ToWebFunctionPerformanceOutputWithContext(ctx context.Context) WebFunctionPerformanceOutput {
+	return o
+}
+
+func (o WebFunctionPerformanceOutput) ToWebFunctionPerformancePtrOutput() WebFunctionPerformancePtrOutput {
+	return o.ToWebFunctionPerformancePtrOutputWithContext(context.Background())
+}
+
+func (o WebFunctionPerformanceOutput) ToWebFunctionPerformancePtrOutputWithContext(ctx context.Context) WebFunctionPerformancePtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WebFunctionPerformance) *WebFunctionPerformance {
+		return &v
+	}).(WebFunctionPerformancePtrOutput)
+}
+
+// MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+func (o WebFunctionPerformanceOutput) MaxConcurrency() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v WebFunctionPerformance) *int { return v.MaxConcurrency }).(pulumi.IntPtrOutput)
+}
+
+// MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+func (o WebFunctionPerformanceOutput) MaxEnvironments() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v WebFunctionPerformance) *int { return v.MaxEnvironments }).(pulumi.IntPtrOutput)
+}
+
+// RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+func (o WebFunctionPerformanceOutput) RateLimit() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v WebFunctionPerformance) *int { return v.RateLimit }).(pulumi.IntPtrOutput)
+}
+
+type WebFunctionPerformancePtrOutput struct{ *pulumi.OutputState }
+
+func (WebFunctionPerformancePtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WebFunctionPerformance)(nil)).Elem()
+}
+
+func (o WebFunctionPerformancePtrOutput) ToWebFunctionPerformancePtrOutput() WebFunctionPerformancePtrOutput {
+	return o
+}
+
+func (o WebFunctionPerformancePtrOutput) ToWebFunctionPerformancePtrOutputWithContext(ctx context.Context) WebFunctionPerformancePtrOutput {
+	return o
+}
+
+func (o WebFunctionPerformancePtrOutput) Elem() WebFunctionPerformanceOutput {
+	return o.ApplyT(func(v *WebFunctionPerformance) WebFunctionPerformance {
+		if v != nil {
+			return *v
+		}
+		var ret WebFunctionPerformance
+		return ret
+	}).(WebFunctionPerformanceOutput)
+}
+
+// MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+func (o WebFunctionPerformancePtrOutput) MaxConcurrency() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *WebFunctionPerformance) *int {
+		if v == nil {
+			return nil
+		}
+		return v.MaxConcurrency
+	}).(pulumi.IntPtrOutput)
+}
+
+// MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+func (o WebFunctionPerformancePtrOutput) MaxEnvironments() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *WebFunctionPerformance) *int {
+		if v == nil {
+			return nil
+		}
+		return v.MaxEnvironments
+	}).(pulumi.IntPtrOutput)
+}
+
+// RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+func (o WebFunctionPerformancePtrOutput) RateLimit() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *WebFunctionPerformance) *int {
+		if v == nil {
+			return nil
+		}
+		return v.RateLimit
+	}).(pulumi.IntPtrOutput)
+}
+
 func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*BucketAccelerateConfigurationHatchInput)(nil)).Elem(), BucketAccelerateConfigurationHatchArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*BucketAccelerateConfigurationHatchPtrInput)(nil)).Elem(), BucketAccelerateConfigurationHatchArgs{})
@@ -18918,6 +19096,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*WafOverridesPtrInput)(nil)).Elem(), WafOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WafRateLimitArgsInput)(nil)).Elem(), WafRateLimitArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*WafRateLimitArgsPtrInput)(nil)).Elem(), WafRateLimitArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WebFunctionPerformanceInput)(nil)).Elem(), WebFunctionPerformanceArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*WebFunctionPerformancePtrInput)(nil)).Elem(), WebFunctionPerformanceArgs{})
 	pulumi.RegisterOutputType(BucketAccelerateConfigurationHatchOutput{})
 	pulumi.RegisterOutputType(BucketAccelerateConfigurationHatchPtrOutput{})
 	pulumi.RegisterOutputType(BucketAclHatchOutput{})
@@ -19105,4 +19285,6 @@ func init() {
 	pulumi.RegisterOutputType(WafOverridesPtrOutput{})
 	pulumi.RegisterOutputType(WafRateLimitArgsOutput{})
 	pulumi.RegisterOutputType(WafRateLimitArgsPtrOutput{})
+	pulumi.RegisterOutputType(WebFunctionPerformanceOutput{})
+	pulumi.RegisterOutputType(WebFunctionPerformancePtrOutput{})
 }

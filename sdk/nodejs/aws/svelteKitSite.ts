@@ -30,6 +30,10 @@ export class SvelteKitSite extends pulumi.ComponentResource {
      * OriginSecret is the x-origin-secret header value to configure in the CDN/proxy. Secret. Stable across deploys. Only populated when originProtection is enabled.
      */
     declare public /*out*/ readonly originSecret: pulumi.Output<string | undefined>;
+    /**
+     * RoleArn is the server's execution role. Grants attach to it.
+     */
+    declare public /*out*/ readonly roleArn: pulumi.Output<string>;
     declare public /*out*/ readonly url: pulumi.Output<string | undefined>;
 
     /**
@@ -43,6 +47,7 @@ export class SvelteKitSite extends pulumi.ComponentResource {
         let resourceInputs: pulumi.Inputs = {};
         opts = opts || {};
         if (!opts.id) {
+            resourceInputs["compute"] = args?.compute;
             resourceInputs["dns"] = args?.dns;
             resourceInputs["domain"] = args?.domain;
             resourceInputs["environment"] = args?.environment;
@@ -59,6 +64,7 @@ export class SvelteKitSite extends pulumi.ComponentResource {
             resourceInputs["dnsRecords"] = undefined /*out*/;
             resourceInputs["functionName"] = undefined /*out*/;
             resourceInputs["originSecret"] = undefined /*out*/;
+            resourceInputs["roleArn"] = undefined /*out*/;
             resourceInputs["url"] = undefined /*out*/;
         } else {
             resourceInputs["bucketName"] = undefined /*out*/;
@@ -66,6 +72,7 @@ export class SvelteKitSite extends pulumi.ComponentResource {
             resourceInputs["dnsRecords"] = undefined /*out*/;
             resourceInputs["functionName"] = undefined /*out*/;
             resourceInputs["originSecret"] = undefined /*out*/;
+            resourceInputs["roleArn"] = undefined /*out*/;
             resourceInputs["url"] = undefined /*out*/;
         }
         opts = pulumi.mergeOptions(utilities.resourceOptsDefaults(), opts);
@@ -77,6 +84,10 @@ export class SvelteKitSite extends pulumi.ComponentResource {
  * The set of arguments for constructing a SvelteKitSite resource.
  */
 export interface SvelteKitSiteArgs {
+    /**
+     * Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
+     */
+    compute?: pulumi.Input<enums.aws.SvelteKitSiteCompute>;
     /**
      * Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
      */

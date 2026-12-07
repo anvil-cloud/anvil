@@ -45,10 +45,15 @@ export interface GrantTargetConfig {
   roleArnProperty: string;
   /** Python property name for IAM role ARN, e.g. "role_arn" */
   pyRoleArnProperty: string;
-  /** TS property for the security group on the target's ENIs, e.g. "securityGroupId" */
-  securityGroupIdProperty: string;
-  /** Python counterpart, e.g. "security_group_id" */
-  pySecurityGroupIdProperty: string;
+  /**
+   * TS property for the security group on the target's ENIs, e.g.
+   * "securityGroupId". Omit for targets that never run in a VPC (WebFunction):
+   * they get no grantSecurityGroupId, so grants through a VPC endpoint are
+   * rejected for them.
+   */
+  securityGroupIdProperty?: string;
+  /** Python counterpart, e.g. "security_group_id". Omit with securityGroupIdProperty. */
+  pySecurityGroupIdProperty?: string;
 }
 
 /**

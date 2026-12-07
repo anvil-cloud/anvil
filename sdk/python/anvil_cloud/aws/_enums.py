@@ -28,9 +28,12 @@ __all__ = [
     'SiteCrossOriginOpenerPolicy',
     'SiteFrameOptions',
     'SiteProtection',
+    'SvelteKitSiteCompute',
     'VpcNatType',
     'WafMode',
     'WafScope',
+    'WebFunctionFormat',
+    'WebFunctionProtection',
 ]
 
 
@@ -456,7 +459,7 @@ class SiteFrameOptions(_builtins.str, Enum):
 @pulumi.type_token("anvil:aws:SiteProtection")
 class SiteProtection(_builtins.str, Enum):
     """
-    Who can invoke the site's server Lambda Function URL. Default: "none", or "edge-oac" while a WAF is attached or origin protection is enabled. An explicit value always wins.
+    Who can invoke the site's server. With compute "event": default "none", or "edge-oac" while a WAF is attached or origin protection is enabled. With compute "web": "oac" (default) or "none". An explicit value always wins.
     """
     NONE = "none"
     """
@@ -469,6 +472,21 @@ class SiteProtection(_builtins.str, Enum):
     EDGE_OAC = "edge-oac"
     """
     Locked to CloudFront via IAM + OAC, with a Lambda@Edge function that adds the x-amz-content-sha256 header (AWS's documented approach). Nothing is needed in the app; request bodies over 1 MB are rejected.
+    """
+
+
+@pulumi.type_token("anvil:aws:SvelteKitSiteCompute")
+class SvelteKitSiteCompute(_builtins.str, Enum):
+    """
+    Where the site's server runs. Default: "event". Switching keeps the distribution, domain and DNS records; only the server is replaced.
+    """
+    EVENT = "event"
+    """
+    A Lambda function behind a Function URL, through the Lambda Web Adapter. Default.
+    """
+    WEB = "web"
+    """
+    A Lambda Web Function running adapter-node's server as is. Protection is "oac" (default) or "none"; request bodies aren't limited to 1 MB. Only in regions with Web Functions (not ap-southeast-2 yet).
     """
 
 
@@ -511,4 +529,34 @@ class WafScope(_builtins.str, Enum):
     REGIONAL = "regional"
     """
     Regional resources such as Cognito user pools. Created in the stack's region.
+    """
+
+
+@pulumi.type_token("anvil:aws:WebFunctionFormat")
+class WebFunctionFormat(_builtins.str, Enum):
+    """
+    The bundle's module format. Default: "esm".
+    """
+    ESM = "esm"
+    """
+    ES modules, with a require() shim for CommonJS dependencies. Default.
+    """
+    CJS = "cjs"
+    """
+    CommonJS.
+    """
+
+
+@pulumi.type_token("anvil:aws:WebFunctionProtection")
+class WebFunctionProtection(_builtins.str, Enum):
+    """
+    Who can call the Web Function endpoint. Default: "oac".
+    """
+    OAC = "oac"
+    """
+    Only this CloudFront distribution, signed with an OAC. Every other caller, including IAM principals in the account, is denied. Default.
+    """
+    NONE = "none"
+    """
+    Public endpoint. Anyone who learns it can call the server directly, bypassing CloudFront and any WAF or proxy.
     """

@@ -7,4 +7,6 @@ export {
   LAMBDA_GRANT_CONFIG,
   LAMBDA_GRANT_TARGET_CONFIG,
 } from './lambda-configs';
+export { WEBFUNCTION_GRANT_TARGET_CONFIG } from './webfunction-config';
+export { SVELTEKITSITE_GRANT_TARGET_CONFIG } from './sveltekitsite-config';
 export { DSQL_GRANT_CONFIG, DSQL_CUSTOM_GRANT_CONFIG } from './dsql-config';

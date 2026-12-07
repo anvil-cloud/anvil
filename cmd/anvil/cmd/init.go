@@ -426,7 +426,7 @@ func tsPackageJSON(project string, clouds []string) string {
 
 	if containsCloud(clouds, "aws") {
 		deps += `,
-    "@pulumi/aws": "^7.21.0"`
+    "@pulumi/aws": "^7.55.0"`
 	}
 	if containsCloud(clouds, "gcp") {
 		deps += `,
@@ -511,7 +511,7 @@ anvil.run(anvil.AppConfig(
 func pyRequirements(clouds []string) string {
 	deps := "anvil-cloud\npulumi>=3.0.0,<4.0.0\n"
 	if containsCloud(clouds, "aws") {
-		deps += "pulumi-aws>=7.21.0\n"
+		deps += "pulumi-aws>=7.55.0\n"
 	}
 	if containsCloud(clouds, "gcp") {
 		deps += "pulumi-gcp>=9.0.0\n"

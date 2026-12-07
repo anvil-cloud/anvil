@@ -665,37 +665,14 @@ type manifestEntry struct {
 	Architecture string `json:"architecture"`
 }
 
-type manifest struct {
-	Functions []manifestEntry `json:"functions"`
-	// Schemas is preserved verbatim so a Lambda write does not clobber DSQL
-	// schema entries already in the manifest (both components write to the
-	// same file during a build-mode preview, in declaration order).
-	Schemas []json.RawMessage `json:"schemas,omitempty"`
-	// Compliance is preserved verbatim for the same reason (ComplianceScanner).
-	Compliance json.RawMessage `json:"compliance,omitempty"`
-}
-
+// appendToManifest records the function for the CLI to build. The shared
+// helper keeps other components' entries (WebFunction, DSQL, compliance).
 func appendToManifest(name string, args LambdaArgs) error {
-	const manifestPath = ".anvil/build-manifest.json"
-
-	provider.ManifestMu.Lock()
-	defer provider.ManifestMu.Unlock()
-
-	if err := os.MkdirAll(".anvil", 0755); err != nil {
-		return err
-	}
-
-	m := manifest{}
-	if data, err := os.ReadFile(manifestPath); err == nil {
-		_ = json.Unmarshal(data, &m)
-	}
-
 	architecture := args.Architecture
 	if architecture == "" {
 		architecture = "arm64"
 	}
-
-	m.Functions = append(m.Functions, manifestEntry{
+	return provider.AppendManifestFunction(manifestEntry{
 		Name:         name,
 		Type:         "anvil:aws:Lambda",
 		Runtime:      args.Runtime,
@@ -703,11 +680,4 @@ func appendToManifest(name string, args LambdaArgs) error {
 		Entry:        codePath(args),
 		Architecture: architecture,
 	})
-
-	data, err := json.MarshalIndent(m, "", "  ")
-	if err != nil {
-		return err
-	}
-
-	return os.WriteFile(manifestPath, data, 0644)
 }

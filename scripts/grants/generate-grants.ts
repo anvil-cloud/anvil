@@ -24,6 +24,8 @@ import {
   BUCKET_GRANT_CONFIG,
   LAMBDA_GRANT_CONFIG,
   LAMBDA_GRANT_TARGET_CONFIG,
+  WEBFUNCTION_GRANT_TARGET_CONFIG,
+  SVELTEKITSITE_GRANT_TARGET_CONFIG,
   QUEUE_GRANT_CONFIG,
   EVENTBUS_GRANT_CONFIG,
   DYNAMODB_GRANT_CONFIG,
@@ -48,7 +50,11 @@ const GRANT_CONFIGS: GrantConfig[] = [
   DYNAMODB_GRANT_CONFIG,
   KINESIS_GRANT_CONFIG,
 ];
-const GRANT_TARGET_CONFIGS: GrantTargetConfig[] = [LAMBDA_GRANT_TARGET_CONFIG];
+const GRANT_TARGET_CONFIGS: GrantTargetConfig[] = [
+  LAMBDA_GRANT_TARGET_CONFIG,
+  WEBFUNCTION_GRANT_TARGET_CONFIG,
+  SVELTEKITSITE_GRANT_TARGET_CONFIG,
+];
 const CUSTOM_GRANT_CONFIGS: CustomGrantConfig[] = [DSQL_CUSTOM_GRANT_CONFIG];
 
 const actionsLiteral = (actions: string[]) =>
@@ -130,7 +136,7 @@ function tsGrantMethod(
 }
 
 function tsTargetMethods(config: GrantTargetConfig): TsMethod[] {
-  return [
+  const methods: TsMethod[] = [
     {
       signature: `grantName(): string;`,
       impl: `${config.className}.prototype.grantName = function (this: ${config.className}): string {
@@ -143,13 +149,16 @@ function tsTargetMethods(config: GrantTargetConfig): TsMethod[] {
     return this.${config.roleArnProperty};
 };`,
     },
-    {
+  ];
+  if (config.securityGroupIdProperty) {
+    methods.push({
       signature: `grantSecurityGroupId(): pulumi.Output<string | undefined>;`,
       impl: `${config.className}.prototype.grantSecurityGroupId = function (this: ${config.className}): pulumi.Output<string | undefined> {
     return this.${config.securityGroupIdProperty};
 };`,
-    },
-  ];
+    });
+  }
+  return methods;
 }
 
 function tsCustomMethod(
@@ -328,12 +337,14 @@ function pyGrantMethod(
 
 function pyTargetMethods(config: GrantTargetConfig): string {
   const arn = config.pyRoleArnProperty;
-  return `def grant_name(self) -> str:
+  const base = `def grant_name(self) -> str:
     return grants.grant_resource_name(self)
 
 
 def grant_role_arn(self):
-    return self.${arn}
+    return self.${arn}`;
+  if (!config.pySecurityGroupIdProperty) return base;
+  return `${base}
 
 
 def grant_security_group_id(self):
@@ -393,9 +404,11 @@ function generatePython(): void {
     c.defs.push(pyTargetMethods(cfg));
     c.assigns.push(`${cfg.className}.grant_name = grant_name`);
     c.assigns.push(`${cfg.className}.grant_role_arn = grant_role_arn`);
-    c.assigns.push(
-      `${cfg.className}.grant_security_group_id = grant_security_group_id`
-    );
+    if (cfg.pySecurityGroupIdProperty) {
+      c.assigns.push(
+        `${cfg.className}.grant_security_group_id = grant_security_group_id`
+      );
+    }
   }
   for (const cfg of CUSTOM_GRANT_CONFIGS) {
     const c = get(cfg.pyFile, 'DSQL');

@@ -21,6 +21,7 @@ __all__ = ['SvelteKitSiteArgs', 'SvelteKitSite']
 @pulumi.input_type
 class SvelteKitSiteArgs:
     def __init__(__self__, *,
+                 compute: Optional[pulumi.Input['SvelteKitSiteCompute']] = None,
                  dns: Optional[pulumi.Input['SiteDnsArgs']] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
                  environment: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
@@ -35,6 +36,7 @@ class SvelteKitSiteArgs:
         """
         The set of arguments for constructing a SvelteKitSite resource.
 
+        :param pulumi.Input['SvelteKitSiteCompute'] compute: Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
         :param pulumi.Input['SiteDnsArgs'] dns: Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
         :param pulumi.Input[_builtins.str] domain: Domain is the site's hostname on prod stages, e.g. "youlosei.win" or "www.youlosei.win". Other stages insert the stage name just above the zone: "<stage>.youlosei.win" or "www.<stage>.youlosei.win". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
         :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] environment: Environment vars available at BOTH build time and runtime. Values must be string literals since they're needed before the build runs.
@@ -45,6 +47,8 @@ class SvelteKitSiteArgs:
         :param pulumi.Input['SiteWafArgs'] waf: Waf attaches a WAF WebACL to the site's CloudFront distribution. Protection defaults to "edge-oac" while it's attached.
         :param pulumi.Input[_builtins.bool] www_redirect: WwwRedirect pairs the zone's apex and www names on prod stages: the name in domain is served and the other one 301-redirects to it ("youlosei.win" also answers on "www.youlosei.win", and the other way round). Only for apex or www domains; other stages have no pair. Default: true.
         """
+        if compute is not None:
+            pulumi.set(__self__, "compute", compute)
         if dns is not None:
             pulumi.set(__self__, "dns", dns)
         if domain is not None:
@@ -67,6 +71,18 @@ class SvelteKitSiteArgs:
             pulumi.set(__self__, "waf", waf)
         if www_redirect is not None:
             pulumi.set(__self__, "www_redirect", www_redirect)
+
+    @_builtins.property
+    @pulumi.getter
+    def compute(self) -> Optional[pulumi.Input['SvelteKitSiteCompute']]:
+        """
+        Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
+        """
+        return pulumi.get(self, "compute")
+
+    @compute.setter
+    def compute(self, value: Optional[pulumi.Input['SvelteKitSiteCompute']]):
+        pulumi.set(self, "compute", value)
 
     @_builtins.property
     @pulumi.getter
@@ -201,6 +217,7 @@ class SvelteKitSite(pulumi.ComponentResource):
     def __init__(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
+                 compute: Optional[pulumi.Input['SvelteKitSiteCompute']] = None,
                  dns: Optional[pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']]] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
                  environment: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
@@ -218,6 +235,7 @@ class SvelteKitSite(pulumi.ComponentResource):
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
+        :param pulumi.Input['SvelteKitSiteCompute'] compute: Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
         :param pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']] dns: Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
         :param pulumi.Input[_builtins.str] domain: Domain is the site's hostname on prod stages, e.g. "youlosei.win" or "www.youlosei.win". Other stages insert the stage name just above the zone: "<stage>.youlosei.win" or "www.<stage>.youlosei.win". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
         :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] environment: Environment vars available at BOTH build time and runtime. Values must be string literals since they're needed before the build runs.
@@ -252,6 +270,7 @@ class SvelteKitSite(pulumi.ComponentResource):
     def _internal_init(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
+                 compute: Optional[pulumi.Input['SvelteKitSiteCompute']] = None,
                  dns: Optional[pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']]] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
                  environment: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
@@ -274,6 +293,7 @@ class SvelteKitSite(pulumi.ComponentResource):
                 raise TypeError('__props__ is only valid when passed in combination with a valid opts.id to get an existing resource')
             __props__ = SvelteKitSiteArgs.__new__(SvelteKitSiteArgs)
 
+            __props__.__dict__["compute"] = compute
             __props__.__dict__["dns"] = dns
             __props__.__dict__["domain"] = domain
             __props__.__dict__["environment"] = environment
@@ -290,6 +310,7 @@ class SvelteKitSite(pulumi.ComponentResource):
             __props__.__dict__["dns_records"] = None
             __props__.__dict__["function_name"] = None
             __props__.__dict__["origin_secret"] = None
+            __props__.__dict__["role_arn"] = None
             __props__.__dict__["url"] = None
         super(SvelteKitSite, __self__).__init__(
             'anvil:aws:SvelteKitSite',
@@ -325,6 +346,14 @@ class SvelteKitSite(pulumi.ComponentResource):
         OriginSecret is the x-origin-secret header value to configure in the CDN/proxy. Secret. Stable across deploys. Only populated when originProtection is enabled.
         """
         return pulumi.get(self, "origin_secret")
+
+    @_builtins.property
+    @pulumi.getter(name="roleArn")
+    def role_arn(self) -> pulumi.Output[_builtins.str]:
+        """
+        RoleArn is the server's execution role. Grants attach to it.
+        """
+        return pulumi.get(self, "role_arn")
 
     @_builtins.property
     @pulumi.getter

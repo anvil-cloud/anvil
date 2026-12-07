@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"sort"
 	"time"
 )
 
@@ -108,4 +109,49 @@ func ZipDirectory(destPath, sourceDir string) error {
 
 		return nil
 	})
+}
+
+// ZipEntry is one file for ZipEntries.
+type ZipEntry struct {
+	Name string
+	Data []byte
+	Mode fs.FileMode
+}
+
+// ZipEntries writes a deterministic zip: entries sorted by name, every
+// timestamp zipEpoch. Identical entries always give identical bytes, so an
+// unchanged build never looks like a code change.
+func ZipEntries(destPath string, entries []ZipEntry) error {
+	if err := os.MkdirAll(filepath.Dir(destPath), 0755); err != nil {
+		return fmt.Errorf("failed to create output directory: %w", err)
+	}
+	sorted := append([]ZipEntry(nil), entries...)
+	sort.Slice(sorted, func(i, j int) bool { return sorted[i].Name < sorted[j].Name })
+
+	f, err := os.Create(destPath)
+	if err != nil {
+		return fmt.Errorf("failed to create zip file: %w", err)
+	}
+	defer f.Close()
+
+	w := zip.NewWriter(f)
+	for _, e := range sorted {
+		header := &zip.FileHeader{Name: filepath.ToSlash(e.Name), Method: zip.Deflate, Modified: zipEpoch}
+		mode := e.Mode
+		if mode == 0 {
+			mode = 0o644
+		}
+		header.SetMode(mode)
+		entry, err := w.CreateHeader(header)
+		if err != nil {
+			return fmt.Errorf("failed to create zip entry %s: %w", e.Name, err)
+		}
+		if _, err := entry.Write(e.Data); err != nil {
+			return fmt.Errorf("failed to write zip entry %s: %w", e.Name, err)
+		}
+	}
+	if err := w.Close(); err != nil {
+		return fmt.Errorf("failed to finalize zip file: %w", err)
+	}
+	return nil
 }
