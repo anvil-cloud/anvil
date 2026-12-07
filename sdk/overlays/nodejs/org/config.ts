@@ -2,9 +2,11 @@
 // types and docs live in its own folder (e.g. ous/config.ts) and its plan.ts
 // validates that part.
 import { OrgOus } from './ous/config';
+import { OrgGuardrails } from './guardrails/config';
 
 export { OrgOus, OrgOuConfig } from './ous/config';
 export { OrgAccounts, OrgAccountConfig, OrgAccountImport } from './accounts/config';
+export { OrgGuardrails, AllowedRegionsConfig, AllowedRegionsUsEast1 } from './guardrails/config';
 
 /** Default options for everything Org creates. */
 export interface OrgDefaultsConfig {
@@ -55,6 +57,16 @@ export interface OrgConfig {
    * created (imported accounts keep their email).
    */
   email?: string;
+  /**
+   * Opt-in guardrails, on top of the always-on baseline. Each only makes
+   * the org stricter.
+   *
+   * @example
+   * guardrails: {
+   *   allowedRegions: { regions: ['ap-southeast-2', 'ap-southeast-4'] },
+   * }
+   */
+  guardrails?: OrgGuardrails;
   /** Default options for everything Org creates. */
   defaults?: OrgDefaultsConfig;
 }

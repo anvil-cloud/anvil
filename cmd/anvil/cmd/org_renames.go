@@ -19,8 +19,17 @@ import (
 
 // orgPlan is what the SDK's discovery run wrote (sdk/.../org/discovery.ts).
 type orgPlan struct {
-	OUs      []orgPlanOu      `json:"ous"`
-	Accounts []orgPlanAccount `json:"accounts"`
+	OUs        []orgPlanOu        `json:"ous"`
+	Accounts   []orgPlanAccount   `json:"accounts"`
+	Guardrails []orgPlanGuardrail `json:"guardrails,omitempty"`
+}
+
+// orgPlanGuardrail is an opt-in guardrail rule and its preview lines.
+type orgPlanGuardrail struct {
+	Rule   string      `json:"rule"`
+	Policy string      `json:"policy"` // the SCP's name, also its Guardrail's name in state
+	Target string      `json:"target"` // "root", "suspended" or "emergency"
+	Lines  [][2]string `json:"lines"`  // [label, text]
 }
 
 type orgPlanOu struct {
@@ -40,6 +49,7 @@ type orgPlanAccount struct {
 
 const (
 	orgOuType              = "anvil:org:OrganizationalUnit"
+	orgGuardrailType       = "anvil:org:Guardrail"
 	orgAwsOuType           = "aws:organizations/organizationalUnit:OrganizationalUnit"
 	orgImportedAccountType = "anvil:aws:OrgImportedAccount"
 	orgCreatedAccountType  = "anvil:aws:OrgAccount"
@@ -63,11 +73,12 @@ type orgState struct {
 	Accounts  map[string]string // account ID by name
 	Created   map[string]bool   // names of accounts Org created
 	AccountOu map[string]string // OU path by account name
+	Policies  map[string]bool   // names of guardrail policies (Guardrail components)
 }
 
 // parseOrgState reads OUs and imported accounts out of an exported deployment.
 func parseOrgState(deployment json.RawMessage) (orgState, error) {
-	st := orgState{OUs: map[string]bool{}, Accounts: map[string]string{}, Created: map[string]bool{}, AccountOu: map[string]string{}}
+	st := orgState{OUs: map[string]bool{}, Accounts: map[string]string{}, Created: map[string]bool{}, AccountOu: map[string]string{}, Policies: map[string]bool{}}
 	if len(deployment) == 0 {
 		return st, nil
 	}
@@ -89,6 +100,8 @@ func parseOrgState(deployment json.RawMessage) (orgState, error) {
 		switch r.Type {
 		case orgOuType:
 			st.OUs[name] = true
+		case orgGuardrailType:
+			st.Policies[name] = true
 		case orgAwsOuType:
 			if id, _ := r.Outputs["id"].(string); id != "" {
 				pathByOuID[id] = strings.TrimPrefix(name, "ou-")

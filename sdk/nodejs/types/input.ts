@@ -2227,6 +2227,24 @@ export namespace aws {
          */
         windowSeconds?: pulumi.Input<number>;
     }
+
+    /**
+     * WebFunctionPerformanceArgs groups scaling and throttling.
+     */
+    export interface WebFunctionPerformanceArgs {
+        /**
+         * MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+         */
+        maxConcurrency?: pulumi.Input<number>;
+        /**
+         * MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+         */
+        maxEnvironments?: pulumi.Input<number>;
+        /**
+         * RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+         */
+        rateLimit?: pulumi.Input<number>;
+    }
 }
 
 export namespace gcp {

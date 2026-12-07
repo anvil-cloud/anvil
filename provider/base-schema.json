@@ -12,7 +12,7 @@
       "packageDescription": "Anvil \u2014 secure-by-default cloud infrastructure components",
       "dependencies": {
         "@pulumi/pulumi": "^3.0.0",
-        "@pulumi/aws": "^7.21.0",
+        "@pulumi/aws": "^7.55.0",
         "@pulumi/gcp": "^9.0.0"
       }
     },
@@ -23,7 +23,7 @@
       },
       "requires": {
         "pulumi": ">=3.0.0,<4.0.0",
-        "pulumi-aws": ">=7.21.0,<8.0.0",
+        "pulumi-aws": ">=7.55.0,<8.0.0",
         "pulumi-gcp": ">=9.0.0,<10.0.0"
       }
     },

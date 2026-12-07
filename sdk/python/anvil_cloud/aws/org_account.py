@@ -25,6 +25,8 @@ class OrgAccountArgs:
                  org_name: pulumi.Input[_builtins.str],
                  ou_id: pulumi.Input[_builtins.str],
                  suspended_ou_id: pulumi.Input[_builtins.str],
+                 break_glass_home: Optional[pulumi.Input[_builtins.bool]] = None,
+                 emergency_account_id: Optional[pulumi.Input[_builtins.str]] = None,
                  tags: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]] = None):
         """
         The set of arguments for constructing a OrgAccount resource.
@@ -35,6 +37,8 @@ class OrgAccountArgs:
         :param pulumi.Input[_builtins.str] org_name: The Org project name, tagged on the account as anvil:org.
         :param pulumi.Input[_builtins.str] ou_id: The OU the account lives in.
         :param pulumi.Input[_builtins.str] suspended_ou_id: The Suspended OU the account moves to when removed from config.
+        :param pulumi.Input[_builtins.bool] break_glass_home: This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.
+        :param pulumi.Input[_builtins.str] emergency_account_id: The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.
         :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] tags: Extra tags on the account.
         """
         pulumi.set(__self__, "deployer_arns", deployer_arns)
@@ -43,6 +47,10 @@ class OrgAccountArgs:
         pulumi.set(__self__, "org_name", org_name)
         pulumi.set(__self__, "ou_id", ou_id)
         pulumi.set(__self__, "suspended_ou_id", suspended_ou_id)
+        if break_glass_home is not None:
+            pulumi.set(__self__, "break_glass_home", break_glass_home)
+        if emergency_account_id is not None:
+            pulumi.set(__self__, "emergency_account_id", emergency_account_id)
         if tags is not None:
             pulumi.set(__self__, "tags", tags)
 
@@ -119,6 +127,30 @@ class OrgAccountArgs:
         pulumi.set(self, "suspended_ou_id", value)
 
     @_builtins.property
+    @pulumi.getter(name="breakGlassHome")
+    def break_glass_home(self) -> Optional[pulumi.Input[_builtins.bool]]:
+        """
+        This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.
+        """
+        return pulumi.get(self, "break_glass_home")
+
+    @break_glass_home.setter
+    def break_glass_home(self, value: Optional[pulumi.Input[_builtins.bool]]):
+        pulumi.set(self, "break_glass_home", value)
+
+    @_builtins.property
+    @pulumi.getter(name="emergencyAccountId")
+    def emergency_account_id(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.
+        """
+        return pulumi.get(self, "emergency_account_id")
+
+    @emergency_account_id.setter
+    def emergency_account_id(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "emergency_account_id", value)
+
+    @_builtins.property
     @pulumi.getter
     def tags(self) -> Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]]:
         """
@@ -137,8 +169,10 @@ class OrgAccount(pulumi.CustomResource):
     def __init__(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
+                 break_glass_home: Optional[pulumi.Input[_builtins.bool]] = None,
                  deployer_arns: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  email: Optional[pulumi.Input[_builtins.str]] = None,
+                 emergency_account_id: Optional[pulumi.Input[_builtins.str]] = None,
                  name: Optional[pulumi.Input[_builtins.str]] = None,
                  org_name: Optional[pulumi.Input[_builtins.str]] = None,
                  ou_id: Optional[pulumi.Input[_builtins.str]] = None,
@@ -151,8 +185,10 @@ class OrgAccount(pulumi.CustomResource):
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
+        :param pulumi.Input[_builtins.bool] break_glass_home: This is the emergency account: its own OrganizationAccountAccessRole trusts its break-glass-* users, and its default VPCs are deleted.
         :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] deployer_arns: Exact IAM ARNs anvil-org-automation trusts (Org's deployers).
         :param pulumi.Input[_builtins.str] email: Root email, used only at creation. AWS needs the root user to change it, so a later change here is ignored with a warning.
+        :param pulumi.Input[_builtins.str] emergency_account_id: The emergency account's ID. OrganizationAccountAccessRole in this account trusts only its break-glass-* users, with MFA.
         :param pulumi.Input[_builtins.str] name: The account name. Changing it renames the account (account:PutAccountName).
         :param pulumi.Input[_builtins.str] org_name: The Org project name, tagged on the account as anvil:org.
         :param pulumi.Input[_builtins.str] ou_id: The OU the account lives in.
@@ -184,8 +220,10 @@ class OrgAccount(pulumi.CustomResource):
     def _internal_init(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
+                 break_glass_home: Optional[pulumi.Input[_builtins.bool]] = None,
                  deployer_arns: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None,
                  email: Optional[pulumi.Input[_builtins.str]] = None,
+                 emergency_account_id: Optional[pulumi.Input[_builtins.str]] = None,
                  name: Optional[pulumi.Input[_builtins.str]] = None,
                  org_name: Optional[pulumi.Input[_builtins.str]] = None,
                  ou_id: Optional[pulumi.Input[_builtins.str]] = None,
@@ -200,12 +238,14 @@ class OrgAccount(pulumi.CustomResource):
                 raise TypeError('__props__ is only valid when passed in combination with a valid opts.id to get an existing resource')
             __props__ = OrgAccountArgs.__new__(OrgAccountArgs)
 
+            __props__.__dict__["break_glass_home"] = break_glass_home
             if deployer_arns is None and not opts.urn:
                 raise TypeError("Missing required property 'deployer_arns'")
             __props__.__dict__["deployer_arns"] = deployer_arns
             if email is None and not opts.urn:
                 raise TypeError("Missing required property 'email'")
             __props__.__dict__["email"] = email
+            __props__.__dict__["emergency_account_id"] = emergency_account_id
             if name is None and not opts.urn:
                 raise TypeError("Missing required property 'name'")
             __props__.__dict__["name"] = name
@@ -246,8 +286,10 @@ class OrgAccount(pulumi.CustomResource):
 
         __props__.__dict__["account_id"] = None
         __props__.__dict__["automation_role_arn"] = None
+        __props__.__dict__["break_glass_home"] = None
         __props__.__dict__["deployer_arns"] = None
         __props__.__dict__["email"] = None
+        __props__.__dict__["emergency_account_id"] = None
         __props__.__dict__["name"] = None
         __props__.__dict__["org_name"] = None
         __props__.__dict__["ou_id"] = None
@@ -273,6 +315,14 @@ class OrgAccount(pulumi.CustomResource):
         return pulumi.get(self, "automation_role_arn")
 
     @_builtins.property
+    @pulumi.getter(name="breakGlassHome")
+    def break_glass_home(self) -> pulumi.Output[Optional[_builtins.bool]]:
+        """
+        Whether this is the emergency account.
+        """
+        return pulumi.get(self, "break_glass_home")
+
+    @_builtins.property
     @pulumi.getter(name="deployerArns")
     def deployer_arns(self) -> pulumi.Output[Sequence[_builtins.str]]:
         """
@@ -287,6 +337,14 @@ class OrgAccount(pulumi.CustomResource):
         The email in config.
         """
         return pulumi.get(self, "email")
+
+    @_builtins.property
+    @pulumi.getter(name="emergencyAccountId")
+    def emergency_account_id(self) -> pulumi.Output[Optional[_builtins.str]]:
+        """
+        The emergency account's ID.
+        """
+        return pulumi.get(self, "emergency_account_id")
 
     @_builtins.property
     @pulumi.getter

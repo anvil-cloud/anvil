@@ -59,6 +59,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &VpcEndpoint{}
 	case "anvil:aws:Waf":
 		r = &Waf{}
+	case "anvil:aws:WebFunction":
+		r = &WebFunction{}
 	default:
 		return nil, fmt.Errorf("unknown resource type: %s", typ)
 	}

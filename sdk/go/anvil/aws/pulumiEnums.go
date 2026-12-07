@@ -3663,7 +3663,7 @@ func (in *siteFrameOptionsPtr) ToSiteFrameOptionsPtrOutputWithContext(ctx contex
 	return pulumi.ToOutputWithContext(ctx, in).(SiteFrameOptionsPtrOutput)
 }
 
-// Who can invoke the site's server Lambda Function URL. Default: "none", or "edge-oac" while a WAF is attached or origin protection is enabled. An explicit value always wins.
+// Who can invoke the site's server. With compute "event": default "none", or "edge-oac" while a WAF is attached or origin protection is enabled. With compute "web": "oac" (default) or "none". An explicit value always wins.
 type SiteProtection string
 
 const (
@@ -3832,6 +3832,174 @@ func (in *siteProtectionPtr) ToSiteProtectionPtrOutput() SiteProtectionPtrOutput
 
 func (in *siteProtectionPtr) ToSiteProtectionPtrOutputWithContext(ctx context.Context) SiteProtectionPtrOutput {
 	return pulumi.ToOutputWithContext(ctx, in).(SiteProtectionPtrOutput)
+}
+
+// Where the site's server runs. Default: "event". Switching keeps the distribution, domain and DNS records; only the server is replaced.
+type SvelteKitSiteCompute string
+
+const (
+	// A Lambda function behind a Function URL, through the Lambda Web Adapter. Default.
+	SvelteKitSiteComputeEvent = SvelteKitSiteCompute("event")
+	// A Lambda Web Function running adapter-node's server as is. Protection is "oac" (default) or "none"; request bodies aren't limited to 1 MB. Only in regions with Web Functions (not ap-southeast-2 yet).
+	SvelteKitSiteComputeWeb = SvelteKitSiteCompute("web")
+)
+
+func (SvelteKitSiteCompute) ElementType() reflect.Type {
+	return reflect.TypeOf((*SvelteKitSiteCompute)(nil)).Elem()
+}
+
+func (e SvelteKitSiteCompute) ToSvelteKitSiteComputeOutput() SvelteKitSiteComputeOutput {
+	return pulumi.ToOutput(e).(SvelteKitSiteComputeOutput)
+}
+
+func (e SvelteKitSiteCompute) ToSvelteKitSiteComputeOutputWithContext(ctx context.Context) SvelteKitSiteComputeOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(SvelteKitSiteComputeOutput)
+}
+
+func (e SvelteKitSiteCompute) ToSvelteKitSiteComputePtrOutput() SvelteKitSiteComputePtrOutput {
+	return e.ToSvelteKitSiteComputePtrOutputWithContext(context.Background())
+}
+
+func (e SvelteKitSiteCompute) ToSvelteKitSiteComputePtrOutputWithContext(ctx context.Context) SvelteKitSiteComputePtrOutput {
+	return SvelteKitSiteCompute(e).ToSvelteKitSiteComputeOutputWithContext(ctx).ToSvelteKitSiteComputePtrOutputWithContext(ctx)
+}
+
+func (e SvelteKitSiteCompute) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e SvelteKitSiteCompute) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e SvelteKitSiteCompute) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e SvelteKitSiteCompute) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type SvelteKitSiteComputeOutput struct{ *pulumi.OutputState }
+
+func (SvelteKitSiteComputeOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*SvelteKitSiteCompute)(nil)).Elem()
+}
+
+func (o SvelteKitSiteComputeOutput) ToSvelteKitSiteComputeOutput() SvelteKitSiteComputeOutput {
+	return o
+}
+
+func (o SvelteKitSiteComputeOutput) ToSvelteKitSiteComputeOutputWithContext(ctx context.Context) SvelteKitSiteComputeOutput {
+	return o
+}
+
+func (o SvelteKitSiteComputeOutput) ToSvelteKitSiteComputePtrOutput() SvelteKitSiteComputePtrOutput {
+	return o.ToSvelteKitSiteComputePtrOutputWithContext(context.Background())
+}
+
+func (o SvelteKitSiteComputeOutput) ToSvelteKitSiteComputePtrOutputWithContext(ctx context.Context) SvelteKitSiteComputePtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v SvelteKitSiteCompute) *SvelteKitSiteCompute {
+		return &v
+	}).(SvelteKitSiteComputePtrOutput)
+}
+
+func (o SvelteKitSiteComputeOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o SvelteKitSiteComputeOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e SvelteKitSiteCompute) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o SvelteKitSiteComputeOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o SvelteKitSiteComputeOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e SvelteKitSiteCompute) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type SvelteKitSiteComputePtrOutput struct{ *pulumi.OutputState }
+
+func (SvelteKitSiteComputePtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**SvelteKitSiteCompute)(nil)).Elem()
+}
+
+func (o SvelteKitSiteComputePtrOutput) ToSvelteKitSiteComputePtrOutput() SvelteKitSiteComputePtrOutput {
+	return o
+}
+
+func (o SvelteKitSiteComputePtrOutput) ToSvelteKitSiteComputePtrOutputWithContext(ctx context.Context) SvelteKitSiteComputePtrOutput {
+	return o
+}
+
+func (o SvelteKitSiteComputePtrOutput) Elem() SvelteKitSiteComputeOutput {
+	return o.ApplyT(func(v *SvelteKitSiteCompute) SvelteKitSiteCompute {
+		if v != nil {
+			return *v
+		}
+		var ret SvelteKitSiteCompute
+		return ret
+	}).(SvelteKitSiteComputeOutput)
+}
+
+func (o SvelteKitSiteComputePtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o SvelteKitSiteComputePtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *SvelteKitSiteCompute) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// SvelteKitSiteComputeInput is an input type that accepts values of the SvelteKitSiteCompute enum
+// A concrete instance of `SvelteKitSiteComputeInput` can be one of the following:
+//
+//	SvelteKitSiteComputeEvent
+//	SvelteKitSiteComputeWeb
+type SvelteKitSiteComputeInput interface {
+	pulumi.Input
+
+	ToSvelteKitSiteComputeOutput() SvelteKitSiteComputeOutput
+	ToSvelteKitSiteComputeOutputWithContext(context.Context) SvelteKitSiteComputeOutput
+}
+
+var svelteKitSiteComputePtrType = reflect.TypeOf((**SvelteKitSiteCompute)(nil)).Elem()
+
+type SvelteKitSiteComputePtrInput interface {
+	pulumi.Input
+
+	ToSvelteKitSiteComputePtrOutput() SvelteKitSiteComputePtrOutput
+	ToSvelteKitSiteComputePtrOutputWithContext(context.Context) SvelteKitSiteComputePtrOutput
+}
+
+type svelteKitSiteComputePtr string
+
+func SvelteKitSiteComputePtr(v string) SvelteKitSiteComputePtrInput {
+	return (*svelteKitSiteComputePtr)(&v)
+}
+
+func (*svelteKitSiteComputePtr) ElementType() reflect.Type {
+	return svelteKitSiteComputePtrType
+}
+
+func (in *svelteKitSiteComputePtr) ToSvelteKitSiteComputePtrOutput() SvelteKitSiteComputePtrOutput {
+	return pulumi.ToOutput(in).(SvelteKitSiteComputePtrOutput)
+}
+
+func (in *svelteKitSiteComputePtr) ToSvelteKitSiteComputePtrOutputWithContext(ctx context.Context) SvelteKitSiteComputePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(SvelteKitSiteComputePtrOutput)
 }
 
 type VpcNatType string
@@ -4337,6 +4505,342 @@ func (in *wafScopePtr) ToWafScopePtrOutputWithContext(ctx context.Context) WafSc
 	return pulumi.ToOutputWithContext(ctx, in).(WafScopePtrOutput)
 }
 
+// The bundle's module format. Default: "esm".
+type WebFunctionFormat string
+
+const (
+	// ES modules, with a require() shim for CommonJS dependencies. Default.
+	WebFunctionFormatEsm = WebFunctionFormat("esm")
+	// CommonJS.
+	WebFunctionFormatCjs = WebFunctionFormat("cjs")
+)
+
+func (WebFunctionFormat) ElementType() reflect.Type {
+	return reflect.TypeOf((*WebFunctionFormat)(nil)).Elem()
+}
+
+func (e WebFunctionFormat) ToWebFunctionFormatOutput() WebFunctionFormatOutput {
+	return pulumi.ToOutput(e).(WebFunctionFormatOutput)
+}
+
+func (e WebFunctionFormat) ToWebFunctionFormatOutputWithContext(ctx context.Context) WebFunctionFormatOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(WebFunctionFormatOutput)
+}
+
+func (e WebFunctionFormat) ToWebFunctionFormatPtrOutput() WebFunctionFormatPtrOutput {
+	return e.ToWebFunctionFormatPtrOutputWithContext(context.Background())
+}
+
+func (e WebFunctionFormat) ToWebFunctionFormatPtrOutputWithContext(ctx context.Context) WebFunctionFormatPtrOutput {
+	return WebFunctionFormat(e).ToWebFunctionFormatOutputWithContext(ctx).ToWebFunctionFormatPtrOutputWithContext(ctx)
+}
+
+func (e WebFunctionFormat) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e WebFunctionFormat) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e WebFunctionFormat) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e WebFunctionFormat) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type WebFunctionFormatOutput struct{ *pulumi.OutputState }
+
+func (WebFunctionFormatOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WebFunctionFormat)(nil)).Elem()
+}
+
+func (o WebFunctionFormatOutput) ToWebFunctionFormatOutput() WebFunctionFormatOutput {
+	return o
+}
+
+func (o WebFunctionFormatOutput) ToWebFunctionFormatOutputWithContext(ctx context.Context) WebFunctionFormatOutput {
+	return o
+}
+
+func (o WebFunctionFormatOutput) ToWebFunctionFormatPtrOutput() WebFunctionFormatPtrOutput {
+	return o.ToWebFunctionFormatPtrOutputWithContext(context.Background())
+}
+
+func (o WebFunctionFormatOutput) ToWebFunctionFormatPtrOutputWithContext(ctx context.Context) WebFunctionFormatPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WebFunctionFormat) *WebFunctionFormat {
+		return &v
+	}).(WebFunctionFormatPtrOutput)
+}
+
+func (o WebFunctionFormatOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o WebFunctionFormatOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e WebFunctionFormat) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o WebFunctionFormatOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o WebFunctionFormatOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e WebFunctionFormat) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type WebFunctionFormatPtrOutput struct{ *pulumi.OutputState }
+
+func (WebFunctionFormatPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WebFunctionFormat)(nil)).Elem()
+}
+
+func (o WebFunctionFormatPtrOutput) ToWebFunctionFormatPtrOutput() WebFunctionFormatPtrOutput {
+	return o
+}
+
+func (o WebFunctionFormatPtrOutput) ToWebFunctionFormatPtrOutputWithContext(ctx context.Context) WebFunctionFormatPtrOutput {
+	return o
+}
+
+func (o WebFunctionFormatPtrOutput) Elem() WebFunctionFormatOutput {
+	return o.ApplyT(func(v *WebFunctionFormat) WebFunctionFormat {
+		if v != nil {
+			return *v
+		}
+		var ret WebFunctionFormat
+		return ret
+	}).(WebFunctionFormatOutput)
+}
+
+func (o WebFunctionFormatPtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o WebFunctionFormatPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *WebFunctionFormat) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// WebFunctionFormatInput is an input type that accepts values of the WebFunctionFormat enum
+// A concrete instance of `WebFunctionFormatInput` can be one of the following:
+//
+//	WebFunctionFormatEsm
+//	WebFunctionFormatCjs
+type WebFunctionFormatInput interface {
+	pulumi.Input
+
+	ToWebFunctionFormatOutput() WebFunctionFormatOutput
+	ToWebFunctionFormatOutputWithContext(context.Context) WebFunctionFormatOutput
+}
+
+var webFunctionFormatPtrType = reflect.TypeOf((**WebFunctionFormat)(nil)).Elem()
+
+type WebFunctionFormatPtrInput interface {
+	pulumi.Input
+
+	ToWebFunctionFormatPtrOutput() WebFunctionFormatPtrOutput
+	ToWebFunctionFormatPtrOutputWithContext(context.Context) WebFunctionFormatPtrOutput
+}
+
+type webFunctionFormatPtr string
+
+func WebFunctionFormatPtr(v string) WebFunctionFormatPtrInput {
+	return (*webFunctionFormatPtr)(&v)
+}
+
+func (*webFunctionFormatPtr) ElementType() reflect.Type {
+	return webFunctionFormatPtrType
+}
+
+func (in *webFunctionFormatPtr) ToWebFunctionFormatPtrOutput() WebFunctionFormatPtrOutput {
+	return pulumi.ToOutput(in).(WebFunctionFormatPtrOutput)
+}
+
+func (in *webFunctionFormatPtr) ToWebFunctionFormatPtrOutputWithContext(ctx context.Context) WebFunctionFormatPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(WebFunctionFormatPtrOutput)
+}
+
+// Who can call the Web Function endpoint. Default: "oac".
+type WebFunctionProtection string
+
+const (
+	// Only this CloudFront distribution, signed with an OAC. Every other caller, including IAM principals in the account, is denied. Default.
+	WebFunctionProtectionOac = WebFunctionProtection("oac")
+	// Public endpoint. Anyone who learns it can call the server directly, bypassing CloudFront and any WAF or proxy.
+	WebFunctionProtectionNone = WebFunctionProtection("none")
+)
+
+func (WebFunctionProtection) ElementType() reflect.Type {
+	return reflect.TypeOf((*WebFunctionProtection)(nil)).Elem()
+}
+
+func (e WebFunctionProtection) ToWebFunctionProtectionOutput() WebFunctionProtectionOutput {
+	return pulumi.ToOutput(e).(WebFunctionProtectionOutput)
+}
+
+func (e WebFunctionProtection) ToWebFunctionProtectionOutputWithContext(ctx context.Context) WebFunctionProtectionOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(WebFunctionProtectionOutput)
+}
+
+func (e WebFunctionProtection) ToWebFunctionProtectionPtrOutput() WebFunctionProtectionPtrOutput {
+	return e.ToWebFunctionProtectionPtrOutputWithContext(context.Background())
+}
+
+func (e WebFunctionProtection) ToWebFunctionProtectionPtrOutputWithContext(ctx context.Context) WebFunctionProtectionPtrOutput {
+	return WebFunctionProtection(e).ToWebFunctionProtectionOutputWithContext(ctx).ToWebFunctionProtectionPtrOutputWithContext(ctx)
+}
+
+func (e WebFunctionProtection) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e WebFunctionProtection) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e WebFunctionProtection) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e WebFunctionProtection) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type WebFunctionProtectionOutput struct{ *pulumi.OutputState }
+
+func (WebFunctionProtectionOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*WebFunctionProtection)(nil)).Elem()
+}
+
+func (o WebFunctionProtectionOutput) ToWebFunctionProtectionOutput() WebFunctionProtectionOutput {
+	return o
+}
+
+func (o WebFunctionProtectionOutput) ToWebFunctionProtectionOutputWithContext(ctx context.Context) WebFunctionProtectionOutput {
+	return o
+}
+
+func (o WebFunctionProtectionOutput) ToWebFunctionProtectionPtrOutput() WebFunctionProtectionPtrOutput {
+	return o.ToWebFunctionProtectionPtrOutputWithContext(context.Background())
+}
+
+func (o WebFunctionProtectionOutput) ToWebFunctionProtectionPtrOutputWithContext(ctx context.Context) WebFunctionProtectionPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v WebFunctionProtection) *WebFunctionProtection {
+		return &v
+	}).(WebFunctionProtectionPtrOutput)
+}
+
+func (o WebFunctionProtectionOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o WebFunctionProtectionOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e WebFunctionProtection) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o WebFunctionProtectionOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o WebFunctionProtectionOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e WebFunctionProtection) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type WebFunctionProtectionPtrOutput struct{ *pulumi.OutputState }
+
+func (WebFunctionProtectionPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**WebFunctionProtection)(nil)).Elem()
+}
+
+func (o WebFunctionProtectionPtrOutput) ToWebFunctionProtectionPtrOutput() WebFunctionProtectionPtrOutput {
+	return o
+}
+
+func (o WebFunctionProtectionPtrOutput) ToWebFunctionProtectionPtrOutputWithContext(ctx context.Context) WebFunctionProtectionPtrOutput {
+	return o
+}
+
+func (o WebFunctionProtectionPtrOutput) Elem() WebFunctionProtectionOutput {
+	return o.ApplyT(func(v *WebFunctionProtection) WebFunctionProtection {
+		if v != nil {
+			return *v
+		}
+		var ret WebFunctionProtection
+		return ret
+	}).(WebFunctionProtectionOutput)
+}
+
+func (o WebFunctionProtectionPtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o WebFunctionProtectionPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *WebFunctionProtection) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// WebFunctionProtectionInput is an input type that accepts values of the WebFunctionProtection enum
+// A concrete instance of `WebFunctionProtectionInput` can be one of the following:
+//
+//	WebFunctionProtectionOac
+//	WebFunctionProtectionNone
+type WebFunctionProtectionInput interface {
+	pulumi.Input
+
+	ToWebFunctionProtectionOutput() WebFunctionProtectionOutput
+	ToWebFunctionProtectionOutputWithContext(context.Context) WebFunctionProtectionOutput
+}
+
+var webFunctionProtectionPtrType = reflect.TypeOf((**WebFunctionProtection)(nil)).Elem()
+
+type WebFunctionProtectionPtrInput interface {
+	pulumi.Input
+
+	ToWebFunctionProtectionPtrOutput() WebFunctionProtectionPtrOutput
+	ToWebFunctionProtectionPtrOutputWithContext(context.Context) WebFunctionProtectionPtrOutput
+}
+
+type webFunctionProtectionPtr string
+
+func WebFunctionProtectionPtr(v string) WebFunctionProtectionPtrInput {
+	return (*webFunctionProtectionPtr)(&v)
+}
+
+func (*webFunctionProtectionPtr) ElementType() reflect.Type {
+	return webFunctionProtectionPtrType
+}
+
+func (in *webFunctionProtectionPtr) ToWebFunctionProtectionPtrOutput() WebFunctionProtectionPtrOutput {
+	return pulumi.ToOutput(in).(WebFunctionProtectionPtrOutput)
+}
+
+func (in *webFunctionProtectionPtr) ToWebFunctionProtectionPtrOutputWithContext(ctx context.Context) WebFunctionProtectionPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(WebFunctionProtectionPtrOutput)
+}
+
 func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*CognitoUserPoolCustomAttributeTypeInput)(nil)).Elem(), CognitoUserPoolCustomAttributeType("String"))
 	pulumi.RegisterInputType(reflect.TypeOf((*CognitoUserPoolCustomAttributeTypePtrInput)(nil)).Elem(), CognitoUserPoolCustomAttributeType("String"))
@@ -4384,12 +4888,18 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteFrameOptionsPtrInput)(nil)).Elem(), SiteFrameOptions("sameorigin"))
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteProtectionInput)(nil)).Elem(), SiteProtection("none"))
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteProtectionPtrInput)(nil)).Elem(), SiteProtection("none"))
+	pulumi.RegisterInputType(reflect.TypeOf((*SvelteKitSiteComputeInput)(nil)).Elem(), SvelteKitSiteCompute("event"))
+	pulumi.RegisterInputType(reflect.TypeOf((*SvelteKitSiteComputePtrInput)(nil)).Elem(), SvelteKitSiteCompute("event"))
 	pulumi.RegisterInputType(reflect.TypeOf((*VpcNatTypeInput)(nil)).Elem(), VpcNatType("gateway"))
 	pulumi.RegisterInputType(reflect.TypeOf((*VpcNatTypePtrInput)(nil)).Elem(), VpcNatType("gateway"))
 	pulumi.RegisterInputType(reflect.TypeOf((*WafModeInput)(nil)).Elem(), WafMode("count"))
 	pulumi.RegisterInputType(reflect.TypeOf((*WafModePtrInput)(nil)).Elem(), WafMode("count"))
 	pulumi.RegisterInputType(reflect.TypeOf((*WafScopeInput)(nil)).Elem(), WafScope("cloudfront"))
 	pulumi.RegisterInputType(reflect.TypeOf((*WafScopePtrInput)(nil)).Elem(), WafScope("cloudfront"))
+	pulumi.RegisterInputType(reflect.TypeOf((*WebFunctionFormatInput)(nil)).Elem(), WebFunctionFormat("esm"))
+	pulumi.RegisterInputType(reflect.TypeOf((*WebFunctionFormatPtrInput)(nil)).Elem(), WebFunctionFormat("esm"))
+	pulumi.RegisterInputType(reflect.TypeOf((*WebFunctionProtectionInput)(nil)).Elem(), WebFunctionProtection("oac"))
+	pulumi.RegisterInputType(reflect.TypeOf((*WebFunctionProtectionPtrInput)(nil)).Elem(), WebFunctionProtection("oac"))
 	pulumi.RegisterOutputType(CognitoUserPoolCustomAttributeTypeOutput{})
 	pulumi.RegisterOutputType(CognitoUserPoolCustomAttributeTypePtrOutput{})
 	pulumi.RegisterOutputType(CognitoUserPoolIdentityProviderTypeOutput{})
@@ -4436,10 +4946,16 @@ func init() {
 	pulumi.RegisterOutputType(SiteFrameOptionsPtrOutput{})
 	pulumi.RegisterOutputType(SiteProtectionOutput{})
 	pulumi.RegisterOutputType(SiteProtectionPtrOutput{})
+	pulumi.RegisterOutputType(SvelteKitSiteComputeOutput{})
+	pulumi.RegisterOutputType(SvelteKitSiteComputePtrOutput{})
 	pulumi.RegisterOutputType(VpcNatTypeOutput{})
 	pulumi.RegisterOutputType(VpcNatTypePtrOutput{})
 	pulumi.RegisterOutputType(WafModeOutput{})
 	pulumi.RegisterOutputType(WafModePtrOutput{})
 	pulumi.RegisterOutputType(WafScopeOutput{})
 	pulumi.RegisterOutputType(WafScopePtrOutput{})
+	pulumi.RegisterOutputType(WebFunctionFormatOutput{})
+	pulumi.RegisterOutputType(WebFunctionFormatPtrOutput{})
+	pulumi.RegisterOutputType(WebFunctionProtectionOutput{})
+	pulumi.RegisterOutputType(WebFunctionProtectionPtrOutput{})
 }

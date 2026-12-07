@@ -2,6 +2,7 @@
 import * as fs from 'fs';
 import { PlannedOu } from './ous/plan';
 import { PlannedAccount } from './accounts/plan';
+import { PlannedPolicy } from './guardrails/plan';
 
 /** True during the CLI's discovery run, which never creates resources. */
 export function isDiscovery(): boolean {
@@ -11,9 +12,10 @@ export function isDiscovery(): boolean {
 /**
  * Tells the CLI this program is an Org during its discovery run
  * (ANVIL_BUILD_MODE), with the planned OUs and accounts so the CLI can check
- * renames against state before deploying. Must match cmd/anvil/cmd/org_project.go.
+ * renames against state before deploying, and the opt-in guardrails' preview
+ * lines. Must match cmd/anvil/cmd/org_renames.go (orgPlan).
  */
-export function writeOrgSettings(ous: PlannedOu[], accounts: PlannedAccount[]): void {
+export function writeOrgSettings(ous: PlannedOu[], accounts: PlannedAccount[], policies: PlannedPolicy[] = []): void {
   const path = process.env.ANVIL_APP_SETTINGS_PATH;
   if (isDiscovery() && path) {
     const settings = {
@@ -28,6 +30,11 @@ export function writeOrgSettings(ous: PlannedOu[], accounts: PlannedAccount[]): 
         ...(a.core ? { core: a.core } : {}),
         ...(a.renamedFrom ? { renamedFrom: a.renamedFrom } : {}),
       })),
+      guardrails: policies.flatMap((p) =>
+        p.rules
+          .filter((r) => r.preview !== undefined)
+          .map((r) => ({ rule: r.name, policy: p.name, target: p.target, lines: r.preview })),
+      ),
     };
     fs.writeFileSync(path, JSON.stringify(settings, null, 2));
   }

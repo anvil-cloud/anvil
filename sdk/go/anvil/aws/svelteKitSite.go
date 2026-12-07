@@ -20,7 +20,9 @@ type SvelteKitSite struct {
 	FunctionName             pulumi.StringPtrOutput `pulumi:"functionName"`
 	// OriginSecret is the x-origin-secret header value to configure in the CDN/proxy. Secret. Stable across deploys. Only populated when originProtection is enabled.
 	OriginSecret pulumi.StringPtrOutput `pulumi:"originSecret"`
-	Url          pulumi.StringPtrOutput `pulumi:"url"`
+	// RoleArn is the server's execution role. Grants attach to it.
+	RoleArn pulumi.StringOutput    `pulumi:"roleArn"`
+	Url     pulumi.StringPtrOutput `pulumi:"url"`
 }
 
 // NewSvelteKitSite registers a new resource with the given unique name, arguments, and options.
@@ -40,6 +42,8 @@ func NewSvelteKitSite(ctx *pulumi.Context,
 }
 
 type svelteKitSiteArgs struct {
+	// Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
+	Compute *SvelteKitSiteCompute `pulumi:"compute"`
 	// Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
 	Dns *SiteDns `pulumi:"dns"`
 	// Domain is the site's hostname on prod stages, e.g. "youlosei.win" or "www.youlosei.win". Other stages insert the stage name just above the zone: "<stage>.youlosei.win" or "www.<stage>.youlosei.win". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
@@ -64,6 +68,8 @@ type svelteKitSiteArgs struct {
 
 // The set of arguments for constructing a SvelteKitSite resource.
 type SvelteKitSiteArgs struct {
+	// Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
+	Compute SvelteKitSiteComputePtrInput
 	// Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
 	Dns SiteDnsPtrInput
 	// Domain is the site's hostname on prod stages, e.g. "youlosei.win" or "www.youlosei.win". Other stages insert the stage name just above the zone: "<stage>.youlosei.win" or "www.<stage>.youlosei.win". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
@@ -192,6 +198,11 @@ func (o SvelteKitSiteOutput) FunctionName() pulumi.StringPtrOutput {
 // OriginSecret is the x-origin-secret header value to configure in the CDN/proxy. Secret. Stable across deploys. Only populated when originProtection is enabled.
 func (o SvelteKitSiteOutput) OriginSecret() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *SvelteKitSite) pulumi.StringPtrOutput { return v.OriginSecret }).(pulumi.StringPtrOutput)
+}
+
+// RoleArn is the server's execution role. Grants attach to it.
+func (o SvelteKitSiteOutput) RoleArn() pulumi.StringOutput {
+	return o.ApplyT(func(v *SvelteKitSite) pulumi.StringOutput { return v.RoleArn }).(pulumi.StringOutput)
 }
 
 func (o SvelteKitSiteOutput) Url() pulumi.StringPtrOutput {

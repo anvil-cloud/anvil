@@ -12,6 +12,7 @@ a first, small baseline, always on, with nothing to configure.
 | `anvil-baseline` | Root | `protectAnvilRoles`, `protectAccessRole`, `denyMemberRoot`, `denyRegionOptIn` |
 | `anvil-suspended` | Suspended | `denyAll` (except `OrganizationAccountAccessRole`) |
 | `anvil-break-glass` | emergency account | `protectBreakGlass` |
+| `anvil-allowed-regions` | Root, opt-in | `allowedRegions` (`guardrails.allowedRegions`) |
 
 - **`protectAnvilRoles` also exempts `OrganizationAccountAccessRole`**, not
   only `anvil-org-automation`: the import bootstrap creates
@@ -19,11 +20,52 @@ a first, small baseline, always on, with nothing to configure.
 - **`denyMemberRoot` skips the emergency account** (by
   `aws:PrincipalAccount`); `protectBreakGlass` limits that root to managing
   the `break-glass-*` users.
-- **Not built:** `allowedRegions` (orgs may already have a region SCP, as
-  the first org tested did), `denyIamUsers`, `protectSecurityServices`
+- **`allowedRegions` is its own policy**, `anvil-allowed-regions`, not
+  packed into `anvil-baseline`: an org that already has a hand-made region
+  SCP (as the first org tested did) swaps it one for one, and turning it on
+  leaves the baseline policy unchanged. Region SCPs intersect, so keeping
+  both means a region must be allowed by both; preview says so. No
+  principal is exempt (see Anvil's exemption). It's built as designed
+  below, with these details:
+  - The global `NotAction` list follows AWS's example and Control Tower,
+    plus what the console needs from any region, so it can replace a
+    hand-made region SCP: sign-in and Identity Center (`signin`, `sso`,
+    `sso-oauth`, `sso-directory`, `identitystore`, `identitystore-auth`),
+    CloudWatch reads (`BatchGet*`, `Describe*`, `Get*`, `List*`,
+    `GenerateQuery`; CloudFront and billing metrics live in us-east-1),
+    CloudWatch Logs reads (`Describe*`, `Get*`, `List*`, `FilterLogEvents`,
+    `Start`/`StopQuery`, `Start`/`StopLiveTail`; CloudFront Function logs),
+    `kms`, `config`, `access-analyzer`, `servicequotas`, `tag:GetResources`
+    and `cloudshell`. It leaves out `waf-regional`, `wafv2`, `acm` and
+    `fms`. **Logs are reads only:** log-group writes outside `regions` stay
+    denied, and in us-east-1 `UsEast1OnlyExemptLogGroups` names its write
+    actions exactly so no read matches it (tested).
+  - us-east-1 gets its own statements only when it isn't in `regions` and
+    one of `acm`, `waf`, `lambdaEdge` is on. With us-east-1 in `regions`
+    there are no edge-shaped denies (they'd break ordinary functions
+    there); `lambdaEdge` then only adds the edge log groups elsewhere.
+  - `waf` allows the CloudWatch Logs calls WAF logging needs in us-east-1
+    (log groups, retention, tags, log delivery, resource policies, reads);
+    log-group writes there are limited to `aws-waf-logs-*` (plus
+    `/aws/lambda/us-east-1.*` with `lambdaEdge`).
+  - Edge-shaped denies also cover `lambda:InvokeAsync` and
+    `lambda:InvokeFunctionUrl`; VPC and layers are denied on
+    `CreateFunction` and `UpdateFunctionConfiguration`.
+  - Size: 1.4k (acm, waf off), 3.3k (default, two regions), 4.5k
+    (`lambdaEdge` on), 5.4k with every region and `lambdaEdge`. The global
+    list appears twice (outside the regions, and in us-east-1), so each
+    exemption costs about twice its length. Checked at plan time against
+    10,240, so an oversized policy fails preview before anything changes;
+    realistic configs also stay under the pre-2026 limit of 5,120.
+  - Preview prints the rule's lines (allow / exempt / us-east-1 / logs /
+    notes) before Pulumi's preview, `+` until the policy is in state.
+  - *Still to confirm on a deploy:* the Lambda@Edge checks below, and the
+    policies through Access Analyzer `ValidatePolicy`.
+- **Not built:** `denyIamUsers`, `protectSecurityServices`
   (comes with CloudTrail), RCPs, declarative policies, the Prod/NonProd and
-  Sandbox rules, `run(ctx)` weakening, slot counting, and preview's
-  rule-by-rule listing (preview shows the policies as resources).
+  Sandbox rules, `run(ctx)` weakening, slot counting, App preview's
+  `edge-oac` check against `lambdaEdge`, and preview's rule-by-rule listing
+  for the baseline (preview shows those policies as resources).
 
 | Tool | Controls | Example |
 |---|---|---|
@@ -538,7 +580,7 @@ Same rule, not a separate one: no extra RCP slot, ~400 characters.
 
 ### Policy size and slots
 
-AWS limits: SCPs 10,240 characters and 10 per target; RCPs 5,120 and 5 per
+AWS limits (since May 2026; 5,120 and 5 before): SCPs 10,240 characters and 10 per target; RCPs 5,120 and 5 per
 target. `RCPFullAWSAccess` is always attached and **counts toward the 5**,
 so Anvil has 4 RCP slots per target. Inherited policies don't count; only
 ones attached directly.

@@ -207,6 +207,8 @@ __all__ = [
     'WafOverridesArgsDict',
     'WafRateLimitArgsArgs',
     'WafRateLimitArgsArgsDict',
+    'WebFunctionPerformanceArgs',
+    'WebFunctionPerformanceArgsDict',
 ]
 
 class BucketAccelerateConfigurationHatchArgsDict(TypedDict):
@@ -10182,5 +10184,79 @@ class WafRateLimitArgsArgs:
     @window_seconds.setter
     def window_seconds(self, value: Optional[pulumi.Input[_builtins.int]]):
         pulumi.set(self, "window_seconds", value)
+
+
+class WebFunctionPerformanceArgsDict(TypedDict):
+    """
+    WebFunctionPerformanceArgs groups scaling and throttling.
+    """
+    max_concurrency: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+    """
+    max_environments: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+    """
+    rate_limit: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+    """
+
+@pulumi.input_type
+class WebFunctionPerformanceArgs:
+    def __init__(__self__, *,
+                 max_concurrency: Optional[pulumi.Input[_builtins.int]] = None,
+                 max_environments: Optional[pulumi.Input[_builtins.int]] = None,
+                 rate_limit: Optional[pulumi.Input[_builtins.int]] = None):
+        """
+        WebFunctionPerformanceArgs groups scaling and throttling.
+
+        :param pulumi.Input[_builtins.int] max_concurrency: MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+        :param pulumi.Input[_builtins.int] max_environments: MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+        :param pulumi.Input[_builtins.int] rate_limit: RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+        """
+        if max_concurrency is not None:
+            pulumi.set(__self__, "max_concurrency", max_concurrency)
+        if max_environments is not None:
+            pulumi.set(__self__, "max_environments", max_environments)
+        if rate_limit is not None:
+            pulumi.set(__self__, "rate_limit", rate_limit)
+
+    @_builtins.property
+    @pulumi.getter(name="maxConcurrency")
+    def max_concurrency(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        MaxConcurrency is how many requests one environment (2 vCPU, 2 GB) handles at once, 1–128. Default: 64.
+        """
+        return pulumi.get(self, "max_concurrency")
+
+    @max_concurrency.setter
+    def max_concurrency(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "max_concurrency", value)
+
+    @_builtins.property
+    @pulumi.getter(name="maxEnvironments")
+    def max_environments(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        MaxEnvironments caps how many environments Lambda runs, a cost guard. At least 2. Default: no cap.
+        """
+        return pulumi.get(self, "max_environments")
+
+    @max_environments.setter
+    def max_environments(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "max_environments", value)
+
+    @_builtins.property
+    @pulumi.getter(name="rateLimit")
+    def rate_limit(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        RateLimit throttles the endpoint, in requests per second: 100–1000 in steps of 100, or 2000–10000 in steps of 1000. Default: no limit.
+        """
+        return pulumi.get(self, "rate_limit")
+
+    @rate_limit.setter
+    def rate_limit(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "rate_limit", value)
 
 

@@ -151,6 +151,7 @@ func runOrg(ctx context.Context, deploy bool) error {
 
 	// ── Accounts: permanent changes are listed, quota-checked and confirmed ──
 	checkBreakGlass(ctx, awsCfg, plan, st)
+	printGuardrails(plan, st)
 	changes := planAccountChanges(plan, st)
 	printAccountChanges(changes)
 	if err := checkAccountQuota(ctx, awsCfg, len(changes.Create)); err != nil {

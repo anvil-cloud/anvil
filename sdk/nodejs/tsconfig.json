@@ -34,6 +34,7 @@
         "aws/vpc.ts",
         "aws/vpcEndpoint.ts",
         "aws/waf.ts",
+        "aws/webFunction.ts",
         "gcp/function.ts",
         "gcp/index.ts",
         "gcp/storageBucket.ts",

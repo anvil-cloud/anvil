@@ -25,6 +25,18 @@ type FunctionSpec struct {
 	Handler      string `json:"handler"`
 	Entry        string `json:"entry"`
 	Architecture string `json:"architecture"`
+	// WebFunction holds the build settings of an anvil:aws:WebFunction.
+	WebFunction *WebFunctionBuildSpec `json:"webFunction,omitempty"`
+}
+
+// WebFunctionBuildSpec is a WebFunction's build settings, written to the
+// manifest by the provider during discovery.
+type WebFunctionBuildSpec struct {
+	Format      string   `json:"format"`
+	PortPrelude bool     `json:"portPrelude"`
+	SourceMaps  bool     `json:"sourceMaps"`
+	BootCheck   bool     `json:"bootCheck"`
+	Files       []string `json:"files,omitempty"`
 }
 
 // SchemaSpec holds the metadata for a single DSQL component's schemas
@@ -239,10 +251,30 @@ func buildFunction(fn FunctionSpec, forceCache bool) (*awsbundler.BuildResult, e
 		}
 		return awsbundler.BuildLambda(fn.Name, entryFile, fn.Architecture, forceCache)
 
+	case fn.Type == webFunctionType:
+		entryFile, err := bundler.ResolveNodeEntry(fn.Entry)
+		if err != nil {
+			return nil, fmt.Errorf("entry %q: %w", fn.Entry, err)
+		}
+		spec := WebFunctionBuildSpec{Format: "esm", PortPrelude: true, SourceMaps: true, BootCheck: true}
+		if fn.WebFunction != nil {
+			spec = *fn.WebFunction
+		}
+		return awsbundler.BuildWebFunction(fn.Name, entryFile, awsbundler.WebFunctionOptions{
+			Format:      spec.Format,
+			PortPrelude: spec.PortPrelude,
+			SourceMaps:  spec.SourceMaps,
+			BootCheck:   spec.BootCheck,
+			Files:       spec.Files,
+		}, forceCache)
+
 	default:
 		return nil, fmt.Errorf("unsupported runtime %q for type %q", fn.Runtime, fn.Type)
 	}
 }
+
+// webFunctionType is the WebFunction component's type token.
+const webFunctionType = "anvil:aws:WebFunction"
 
 // rustRuntime is the Lambda runtime value for Rust functions.
 const rustRuntime = "rust"

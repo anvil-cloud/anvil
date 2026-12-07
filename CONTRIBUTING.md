@@ -10,7 +10,7 @@ Thanks for wanting to help. Bug reports, docs fixes, new components and ideas ar
 
 ## Setup
 
-**Prerequisites:** Go 1.25+, Node.js 18+, Python 3.9+, the Pulumi CLI, and an AWS account if you want to deploy what you build.
+**Prerequisites:** Go 1.26.6+, Node.js 18+, Python 3.9+, the Pulumi CLI, and an AWS account if you want to deploy what you build.
 
 From wherever you keep your code:
 

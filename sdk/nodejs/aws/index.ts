@@ -100,6 +100,11 @@ export type Waf = import("./waf").Waf;
 export const Waf: typeof import("./waf").Waf = null as any;
 utilities.lazyLoad(exports, ["Waf"], () => require("./waf"));
 
+export { WebFunctionArgs } from "./webFunction";
+export type WebFunction = import("./webFunction").WebFunction;
+export const WebFunction: typeof import("./webFunction").WebFunction = null as any;
+utilities.lazyLoad(exports, ["WebFunction"], () => require("./webFunction"));
+
 
 // Export enums:
 export * from "../types/enums/aws";
@@ -146,6 +151,8 @@ const _module = {
                 return new VpcEndpoint(name, <any>undefined, { urn })
             case "anvil:aws:Waf":
                 return new Waf(name, <any>undefined, { urn })
+            case "anvil:aws:WebFunction":
+                return new WebFunction(name, <any>undefined, { urn })
             default:
                 throw new Error(`unknown resource type ${type}`);
         }

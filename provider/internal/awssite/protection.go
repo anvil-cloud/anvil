@@ -83,6 +83,43 @@ func ResolveProtection(mode string, hasWAF, hasOriginProtection bool) (Protectio
 	}
 }
 
+// ResolveWebFunctionProtection returns the effective protection mode for a
+// WebFunction (docs/design/web-function.md, D1). Only "none" and "oac" exist:
+// Lambda@Edge can't run on a Web Function origin, and none is needed, since
+// CloudFront signs request bodies as UNSIGNED-PAYLOAD. The default is "oac".
+// An explicit "none" while a WAF or origin protection is on is allowed, with
+// a warning, because the endpoint would let anyone go around them.
+func ResolveWebFunctionProtection(mode string, hasWAF, hasOriginProtection bool) (ProtectionResult, error) {
+	switch mode {
+	case "":
+		return ProtectionResult{Mode: ProtectionOAC}, nil
+	case ProtectionOAC:
+		return ProtectionResult{Mode: ProtectionOAC}, nil
+	case ProtectionNone:
+	default:
+		return ProtectionResult{}, fmt.Errorf("invalid protection %q: must be %q or %q",
+			mode, ProtectionOAC, ProtectionNone)
+	}
+
+	reason := ""
+	switch {
+	case hasWAF && hasOriginProtection:
+		reason = "a WAF is attached and origin protection is enabled"
+	case hasWAF:
+		reason = "a WAF is attached"
+	case hasOriginProtection:
+		reason = "origin protection is enabled"
+	}
+	if reason == "" {
+		return ProtectionResult{Mode: ProtectionNone}, nil
+	}
+	return ProtectionResult{
+		Mode: ProtectionNone,
+		Warning: fmt.Sprintf("protection is %q while %s: the Web Function endpoint is public, "+
+			"so anyone who learns it can go around CloudFront and bypass it.", ProtectionNone, reason),
+	}, nil
+}
+
 // IsIAMProtected reports whether the resolved mode locks the Function URL with AWS_IAM.
 func IsIAMProtected(mode string) bool {
 	return mode == ProtectionOAC || mode == ProtectionEdgeOAC

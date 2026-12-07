@@ -178,7 +178,7 @@ func orgPackageJSON(project, sdkDep string) string {
   "dependencies": {
     "@anvil-cloud/sdk": %s,
     "@pulumi/pulumi": "^3.0.0",
-    "@pulumi/aws": "^7.21.0"
+    "@pulumi/aws": "^7.55.0"
   },
   "devDependencies": {
     "typescript": "^5.0.0",

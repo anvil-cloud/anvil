@@ -16,7 +16,6 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/cloudfront"
-	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/lambda"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/s3"
 )
 
@@ -85,10 +84,26 @@ type SvelteKitSiteArgs struct {
 	// sets itself take priority. Content-Security-Policy is left to SvelteKit's
 	// kit.csp.
 	SecurityHeaders *sites.SiteSecurityHeadersArgs `pulumi:"securityHeaders,optional"`
+
+	// Compute is where the server runs. "event" (default): a Lambda function
+	// behind a Function URL, through the Lambda Web Adapter. "web": a Lambda
+	// Web Function, which runs adapter-node's server as is. With "web",
+	// protection is "oac" (default) or "none"; "edge-oac" isn't needed,
+	// because CloudFront signs requests to a Web Function itself, so request
+	// bodies aren't limited to 1 MB and Authorization reaches the app. Web
+	// Functions are only in some regions (not ap-southeast-2 yet). Switching
+	// keeps the distribution, domain and DNS records; only the server is
+	// replaced.
+	Compute string `pulumi:"compute,optional"`
 }
+
+// Compile-time check: SvelteKitSite is a grant target.
+var _ provider.GrantTarget = (*SvelteKitSite)(nil)
 
 type SvelteKitSite struct {
 	pulumi.ResourceState
+	name string
+
 	URL                      pulumi.StringOutput `pulumi:"url"`
 	CloudFrontDistributionID pulumi.StringOutput `pulumi:"cloudFrontDistributionId"`
 	BucketName               pulumi.StringOutput `pulumi:"bucketName"`
@@ -98,7 +113,15 @@ type SvelteKitSite struct {
 	// CDN/proxy. Secret. Stable across deploys. Only populated when
 	// originProtection is enabled.
 	OriginSecret pulumi.StringOutput `pulumi:"originSecret"`
+	// RoleArn is the server's execution role. Grants attach to it.
+	RoleArn pulumi.StringOutput `pulumi:"roleArn" schema:"required"`
 }
+
+// Name is the logical name, for grants.
+func (s *SvelteKitSite) Name() string { return s.name }
+
+// RoleARN is the server's execution role, for grants.
+func (s *SvelteKitSite) RoleARN() pulumi.StringOutput { return s.RoleArn }
 
 func (s *SvelteKitSiteArgs) Annotate(a infer.Annotator) {
 	a.SetToken("aws", "SvelteKitSite")
@@ -106,12 +129,21 @@ func (s *SvelteKitSiteArgs) Annotate(a infer.Annotator) {
 
 func (s *SvelteKitSite) Annotate(a infer.Annotator) {
 	a.SetToken("aws", "SvelteKitSite")
-	a.Describe(&s, "An Anvil-managed SvelteKit site deployed on AWS. Static assets are served from S3 via CloudFront. Server-side rendering runs on Lambda.")
+	a.Describe(&s, "An Anvil-managed SvelteKit site deployed on AWS. Static assets are served from S3 via CloudFront. Server-side rendering runs on Lambda, as a Function URL (compute \"event\") or a Web Function (compute \"web\").")
 }
 
 func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, opts ...pulumi.ResourceOption) (*SvelteKitSite, error) {
-	site := &SvelteKitSite{}
-	err := ctx.RegisterComponentResource(p.GetTypeToken(ctx), name, site, opts...)
+	compute, err := resolveCompute(args.Compute, args.Protection)
+	if err != nil {
+		return nil, fmt.Errorf("SvelteKitSite %q: %w", name, err)
+	}
+
+	site := &SvelteKitSite{name: name}
+	token := p.GetTypeToken(ctx)
+	if token == "" {
+		token = "anvil:aws:SvelteKitSite" // outside the provider (unit tests)
+	}
+	err = ctx.RegisterComponentResource(token, name, site, opts...)
 	if err != nil {
 		return nil, err
 	}
@@ -123,6 +155,7 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 		OriginProtection: args.OriginProtection,
 		SecurityHeaders:  args.SecurityHeaders,
 		Hatch:            args.Hatch,
+		WebFunction:      compute == ComputeWeb,
 	})
 	if err != nil {
 		return nil, err
@@ -169,54 +202,8 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 		return nil, err
 	}
 
-	// ── Lambda IAM role ──────────────────────────────────────────
-	roleResult, err := awssite.CreateSiteLambdaRole(ctx, site, name)
-	if err != nil {
-		return nil, err
-	}
-
-	// ── Server archive ───────────────────────────────────────────
-	serverArchive, err := createSvelteKitServerArchive(buildResult.ServerDir)
-	if err != nil {
-		return nil, fmt.Errorf("failed to package server code: %w", err)
-	}
-
-	// ── Lambda env vars ──────────────────────────────────────────
-	lambdaEnv := pulumi.Map{
-		"NODE_ENV":                pulumi.String("production"),
-		"AWS_LWA_PORT":            pulumi.String("3000"),
-		"AWS_LAMBDA_EXEC_WRAPPER": pulumi.String("/opt/bootstrap"),
-	}
-	for k, v := range args.Environment {
-		lambdaEnv[k] = pulumi.String(v)
-	}
-	for k, v := range args.RuntimeEnvironment {
-		lambdaEnv[k] = v
-	}
-
-	region, _ := ctx.GetConfig("aws:region")
-
-	lambdaProps := hatch.Merge(args.Hatch["function"], pulumi.Map{
-		"runtime":       pulumi.String("nodejs22.x"),
-		"handler":       pulumi.String("run.sh"),
-		"role":          roleResult.Role.Arn,
-		"code":          pulumi.NewFileArchive(serverArchive),
-		"timeout":       pulumi.Int(30),
-		"memorySize":    pulumi.Int(1024),
-		"architectures": pulumi.StringArray{pulumi.String("arm64")},
-		"layers":        pulumi.StringArray{awssite.SiteLWALayerARN(region)},
-		"environment":   pulumi.Map{"variables": lambdaEnv},
-		"tags":          pulumi.StringMap{"ManagedBy": pulumi.String("anvil")},
-	})
-
-	lambdaFn := &lambda.Function{}
-	err = ctx.RegisterResource("aws:lambda/function:Function", name+"-server", lambdaProps, lambdaFn, pulumi.Parent(site))
-	if err != nil {
-		return nil, err
-	}
-
-	// ── Function URL ─────────────────────────────────────────────
-	fnURL, err := hosting.CreateFunctionURL(lambdaFn)
+	// ── Server ───────────────────────────────────────────────────
+	server, err := newSiteServer(ctx, site, name, compute, args, hosting, buildResult.ServerDir, projectRoot)
 	if err != nil {
 		return nil, err
 	}
@@ -259,7 +246,6 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 
 	// ── CloudFront ───────────────────────────────────────────────
 	s3OriginID := name + "-s3"
-	lambdaOriginDomain := awssite.LambdaOriginDomainFromURL(fnURL.FunctionUrl)
 
 	sveltekitCacheBehaviors := pulumi.Array{
 		awssite.S3CacheBehavior("/_app/immutable/*", s3OriginID),
@@ -298,13 +284,13 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 		Name:                  name,
 		Bucket:                bucket,
 		OAC:                   oac,
-		LambdaOriginDomain:    lambdaOriginDomain,
 		Domain:                hostname,
 		RedirectDomain:        redirectDomain,
 		CertARN:               certARN,
 		OrderedCacheBehaviors: sveltekitCacheBehaviors,
 	}
 	hosting.ApplyTo(&cfArgs)
+	server.applyTo(&cfArgs)
 
 	distribution := &cloudfront.Distribution{}
 	err = ctx.RegisterResource("aws:cloudfront/distribution:Distribution", name+"-cdn",
@@ -313,8 +299,8 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 		return nil, err
 	}
 
-	// ── Function URL access ──────────────────────────────────────
-	err = hosting.GrantAccess(lambdaFn, distribution.Arn)
+	// ── Server access: only this distribution ────────────────────
+	err = server.grantAccess(distribution.Arn)
 	if err != nil {
 		return nil, err
 	}
@@ -351,7 +337,8 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 	site.URL = siteURL
 	site.CloudFrontDistributionID = distribution.ID().ToStringOutput()
 	site.BucketName = bucket.Bucket
-	site.FunctionName = lambdaFn.Name
+	site.FunctionName = server.functionName
+	site.RoleArn = server.roleArn
 	site.DNSRecords = dnsRecordsOutput
 	site.OriginSecret = hosting.OriginSecret
 
@@ -359,7 +346,8 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 		"url":                      siteURL,
 		"cloudFrontDistributionId": distribution.ID(),
 		"bucketName":               bucket.Bucket,
-		"functionName":             lambdaFn.Name,
+		"functionName":             server.functionName,
+		"roleArn":                  server.roleArn,
 		"dnsRecords":               dnsRecordsOutput,
 		"originSecret":             hosting.OriginSecret,
 	})

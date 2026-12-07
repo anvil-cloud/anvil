@@ -46,6 +46,9 @@ import (
 
 var enumFieldOverrides = map[string]string{
 	"SvelteKitSiteArgs.protection":                    "anvil:aws:SiteProtection",
+	"SvelteKitSiteArgs.compute":                       "anvil:aws:SvelteKitSiteCompute",
+	"WebFunctionArgs.protection":                      "anvil:aws:WebFunctionProtection",
+	"WebFunctionArgs.format":                          "anvil:aws:WebFunctionFormat",
 	"SiteSecurityHeadersArgs.frameOptions":            "anvil:aws:SiteFrameOptions",
 	"SiteSecurityHeadersArgs.crossOriginOpenerPolicy": "anvil:aws:SiteCrossOriginOpenerPolicy",
 }
@@ -54,9 +57,57 @@ var enumFieldOverrides = map[string]string{
 // schema types block alongside auto-generated nested object types.
 // Use for enum types and any other types the AST generator cannot produce.
 var manualTypes = map[string]interface{}{
+	"anvil:aws:SvelteKitSiteCompute": map[string]interface{}{
+		"type":        "string",
+		"description": "Where the site's server runs. Default: \"event\". Switching keeps the distribution, domain and DNS records; only the server is replaced.",
+		"enum": []map[string]string{
+			{
+				"name":        "Event",
+				"value":       "event",
+				"description": "A Lambda function behind a Function URL, through the Lambda Web Adapter. Default.",
+			},
+			{
+				"name":        "Web",
+				"value":       "web",
+				"description": "A Lambda Web Function running adapter-node's server as is. Protection is \"oac\" (default) or \"none\"; request bodies aren't limited to 1 MB. Only in regions with Web Functions (not ap-southeast-2 yet).",
+			},
+		},
+	},
+	"anvil:aws:WebFunctionProtection": map[string]interface{}{
+		"type":        "string",
+		"description": "Who can call the Web Function endpoint. Default: \"oac\".",
+		"enum": []map[string]string{
+			{
+				"name":        "Oac",
+				"value":       "oac",
+				"description": "Only this CloudFront distribution, signed with an OAC. Every other caller, including IAM principals in the account, is denied. Default.",
+			},
+			{
+				"name":        "None",
+				"value":       "none",
+				"description": "Public endpoint. Anyone who learns it can call the server directly, bypassing CloudFront and any WAF or proxy.",
+			},
+		},
+	},
+	"anvil:aws:WebFunctionFormat": map[string]interface{}{
+		"type":        "string",
+		"description": "The bundle's module format. Default: \"esm\".",
+		"enum": []map[string]string{
+			{
+				"name":        "Esm",
+				"value":       "esm",
+				"description": "ES modules, with a require() shim for CommonJS dependencies. Default.",
+			},
+			{
+				"name":        "Cjs",
+				"value":       "cjs",
+				"description": "CommonJS.",
+			},
+		},
+	},
 	"anvil:aws:SiteProtection": map[string]interface{}{
 		"type":        "string",
-		"description": "Who can invoke the site's server Lambda Function URL. Default: \"none\", or \"edge-oac\" while a WAF is attached or origin protection is enabled. An explicit value always wins.",
+		"description": "Who can invoke the site's server. With compute \"event\": default \"none\", or \"edge-oac\" while a WAF is attached or origin protection is enabled. With compute \"web\": \"oac\" (default) or \"none\". An explicit value always wins.",
 		"enum": []map[string]string{
 			{
 				"name":        "None",
@@ -206,6 +257,14 @@ func main() {
 			ArgsStruct:      "SvelteKitSiteArgs",
 			ComponentStruct: "SvelteKitSite",
 		},
+		{
+			Cloud:           "aws",
+			Resource:        "webfunction",
+			Token:           "anvil:aws:WebFunction",
+			GoFile:          "aws/webfunction/webfunction.go",
+			ArgsStruct:      "WebFunctionArgs",
+			ComponentStruct: "WebFunction",
+		},
 		/* {
 			Cloud:           "gcp",
 			Resource:        "sveltekitsite",
@@ -318,8 +377,16 @@ func main() {
 		// Inject manual types (enums and other hand-authored definitions).
 		// These are merged in after BFS so they always take precedence over
 		// any auto-generated entry with the same token name.
+		// Only the ones this component references, so one component's enums
+		// don't leak into another's schema.
+		referenced, _ := json.Marshal(struct {
+			R resourceDef
+			T map[string]interface{}
+		}{resDef, typesBlock})
 		for token, def := range manualTypes {
-			typesBlock[token] = def
+			if strings.Contains(string(referenced), `"#/types/`+token+`"`) {
+				typesBlock[token] = def
+			}
 		}
 
 		schema := componentSchema{

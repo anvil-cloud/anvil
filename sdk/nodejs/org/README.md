@@ -28,7 +28,8 @@ org/
 ```
 
 `ous/`, `accounts/` (with `core.ts`, the core accounts by name) and
-`guardrails/` (the first baseline rules) exist so far; break glass's role is
+`guardrails/` (the first baseline rules, plus the opt-in `allowedRegions`
+in its own policy) exist so far; break glass's role is
 created by the `OrgAccount` provider resource. The rest are added as each
 feature is built.
 
@@ -36,6 +37,52 @@ Custom resources with their own create/update/delete logic (like
 `OrgImportedAccount`) live in the Go provider (`provider/aws/org*/`), so all
 three SDKs share one implementation; `create.ts` files use them like any
 other Anvil resource.
+
+## Guardrails
+
+`guardrails/plan.ts` packs the baseline rules into one policy per target
+(`anvil-baseline`, `anvil-suspended`, `anvil-break-glass`). Opt-in rules
+come from `guardrails` in config (`guardrails/config.ts`); a rule with its
+own `policy` name gets a policy of its own. Today that's `allowedRegions`
+→ `anvil-allowed-regions` at Root:
+
+```ts
+guardrails: {
+  // global services always exempt; acm + waf allowed in us-east-1 by default
+  allowedRegions: { regions: ['ap-southeast-2'] },
+  // opt in to Lambda@Edge (SvelteKitSite edge-oac):
+  // allowedRegions: { regions: ['ap-southeast-2'], usEast1: { lambdaEdge: true } },
+  // no CloudFront at all:
+  // allowedRegions: { regions: ['ap-southeast-2'], usEast1: { acm: false, waf: false } },
+}
+```
+
+- **Replacing a hand-made region SCP:** region SCPs intersect, so a region
+  must be allowed by every one that applies. Turn `allowedRegions` on with
+  the same regions, deploy, then detach the console policy.
+- **Always exempt**, from every region: global services (IAM,
+  Organizations, STS, Route 53, CloudFront, Support, billing), sign-in and
+  Identity Center, CloudWatch and CloudWatch Logs reads, KMS, Config, Access
+  Analyzer, Service Quotas and CloudShell (`globalServiceActions` in
+  `rules/allowedRegions.ts`). Log writes are never exempt that way.
+- **WAF logs hold client IPs, URIs and headers** and CloudFront-scope WAF
+  logs live in us-east-1. For data residency set `usEast1.waf: false` or keep
+  WAF logging off.
+- **Lambda@Edge runs worldwide** whatever the SCP says, so `lambdaEdge` is
+  off by default; turning it on also limits us-east-1 Lambda to what an edge
+  function needs.
+- Every policy's size is checked in `planGuardrails` (10,240 characters), so
+  an oversized one fails discovery, before any AWS call.
+- A rule's `preview` lines go to the CLI through discovery and are printed
+  before Pulumi's preview (`cmd/anvil/cmd/org_guardrails.go`).
+
+Tests (`guardrails/guardrails.test.ts`, node's runner, not in the build):
+
+```bash
+npx tsc --outDir /tmp/anvil-org-test --module commonjs --target ES2020 --strict --esModuleInterop --skipLibCheck org/guardrails/guardrails.test.ts && node --test /tmp/anvil-org-test/guardrails/guardrails.test.js
+```
+
+(from `sdk/nodejs`, after the overlay is copied in.)
 
 ## Rules
 

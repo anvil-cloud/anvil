@@ -55,6 +55,43 @@ func LambdaTarget(name string, fn *anvilaws.Lambda) NetworkGrantTarget {
 	return &lambdaTarget{name: name, fn: fn}
 }
 
+type webFunctionTarget struct {
+	name string
+	wf   *anvilaws.WebFunction
+}
+
+func (t *webFunctionTarget) GrantName() string                 { return t.name }
+func (t *webFunctionTarget) GrantRoleArn() pulumi.StringOutput { return t.wf.RoleArn }
+
+// WebFunctionTarget makes an Anvil WebFunction a grant target. Pass the same
+// name you constructed it with; it names the IAM policy. A WebFunction isn't
+// in a VPC, so it can't take grants through a VPC endpoint.
+//
+//	api, _ := anvilaws.NewWebFunction(ctx, "api", &anvilaws.WebFunctionArgs{...})
+//	table.GrantRead(ctx, anvil.WebFunctionTarget("api", api))
+func WebFunctionTarget(name string, wf *anvilaws.WebFunction) GrantTarget {
+	return &webFunctionTarget{name: name, wf: wf}
+}
+
+type svelteKitSiteTarget struct {
+	name string
+	site *anvilaws.SvelteKitSite
+}
+
+func (t *svelteKitSiteTarget) GrantName() string                 { return t.name }
+func (t *svelteKitSiteTarget) GrantRoleArn() pulumi.StringOutput { return t.site.RoleArn }
+
+// SvelteKitSiteTarget makes an Anvil SvelteKitSite a grant target: the grant
+// attaches to its server's execution role. Pass the same name you constructed
+// it with; it names the IAM policy. The server isn't in a VPC, so it can't
+// take grants through a VPC endpoint.
+//
+//	web, _ := anvilaws.NewSvelteKitSite(ctx, "web", &anvilaws.SvelteKitSiteArgs{...})
+//	table.GrantRead(ctx, anvil.SvelteKitSiteTarget("web", web))
+func SvelteKitSiteTarget(name string, site *anvilaws.SvelteKitSite) GrantTarget {
+	return &svelteKitSiteTarget{name: name, site: site}
+}
+
 // GrantEndpoint is a VPC endpoint a grant routes through. Build it with Endpoint.
 type GrantEndpoint struct {
 	// Name is the endpoint's logical name; it names the SG rules.
