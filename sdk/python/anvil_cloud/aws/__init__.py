@@ -14,6 +14,7 @@ from .compliance_scanner import *
 from .dsql import *
 from .dsql_connect import *
 from .dynamo_db import *
+from .ec2_instance import *
 from .ecr_repository import *
 from .event_bus import *
 from .http_api import *

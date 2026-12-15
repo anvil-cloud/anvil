@@ -11,3 +11,4 @@ export { WEBFUNCTION_GRANT_TARGET_CONFIG } from './webfunction-config';
 export { SVELTEKITSITE_GRANT_TARGET_CONFIG } from './sveltekitsite-config';
 export { DSQL_GRANT_CONFIG, DSQL_CUSTOM_GRANT_CONFIG } from './dsql-config';
 export { ECR_REPOSITORY_GRANT_CONFIG } from './ecr-repository-config';
+export { EC2_INSTANCE_GRANT_CONFIG, EC2_INSTANCE_GRANT_TARGET_CONFIG } from './ec2-instance-config';

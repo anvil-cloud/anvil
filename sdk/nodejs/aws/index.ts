@@ -40,6 +40,11 @@ export type DynamoDB = import("./dynamoDB").DynamoDB;
 export const DynamoDB: typeof import("./dynamoDB").DynamoDB = null as any;
 utilities.lazyLoad(exports, ["DynamoDB"], () => require("./dynamoDB"));
 
+export { Ec2InstanceArgs } from "./ec2Instance";
+export type Ec2Instance = import("./ec2Instance").Ec2Instance;
+export const Ec2Instance: typeof import("./ec2Instance").Ec2Instance = null as any;
+utilities.lazyLoad(exports, ["Ec2Instance"], () => require("./ec2Instance"));
+
 export { EcrRepositoryArgs } from "./ecrRepository";
 export type EcrRepository = import("./ecrRepository").EcrRepository;
 export const EcrRepository: typeof import("./ecrRepository").EcrRepository = null as any;
@@ -132,6 +137,8 @@ const _module = {
                 return new DSQLConnect(name, <any>undefined, { urn })
             case "anvil:aws:DynamoDB":
                 return new DynamoDB(name, <any>undefined, { urn })
+            case "anvil:aws:Ec2Instance":
+                return new Ec2Instance(name, <any>undefined, { urn })
             case "anvil:aws:EcrRepository":
                 return new EcrRepository(name, <any>undefined, { urn })
             case "anvil:aws:EventBus":

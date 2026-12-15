@@ -139,6 +139,28 @@ return anvil.CreateGrant(pctx, images, "images-processor-pull-unscoped", target,
     []string{"ecr:GetAuthorizationToken"}, []pulumi.StringInput{pulumi.String("*")}, nil)
 ```
 
+### EC2 instances
+
+`Ec2Instance` runs in your VPC with IMDSv2 only, an encrypted root volume, no public IP and a security group with no inbound rules. Connect with SSM Session Manager instead of SSH. Wrap it with `anvil.Ec2InstanceTarget` to grant it access:
+
+```go
+worker, err := anvilaws.NewEc2Instance(pctx, "worker", &anvilaws.Ec2InstanceArgs{
+    Vpc: anvilaws.Ec2InstanceVpcArgsArgs{
+        VpcId:            vpc.VpcId,
+        PrivateSubnetIds: vpc.PrivateSubnetIds,
+        HasNat:           pulumi.Bool(true),
+    },
+    Ssm: pulumi.Bool(true),
+})
+if err != nil {
+    return err
+}
+
+target := anvil.Ec2InstanceTarget("worker", worker)
+return anvil.CreateGrant(pctx, uploads, "uploads-worker-read", target,
+    []string{"s3:GetObject"}, []pulumi.StringInput{pulumi.Sprintf("%s/*", uploads.Arn)}, nil)
+```
+
 ### Allowing all outbound (opt-in)
 
 Every security group Anvil creates (Lambda, VPC endpoint, DSQL endpoint) starts with no outbound rules: outbound is only what grants, `cidrs` and `hasNat` open. To put back AWS's default rule (all traffic to 0.0.0.0/0), opt in for the whole app or per resource. A resource's own setting wins, and `anvil preview` warns for every group it applies to. The VPC's default security group always stays locked.

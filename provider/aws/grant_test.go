@@ -7,6 +7,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/anvil-cloud/anvil/provider/aws/ec2Instance"
 	"github.com/anvil-cloud/anvil/provider/aws/ecrRepository"
 	"github.com/pulumi/pulumi/sdk/v3/go/common/resource"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
@@ -38,7 +39,8 @@ func (fakeTarget) RoleARN() pulumi.StringOutput {
 }
 
 const (
-	repoArn = "arn:aws:ecr:us-east-1:123456789012:repository/app"
+	repoArn     = "arn:aws:ecr:us-east-1:123456789012:repository/app"
+	instanceArn = "arn:aws:ec2:us-east-1:123456789012:instance/i-0abc"
 )
 
 // Grants that need an action AWS only accepts on "*" put just that action in
@@ -83,6 +85,22 @@ func TestGrantsScopeEverythingButUnscopableActions(t *testing.T) {
 			map[string]statement{
 				"-worker-push":          {[]string{"ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart"}, []string{repoArn}},
 				"-worker-push-unscoped": {[]string{"ecr:GetAuthorizationToken"}, []string{"*"}},
+			},
+		},
+		{
+			"instance start/stop",
+			func(ctx *pulumi.Context) error {
+				i := &ec2instance.Ec2Instance{}
+				if err := ctx.RegisterComponentResource("anvil:aws:Ec2Instance", "app", i); err != nil {
+					return err
+				}
+				// Set after registering: registration resets output fields.
+				i.Arn = pulumi.String(instanceArn).ToStringOutput()
+				return i.GrantStartStop(ctx, fakeTarget{})
+			},
+			map[string]statement{
+				"-worker-startstop":          {[]string{"ec2:StartInstances", "ec2:StopInstances"}, []string{instanceArn}},
+				"-worker-startstop-unscoped": {[]string{"ec2:DescribeInstances"}, []string{"*"}},
 			},
 		},
 	}

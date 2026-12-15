@@ -92,6 +92,26 @@ func SvelteKitSiteTarget(name string, site *anvilaws.SvelteKitSite) GrantTarget 
 	return &svelteKitSiteTarget{name: name, site: site}
 }
 
+type ec2InstanceTarget struct {
+	name string
+	inst *anvilaws.Ec2Instance
+}
+
+func (t *ec2InstanceTarget) GrantName() string                         { return t.name }
+func (t *ec2InstanceTarget) GrantRoleArn() pulumi.StringOutput         { return t.inst.RoleArn }
+func (t *ec2InstanceTarget) GrantSecurityGroupId() pulumi.StringOutput { return t.inst.SecurityGroupId }
+
+// Ec2InstanceTarget makes an Anvil Ec2Instance a grant target: the grant
+// attaches to its instance role. Pass the same name you constructed it with;
+// it names the IAM policy and SG rules. An instance is always in a VPC, so it
+// can take grants through a VPC endpoint.
+//
+//	worker, _ := anvilaws.NewEc2Instance(ctx, "worker", &anvilaws.Ec2InstanceArgs{...})
+//	target := anvil.Ec2InstanceTarget("worker", worker)
+func Ec2InstanceTarget(name string, inst *anvilaws.Ec2Instance) NetworkGrantTarget {
+	return &ec2InstanceTarget{name: name, inst: inst}
+}
+
 // GrantEndpoint is a VPC endpoint a grant routes through. Build it with Endpoint.
 type GrantEndpoint struct {
 	// Name is the endpoint's logical name; it names the SG rules.

@@ -9,9 +9,10 @@ import * as pulumi from '@pulumi/pulumi';
 export interface VpcDefaultsConfig {
   /**
    * Put back the rule AWS adds to a new security group (all traffic to
-   * 0.0.0.0/0) on every security group Anvil creates: Lambda, VPC endpoint
-   * and DSQL endpoint. Off by default. A resource's own `allowAllOutbound`
-   * wins over this. `anvil preview` warns for every group it applies to.
+   * 0.0.0.0/0) on every security group Anvil creates: Lambda, EC2 instance,
+   * VPC endpoint and DSQL endpoint. Off by default. A resource's own
+   * `allowAllOutbound` wins over this. `anvil preview` warns for every group
+   * it applies to.
    */
   allowAllOutbound?: boolean;
 }
@@ -39,6 +40,7 @@ export function registerVpcDefaults(vpc?: VpcDefaultsConfig): void {
         return { props: { ...args.props, allowAllOutbound: true }, opts: args.opts };
       case 'anvil:aws:Lambda':
       case 'anvil:aws:DSQL':
+      case 'anvil:aws:Ec2Instance':
         if (args.props.vpc === undefined || args.props.vpc === null) return undefined;
         return { props: { ...args.props, vpc: withVpcDefault(args.props.vpc) }, opts: args.opts };
       default:

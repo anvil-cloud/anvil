@@ -148,6 +148,21 @@ images.grantPull(fn);
 
 `grantPull` and `grantPush` scope every action to the repository, except `ecr:GetAuthorizationToken`, which AWS only accepts on `"*"`; it goes in a separate `-unscoped` policy.
 
+### EC2 instances
+
+`Ec2Instance` runs in your VPC with IMDSv2 only, an encrypted root volume, no public IP and a security group with no inbound rules. Connect with SSM Session Manager instead of SSH:
+
+```typescript
+const worker = new anvil.aws.Ec2Instance('worker', {
+  vpc: { vpcId: vpc.vpcId, privateSubnetIds: vpc.privateSubnetIds, hasNat: true },
+  ssm: true,
+});
+uploads.grantRead(worker);
+worker.grantStartStop(scheduler);
+```
+
+It is a grant target like a Lambda. `grantStartStop` lets another resource start and stop it, e.g. a scheduled function that stops dev instances overnight.
+
 ### Allowing all outbound (opt-in)
 
 Every security group Anvil creates (Lambda, VPC endpoint, DSQL endpoint) starts with no outbound rules: outbound is only what grants, `cidrs` and `hasNat` open. To put back AWS's default rule (all traffic to 0.0.0.0/0), opt in for the whole app or per resource. A resource's own setting wins, and `anvil preview` warns for every group it applies to. The VPC's default security group always stays locked.

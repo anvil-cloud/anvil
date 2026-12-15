@@ -12,8 +12,8 @@ class VpcDefaultsConfig:
     """App-wide defaults for VPC networking (DefaultsConfig.vpc).
 
     allow_all_outbound: put back the rule AWS adds to a new security group (all
-    traffic to 0.0.0.0/0) on every security group Anvil creates: Lambda, VPC
-    endpoint and DSQL endpoint. Off by default. A resource's own
+    traffic to 0.0.0.0/0) on every security group Anvil creates: Lambda, EC2
+    instance, VPC endpoint and DSQL endpoint. Off by default. A resource's own
     allow_all_outbound wins over this. `anvil preview` warns for every group
     it applies to.
     """
@@ -53,7 +53,7 @@ def register_vpc_defaults(vpc: Optional[VpcDefaultsConfig]) -> None:
             return pulumi.ResourceTransformationResult(
                 props={**props, "allow_all_outbound": True}, opts=args.opts
             )
-        if args.type_ in ("anvil:aws:Lambda", "anvil:aws:DSQL"):
+        if args.type_ in ("anvil:aws:Lambda", "anvil:aws:DSQL", "anvil:aws:Ec2Instance"):
             if props.get("vpc") is None:
                 return None
             return pulumi.ResourceTransformationResult(

@@ -15,6 +15,7 @@ import (
 	awsdsql "github.com/anvil-cloud/anvil/provider/aws/dsql"
 	awsdsqlgrant "github.com/anvil-cloud/anvil/provider/aws/dsqlgrant"
 	awsdynamo "github.com/anvil-cloud/anvil/provider/aws/dynamo"
+	awsec2Instance "github.com/anvil-cloud/anvil/provider/aws/ec2Instance"
 	awsecrRepository "github.com/anvil-cloud/anvil/provider/aws/ecrRepository"
 	awseventBridge "github.com/anvil-cloud/anvil/provider/aws/eventBridge"
 	awshttpapi "github.com/anvil-cloud/anvil/provider/aws/httpapi"
@@ -43,6 +44,7 @@ func main() {
 			infer.ComponentF(awsdsql.NewDSQL),
 			infer.ComponentF(awsdsqlgrant.NewDSQLConnect),
 			infer.ComponentF(awsdynamo.NewDynamoDB),
+			infer.ComponentF(awsec2Instance.NewEc2Instance),
 			infer.ComponentF(awsecrRepository.NewEcrRepository),
 			infer.ComponentF(awseventBridge.NewEventBus),
 			infer.ComponentF(awshttpapi.NewHttpApi),
