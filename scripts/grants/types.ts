@@ -5,6 +5,14 @@ export interface Grant {
   actions: string[];
   /** Marks as escape hatch — logs warning if no justification provided */
   isFullAccess?: boolean;
+  /**
+   * Actions AWS only accepts on Resource "*" (e.g. ecr:GetAuthorizationToken,
+   * ec2:DescribeInstances). They go in a second policy, named
+   * `<grant>-unscoped`. Requires unscopedReason.
+   */
+  unscopedActions?: string[];
+  /** Why unscopedActions can't be scoped. Emitted as a comment in the SDKs. */
+  unscopedReason?: string;
 }
 
 export interface GrantConfig {
@@ -19,10 +27,17 @@ export interface GrantConfig {
   /**
    * The VPC endpoint service these grants go through, e.g. "sqs". Grants that
    * pass an `endpoint` are checked against it. Matches VpcEndpoint's `service`.
+   * Omit when one endpoint can't carry the grant (ECR needs ecr.api, ecr.dkr
+   * and S3): the grant then rejects the endpoint option.
    */
-  endpointService: string;
+  endpointService?: string;
   /** Whether grant methods accept path scoping, e.g. ["uploads/*"] */
   supportsPaths: boolean;
+  /**
+   * Scope to the resource ARN only, without `<arn>/*`. For resources with no
+   * sub-resources in IAM (an ECR repository, an EC2 instance).
+   */
+  baseArnOnly?: boolean;
   supportsIndexes?: boolean;
   /** Grant methods to inject on this resource */
   grants: Grant[];

@@ -35,6 +35,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &DSQLConnect{}
 	case "anvil:aws:DynamoDB":
 		r = &DynamoDB{}
+	case "anvil:aws:EcrRepository":
+		r = &EcrRepository{}
 	case "anvil:aws:EventBus":
 		r = &EventBus{}
 	case "anvil:aws:HttpApi":

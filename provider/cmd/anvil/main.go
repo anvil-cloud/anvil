@@ -15,6 +15,7 @@ import (
 	awsdsql "github.com/anvil-cloud/anvil/provider/aws/dsql"
 	awsdsqlgrant "github.com/anvil-cloud/anvil/provider/aws/dsqlgrant"
 	awsdynamo "github.com/anvil-cloud/anvil/provider/aws/dynamo"
+	awsecrRepository "github.com/anvil-cloud/anvil/provider/aws/ecrRepository"
 	awseventBridge "github.com/anvil-cloud/anvil/provider/aws/eventBridge"
 	awshttpapi "github.com/anvil-cloud/anvil/provider/aws/httpapi"
 	awskinesis "github.com/anvil-cloud/anvil/provider/aws/kinesis"
@@ -42,6 +43,7 @@ func main() {
 			infer.ComponentF(awsdsql.NewDSQL),
 			infer.ComponentF(awsdsqlgrant.NewDSQLConnect),
 			infer.ComponentF(awsdynamo.NewDynamoDB),
+			infer.ComponentF(awsecrRepository.NewEcrRepository),
 			infer.ComponentF(awseventBridge.NewEventBus),
 			infer.ComponentF(awshttpapi.NewHttpApi),
 			infer.ComponentF(awskinesis.NewKinesisStream),
@@ -67,5 +69,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	p.Run(context.Background(), "anvil", "0.1.31")
+	p.Run(context.Background(), "anvil", "0.1.32")
 }

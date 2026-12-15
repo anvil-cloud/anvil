@@ -235,7 +235,7 @@ Every component behaves identically across all three SDKs.
 | Category   | Components                                             |
 | ---------- | ------------------------------------------------------ |
 | Compute    | Lambda                                                 |
-| Storage    | Bucket                                                 |
+| Storage    | Bucket, EcrRepository                                  |
 | Database   | DynamoDB, DSQL, DSQLConnect                            |
 | Networking | Vpc, VpcEndpoint                                       |
 | Messaging  | Queue, EventBus, KinesisStream                         |

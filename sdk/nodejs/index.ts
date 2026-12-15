@@ -41,6 +41,7 @@ import "./aws/queue.grants";
 import "./aws/eventBus.grants";
 import "./aws/dynamoDB.grants";
 import "./aws/kinesisStream.grants";
+import "./aws/ecrRepository.grants";
 import "./aws/webFunction.grants";
 import "./aws/svelteKitSite.grants";
 import "./aws/dsql.grants";
