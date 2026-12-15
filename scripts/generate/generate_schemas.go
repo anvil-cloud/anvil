@@ -345,7 +345,22 @@ func main() {
 		anvilTypes[hatchTypeName] = map[string]interface{}{"type": "object", "properties": cleanInputs}
 		hatchArgsProps[comp.folder] = map[string]interface{}{"$ref": fmt.Sprintf("#/types/%s", hatchTypeName)}
 
+		// x-hatch-exclude lists sidecar hatch keys the component doesn't
+		// honour (e.g. it never creates that resource), so they aren't
+		// published as overrides that silently do nothing.
+		excluded := map[string]bool{}
+		if list, ok := anvilSchema["x-hatch-exclude"].([]interface{}); ok {
+			for _, k := range list {
+				if key, ok := k.(string); ok {
+					excluded[key] = true
+				}
+			}
+		}
+
 		for key, data := range extraHatches {
+			if excluded[key] {
+				continue
+			}
 			typeName := data["typeName"].(string)
 			anvilTypes[typeName] = map[string]interface{}{"type": "object", "properties": data["properties"]}
 			hatchArgsProps[key] = map[string]interface{}{"$ref": fmt.Sprintf("#/types/%s", typeName)}
