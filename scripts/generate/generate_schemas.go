@@ -337,6 +337,8 @@ func main() {
 		addProviderSpecificHatches(comp.cloud, upstreamToken, upstreamResources, anvilTypes, anvilNs, hatchArgsProps, upstreamProvider, pinnedVersion)
 
 		// ── Final Wiring ──
+		upstreamTypes, _ := upstreamSchema["types"].(map[string]interface{})
+		dropResourceRefs(cleanInputs, upstreamProvider, upstreamTypes)
 		rewriteRefs(cleanInputs, upstreamProvider, pinnedVersion)
 
 		hatchTypeName := fmt.Sprintf("%s%sOverrides", anvilNs, anvilResourceName)
@@ -941,6 +943,51 @@ func rewriteRefs(obj interface{}, provider string, version string) {
 	case []interface{}:
 		for _, val := range v {
 			rewriteRefs(val, provider, version)
+		}
+	}
+}
+
+// dropResourceRefs removes oneOf variants whose $ref is not an upstream type
+// (it points at a resource), e.g. aws:ec2/instance's iamInstanceProfile, which is
+// "string or InstanceProfile resource". A component schema can't reference
+// another package's resource as a type, so gen-sdk rejects it; the string
+// variant stays, which is what hatch values are anyway.
+func dropResourceRefs(obj interface{}, provider string, upstreamTypes map[string]interface{}) {
+	refPrefix := fmt.Sprintf("#/types/%s:", provider)
+	isResourceRef := func(v interface{}) bool {
+		m, ok := v.(map[string]interface{})
+		if !ok {
+			return false
+		}
+		ref, ok := m["$ref"].(string)
+		if !ok || !strings.HasPrefix(ref, refPrefix) {
+			return false
+		}
+		_, isType := upstreamTypes[strings.TrimPrefix(ref, "#/types/")]
+		return !isType
+	}
+
+	switch v := obj.(type) {
+	case map[string]interface{}:
+		if variants, ok := v["oneOf"].([]interface{}); ok {
+			kept := make([]interface{}, 0, len(variants))
+			for _, variant := range variants {
+				if !isResourceRef(variant) {
+					kept = append(kept, variant)
+				}
+			}
+			if len(kept) < 2 {
+				delete(v, "oneOf")
+			} else {
+				v["oneOf"] = kept
+			}
+		}
+		for _, val := range v {
+			dropResourceRefs(val, provider, upstreamTypes)
+		}
+	case []interface{}:
+		for _, val := range v {
+			dropResourceRefs(val, provider, upstreamTypes)
 		}
 	}
 }
