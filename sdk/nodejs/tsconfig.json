@@ -21,6 +21,7 @@
         "aws/dsql.ts",
         "aws/dsqlconnect.ts",
         "aws/dynamoDB.ts",
+        "aws/ecrRepository.ts",
         "aws/eventBus.ts",
         "aws/httpApi.ts",
         "aws/index.ts",

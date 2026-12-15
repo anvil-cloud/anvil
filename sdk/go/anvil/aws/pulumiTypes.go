@@ -12,6 +12,7 @@ import (
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/cognito"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/dsql"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/dynamodb"
+	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/ecr"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/kinesis"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/lambda"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/s3"
@@ -9464,6 +9465,419 @@ func (o DynamoOverridesPtrOutput) WriteCapacity() pulumi.IntPtrOutput {
 		}
 		return v.WriteCapacity
 	}).(pulumi.IntPtrOutput)
+}
+
+type EcrRepositoryHatchArgs struct {
+	EcrRepository *EcrRepositoryOverrides `pulumi:"ecrRepository"`
+}
+
+// EcrRepositoryHatchArgsInput is an input type that accepts EcrRepositoryHatchArgsArgs and EcrRepositoryHatchArgsOutput values.
+// You can construct a concrete instance of `EcrRepositoryHatchArgsInput` via:
+//
+//	EcrRepositoryHatchArgsArgs{...}
+type EcrRepositoryHatchArgsInput interface {
+	pulumi.Input
+
+	ToEcrRepositoryHatchArgsOutput() EcrRepositoryHatchArgsOutput
+	ToEcrRepositoryHatchArgsOutputWithContext(context.Context) EcrRepositoryHatchArgsOutput
+}
+
+type EcrRepositoryHatchArgsArgs struct {
+	EcrRepository EcrRepositoryOverridesPtrInput `pulumi:"ecrRepository"`
+}
+
+func (EcrRepositoryHatchArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*EcrRepositoryHatchArgs)(nil)).Elem()
+}
+
+func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsOutput() EcrRepositoryHatchArgsOutput {
+	return i.ToEcrRepositoryHatchArgsOutputWithContext(context.Background())
+}
+
+func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryHatchArgsOutput)
+}
+
+func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
+	return i.ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Background())
+}
+
+func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryHatchArgsOutput).ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx)
+}
+
+// EcrRepositoryHatchArgsPtrInput is an input type that accepts EcrRepositoryHatchArgsArgs, EcrRepositoryHatchArgsPtr and EcrRepositoryHatchArgsPtrOutput values.
+// You can construct a concrete instance of `EcrRepositoryHatchArgsPtrInput` via:
+//
+//	        EcrRepositoryHatchArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type EcrRepositoryHatchArgsPtrInput interface {
+	pulumi.Input
+
+	ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput
+	ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Context) EcrRepositoryHatchArgsPtrOutput
+}
+
+type ecrRepositoryHatchArgsPtrType EcrRepositoryHatchArgsArgs
+
+func EcrRepositoryHatchArgsPtr(v *EcrRepositoryHatchArgsArgs) EcrRepositoryHatchArgsPtrInput {
+	return (*ecrRepositoryHatchArgsPtrType)(v)
+}
+
+func (*ecrRepositoryHatchArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**EcrRepositoryHatchArgs)(nil)).Elem()
+}
+
+func (i *ecrRepositoryHatchArgsPtrType) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
+	return i.ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ecrRepositoryHatchArgsPtrType) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryHatchArgsPtrOutput)
+}
+
+type EcrRepositoryHatchArgsOutput struct{ *pulumi.OutputState }
+
+func (EcrRepositoryHatchArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*EcrRepositoryHatchArgs)(nil)).Elem()
+}
+
+func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsOutput() EcrRepositoryHatchArgsOutput {
+	return o
+}
+
+func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsOutput {
+	return o
+}
+
+func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
+	return o.ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Background())
+}
+
+func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v EcrRepositoryHatchArgs) *EcrRepositoryHatchArgs {
+		return &v
+	}).(EcrRepositoryHatchArgsPtrOutput)
+}
+
+func (o EcrRepositoryHatchArgsOutput) EcrRepository() EcrRepositoryOverridesPtrOutput {
+	return o.ApplyT(func(v EcrRepositoryHatchArgs) *EcrRepositoryOverrides { return v.EcrRepository }).(EcrRepositoryOverridesPtrOutput)
+}
+
+type EcrRepositoryHatchArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (EcrRepositoryHatchArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**EcrRepositoryHatchArgs)(nil)).Elem()
+}
+
+func (o EcrRepositoryHatchArgsPtrOutput) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
+	return o
+}
+
+func (o EcrRepositoryHatchArgsPtrOutput) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
+	return o
+}
+
+func (o EcrRepositoryHatchArgsPtrOutput) Elem() EcrRepositoryHatchArgsOutput {
+	return o.ApplyT(func(v *EcrRepositoryHatchArgs) EcrRepositoryHatchArgs {
+		if v != nil {
+			return *v
+		}
+		var ret EcrRepositoryHatchArgs
+		return ret
+	}).(EcrRepositoryHatchArgsOutput)
+}
+
+func (o EcrRepositoryHatchArgsPtrOutput) EcrRepository() EcrRepositoryOverridesPtrOutput {
+	return o.ApplyT(func(v *EcrRepositoryHatchArgs) *EcrRepositoryOverrides {
+		if v == nil {
+			return nil
+		}
+		return v.EcrRepository
+	}).(EcrRepositoryOverridesPtrOutput)
+}
+
+type EcrRepositoryOverrides struct {
+	// Encryption configuration for the repository. See below for schema.
+	EncryptionConfigurations []ecr.RepositoryEncryptionConfiguration `pulumi:"encryptionConfigurations"`
+	// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
+	// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+	ForceDelete *bool `pulumi:"forceDelete"`
+	// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
+	ImageScanningConfiguration *ecr.RepositoryImageScanningConfiguration `pulumi:"imageScanningConfiguration"`
+	// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
+	ImageTagMutability *string `pulumi:"imageTagMutability"`
+	// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
+	ImageTagMutabilityExclusionFilters []ecr.RepositoryImageTagMutabilityExclusionFilter `pulumi:"imageTagMutabilityExclusionFilters"`
+	// Name of the repository.
+	Name *string `pulumi:"name"`
+	// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
+	Region *string `pulumi:"region"`
+	// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+	Tags map[string]string `pulumi:"tags"`
+}
+
+// EcrRepositoryOverridesInput is an input type that accepts EcrRepositoryOverridesArgs and EcrRepositoryOverridesOutput values.
+// You can construct a concrete instance of `EcrRepositoryOverridesInput` via:
+//
+//	EcrRepositoryOverridesArgs{...}
+type EcrRepositoryOverridesInput interface {
+	pulumi.Input
+
+	ToEcrRepositoryOverridesOutput() EcrRepositoryOverridesOutput
+	ToEcrRepositoryOverridesOutputWithContext(context.Context) EcrRepositoryOverridesOutput
+}
+
+type EcrRepositoryOverridesArgs struct {
+	// Encryption configuration for the repository. See below for schema.
+	EncryptionConfigurations ecr.RepositoryEncryptionConfigurationArrayInput `pulumi:"encryptionConfigurations"`
+	// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
+	// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+	ForceDelete pulumi.BoolPtrInput `pulumi:"forceDelete"`
+	// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
+	ImageScanningConfiguration ecr.RepositoryImageScanningConfigurationPtrInput `pulumi:"imageScanningConfiguration"`
+	// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
+	ImageTagMutability pulumi.StringPtrInput `pulumi:"imageTagMutability"`
+	// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
+	ImageTagMutabilityExclusionFilters ecr.RepositoryImageTagMutabilityExclusionFilterArrayInput `pulumi:"imageTagMutabilityExclusionFilters"`
+	// Name of the repository.
+	Name pulumi.StringPtrInput `pulumi:"name"`
+	// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
+	Region pulumi.StringPtrInput `pulumi:"region"`
+	// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+	Tags pulumi.StringMapInput `pulumi:"tags"`
+}
+
+func (EcrRepositoryOverridesArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*EcrRepositoryOverrides)(nil)).Elem()
+}
+
+func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesOutput() EcrRepositoryOverridesOutput {
+	return i.ToEcrRepositoryOverridesOutputWithContext(context.Background())
+}
+
+func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesOutputWithContext(ctx context.Context) EcrRepositoryOverridesOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryOverridesOutput)
+}
+
+func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
+	return i.ToEcrRepositoryOverridesPtrOutputWithContext(context.Background())
+}
+
+func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryOverridesOutput).ToEcrRepositoryOverridesPtrOutputWithContext(ctx)
+}
+
+// EcrRepositoryOverridesPtrInput is an input type that accepts EcrRepositoryOverridesArgs, EcrRepositoryOverridesPtr and EcrRepositoryOverridesPtrOutput values.
+// You can construct a concrete instance of `EcrRepositoryOverridesPtrInput` via:
+//
+//	        EcrRepositoryOverridesArgs{...}
+//
+//	or:
+//
+//	        nil
+type EcrRepositoryOverridesPtrInput interface {
+	pulumi.Input
+
+	ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput
+	ToEcrRepositoryOverridesPtrOutputWithContext(context.Context) EcrRepositoryOverridesPtrOutput
+}
+
+type ecrRepositoryOverridesPtrType EcrRepositoryOverridesArgs
+
+func EcrRepositoryOverridesPtr(v *EcrRepositoryOverridesArgs) EcrRepositoryOverridesPtrInput {
+	return (*ecrRepositoryOverridesPtrType)(v)
+}
+
+func (*ecrRepositoryOverridesPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**EcrRepositoryOverrides)(nil)).Elem()
+}
+
+func (i *ecrRepositoryOverridesPtrType) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
+	return i.ToEcrRepositoryOverridesPtrOutputWithContext(context.Background())
+}
+
+func (i *ecrRepositoryOverridesPtrType) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryOverridesPtrOutput)
+}
+
+type EcrRepositoryOverridesOutput struct{ *pulumi.OutputState }
+
+func (EcrRepositoryOverridesOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*EcrRepositoryOverrides)(nil)).Elem()
+}
+
+func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesOutput() EcrRepositoryOverridesOutput {
+	return o
+}
+
+func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesOutputWithContext(ctx context.Context) EcrRepositoryOverridesOutput {
+	return o
+}
+
+func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
+	return o.ToEcrRepositoryOverridesPtrOutputWithContext(context.Background())
+}
+
+func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v EcrRepositoryOverrides) *EcrRepositoryOverrides {
+		return &v
+	}).(EcrRepositoryOverridesPtrOutput)
+}
+
+// Encryption configuration for the repository. See below for schema.
+func (o EcrRepositoryOverridesOutput) EncryptionConfigurations() ecr.RepositoryEncryptionConfigurationArrayOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) []ecr.RepositoryEncryptionConfiguration {
+		return v.EncryptionConfigurations
+	}).(ecr.RepositoryEncryptionConfigurationArrayOutput)
+}
+
+// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
+// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+func (o EcrRepositoryOverridesOutput) ForceDelete() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) *bool { return v.ForceDelete }).(pulumi.BoolPtrOutput)
+}
+
+// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
+func (o EcrRepositoryOverridesOutput) ImageScanningConfiguration() ecr.RepositoryImageScanningConfigurationPtrOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) *ecr.RepositoryImageScanningConfiguration {
+		return v.ImageScanningConfiguration
+	}).(ecr.RepositoryImageScanningConfigurationPtrOutput)
+}
+
+// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
+func (o EcrRepositoryOverridesOutput) ImageTagMutability() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) *string { return v.ImageTagMutability }).(pulumi.StringPtrOutput)
+}
+
+// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
+func (o EcrRepositoryOverridesOutput) ImageTagMutabilityExclusionFilters() ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) []ecr.RepositoryImageTagMutabilityExclusionFilter {
+		return v.ImageTagMutabilityExclusionFilters
+	}).(ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput)
+}
+
+// Name of the repository.
+func (o EcrRepositoryOverridesOutput) Name() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) *string { return v.Name }).(pulumi.StringPtrOutput)
+}
+
+// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
+func (o EcrRepositoryOverridesOutput) Region() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) *string { return v.Region }).(pulumi.StringPtrOutput)
+}
+
+// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+func (o EcrRepositoryOverridesOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v EcrRepositoryOverrides) map[string]string { return v.Tags }).(pulumi.StringMapOutput)
+}
+
+type EcrRepositoryOverridesPtrOutput struct{ *pulumi.OutputState }
+
+func (EcrRepositoryOverridesPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**EcrRepositoryOverrides)(nil)).Elem()
+}
+
+func (o EcrRepositoryOverridesPtrOutput) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
+	return o
+}
+
+func (o EcrRepositoryOverridesPtrOutput) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
+	return o
+}
+
+func (o EcrRepositoryOverridesPtrOutput) Elem() EcrRepositoryOverridesOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) EcrRepositoryOverrides {
+		if v != nil {
+			return *v
+		}
+		var ret EcrRepositoryOverrides
+		return ret
+	}).(EcrRepositoryOverridesOutput)
+}
+
+// Encryption configuration for the repository. See below for schema.
+func (o EcrRepositoryOverridesPtrOutput) EncryptionConfigurations() ecr.RepositoryEncryptionConfigurationArrayOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) []ecr.RepositoryEncryptionConfiguration {
+		if v == nil {
+			return nil
+		}
+		return v.EncryptionConfigurations
+	}).(ecr.RepositoryEncryptionConfigurationArrayOutput)
+}
+
+// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
+// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+func (o EcrRepositoryOverridesPtrOutput) ForceDelete() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.ForceDelete
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
+func (o EcrRepositoryOverridesPtrOutput) ImageScanningConfiguration() ecr.RepositoryImageScanningConfigurationPtrOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) *ecr.RepositoryImageScanningConfiguration {
+		if v == nil {
+			return nil
+		}
+		return v.ImageScanningConfiguration
+	}).(ecr.RepositoryImageScanningConfigurationPtrOutput)
+}
+
+// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
+func (o EcrRepositoryOverridesPtrOutput) ImageTagMutability() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.ImageTagMutability
+	}).(pulumi.StringPtrOutput)
+}
+
+// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
+func (o EcrRepositoryOverridesPtrOutput) ImageTagMutabilityExclusionFilters() ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) []ecr.RepositoryImageTagMutabilityExclusionFilter {
+		if v == nil {
+			return nil
+		}
+		return v.ImageTagMutabilityExclusionFilters
+	}).(ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput)
+}
+
+// Name of the repository.
+func (o EcrRepositoryOverridesPtrOutput) Name() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Name
+	}).(pulumi.StringPtrOutput)
+}
+
+// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
+func (o EcrRepositoryOverridesPtrOutput) Region() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Region
+	}).(pulumi.StringPtrOutput)
+}
+
+// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+func (o EcrRepositoryOverridesPtrOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v *EcrRepositoryOverrides) map[string]string {
+		if v == nil {
+			return nil
+		}
+		return v.Tags
+	}).(pulumi.StringMapOutput)
 }
 
 // Direct overrides for the underlying aws.cloudwatch.EventArchive resource. Use retentionDays to change the default 7 day retention.
@@ -19000,6 +19414,10 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoHatchArgsPtrInput)(nil)).Elem(), DynamoHatchArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoOverridesInput)(nil)).Elem(), DynamoOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoOverridesPtrInput)(nil)).Elem(), DynamoOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryHatchArgsInput)(nil)).Elem(), EcrRepositoryHatchArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryHatchArgsPtrInput)(nil)).Elem(), EcrRepositoryHatchArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryOverridesInput)(nil)).Elem(), EcrRepositoryOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryOverridesPtrInput)(nil)).Elem(), EcrRepositoryOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*EventBridgeHatchArgsInput)(nil)).Elem(), EventBridgeHatchArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*EventBridgeHatchArgsPtrInput)(nil)).Elem(), EventBridgeHatchArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*EventBridgeOverridesInput)(nil)).Elem(), EventBridgeOverridesArgs{})
@@ -19188,6 +19606,10 @@ func init() {
 	pulumi.RegisterOutputType(DynamoHatchArgsPtrOutput{})
 	pulumi.RegisterOutputType(DynamoOverridesOutput{})
 	pulumi.RegisterOutputType(DynamoOverridesPtrOutput{})
+	pulumi.RegisterOutputType(EcrRepositoryHatchArgsOutput{})
+	pulumi.RegisterOutputType(EcrRepositoryHatchArgsPtrOutput{})
+	pulumi.RegisterOutputType(EcrRepositoryOverridesOutput{})
+	pulumi.RegisterOutputType(EcrRepositoryOverridesPtrOutput{})
 	pulumi.RegisterOutputType(EventBridgeHatchArgsOutput{})
 	pulumi.RegisterOutputType(EventBridgeHatchArgsPtrOutput{})
 	pulumi.RegisterOutputType(EventBridgeOverridesOutput{})

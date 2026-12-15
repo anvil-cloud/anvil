@@ -119,6 +119,26 @@ err = anvil.GrantEndpointAccess(pctx,
 
 It opens the same security group rules as a resource grant. With `Actions` and `Resources`, it also adds an IAM statement limited to the endpoint with `aws:SourceVpce`. Every action must belong to the endpoint's service. Pass `nil` options to open the network only, when the IAM permissions come from elsewhere.
 
+### Container images
+
+`EcrRepository` is a private image repository with immutable tags, scan on push and expiry of untagged images after 14 days. Pulling needs the scoped actions on the repository plus `ecr:GetAuthorizationToken`, which AWS only accepts on `"*"`:
+
+```go
+images, err := anvilaws.NewEcrRepository(pctx, "images", &anvilaws.EcrRepositoryArgs{})
+if err != nil {
+    return err
+}
+
+target := anvil.LambdaTarget("processor", fn)
+if err := anvil.CreateGrant(pctx, images, "images-processor-pull", target,
+    []string{"ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"},
+    []pulumi.StringInput{images.Arn}, nil); err != nil {
+    return err
+}
+return anvil.CreateGrant(pctx, images, "images-processor-pull-unscoped", target,
+    []string{"ecr:GetAuthorizationToken"}, []pulumi.StringInput{pulumi.String("*")}, nil)
+```
+
 ### Allowing all outbound (opt-in)
 
 Every security group Anvil creates (Lambda, VPC endpoint, DSQL endpoint) starts with no outbound rules: outbound is only what grants, `cidrs` and `hasNat` open. To put back AWS's default rule (all traffic to 0.0.0.0/0), opt in for the whole app or per resource. A resource's own setting wins, and `anvil preview` warns for every group it applies to. The VPC's default security group always stays locked.

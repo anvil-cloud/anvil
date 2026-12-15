@@ -37,6 +37,7 @@ _utilities.register(
    "anvil:aws:DSQL": "DSQL",
    "anvil:aws:DSQLConnect": "DSQLConnect",
    "anvil:aws:DynamoDB": "DynamoDB",
+   "anvil:aws:EcrRepository": "EcrRepository",
    "anvil:aws:EventBus": "EventBus",
    "anvil:aws:HttpApi": "HttpApi",
    "anvil:aws:KinesisStream": "KinesisStream",
@@ -85,6 +86,7 @@ from .aws import queue_grants  # noqa: F401
 from .aws import event_bus_grants  # noqa: F401
 from .aws import dynamo_db_grants  # noqa: F401
 from .aws import kinesis_stream_grants  # noqa: F401
+from .aws import ecr_repository_grants  # noqa: F401
 from .aws import web_function_grants  # noqa: F401
 from .aws import svelte_kit_site_grants  # noqa: F401
 from .aws import dsql_grants  # noqa: F401

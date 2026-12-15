@@ -137,6 +137,17 @@ anvil.grantEndpointAccess(fn, secretsEndpoint, {
 
 It opens the same security group rules as a resource grant. With `actions` and `resources`, it also adds an IAM statement limited to the endpoint with `aws:SourceVpce`. Every action must belong to the endpoint's service. Leave both out to open the network only, when the IAM permissions come from elsewhere.
 
+### Container images
+
+`EcrRepository` is a private image repository with immutable tags, scan on push and expiry of untagged images after 14 days:
+
+```typescript
+const images = new anvil.aws.EcrRepository('images', {});
+images.grantPull(fn);
+```
+
+`grantPull` and `grantPush` scope every action to the repository, except `ecr:GetAuthorizationToken`, which AWS only accepts on `"*"`; it goes in a separate `-unscoped` policy.
+
 ### Allowing all outbound (opt-in)
 
 Every security group Anvil creates (Lambda, VPC endpoint, DSQL endpoint) starts with no outbound rules: outbound is only what grants, `cidrs` and `hasNat` open. To put back AWS's default rule (all traffic to 0.0.0.0/0), opt in for the whole app or per resource. A resource's own setting wins, and `anvil preview` warns for every group it applies to. The VPC's default security group always stays locked.
