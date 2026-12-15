@@ -92,6 +92,24 @@ func SvelteKitSiteTarget(name string, site *anvilaws.SvelteKitSite) GrantTarget 
 	return &svelteKitSiteTarget{name: name, site: site}
 }
 
+type roleTarget struct {
+	name string
+	role *anvilaws.Role
+}
+
+func (t *roleTarget) GrantName() string                 { return t.name }
+func (t *roleTarget) GrantRoleArn() pulumi.StringOutput { return t.role.Arn }
+
+// RoleTarget makes an Anvil Role a grant target. Pass the same name you
+// constructed it with; it names the IAM policy. A role has no network
+// interfaces, so it can't take grants through a VPC endpoint.
+//
+//	ci, _ := anvilaws.NewRole(ctx, "ci", &anvilaws.RoleArgs{...})
+//	target := anvil.RoleTarget("ci", ci)
+func RoleTarget(name string, role *anvilaws.Role) GrantTarget {
+	return &roleTarget{name: name, role: role}
+}
+
 // GrantEndpoint is a VPC endpoint a grant routes through. Build it with Endpoint.
 type GrantEndpoint struct {
 	// Name is the endpoint's logical name; it names the SG rules.

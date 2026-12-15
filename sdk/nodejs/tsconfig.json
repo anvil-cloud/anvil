@@ -30,6 +30,7 @@
         "aws/orgAccount.ts",
         "aws/orgImportedAccount.ts",
         "aws/queue.ts",
+        "aws/role.ts",
         "aws/svelteKitSite.ts",
         "aws/vpc.ts",
         "aws/vpcEndpoint.ts",

@@ -12,6 +12,7 @@ import (
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/cognito"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/dsql"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/dynamodb"
+	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/iam"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/kinesis"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/lambda"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/s3"
@@ -15724,6 +15725,1068 @@ func (o QueueOverridesPtrOutput) VisibilityTimeoutSeconds() pulumi.IntPtrOutput 
 	}).(pulumi.IntPtrOutput)
 }
 
+// One IAM condition.
+type RoleCondition struct {
+	// The condition operator, e.g. "StringEquals" or "StringLike".
+	Test string `pulumi:"test"`
+	// Values to match; any one matches.
+	Values []string `pulumi:"values"`
+	// The context key, e.g. "token.actions.githubusercontent.com:sub".
+	Variable string `pulumi:"variable"`
+}
+
+// RoleConditionInput is an input type that accepts RoleConditionArgs and RoleConditionOutput values.
+// You can construct a concrete instance of `RoleConditionInput` via:
+//
+//	RoleConditionArgs{...}
+type RoleConditionInput interface {
+	pulumi.Input
+
+	ToRoleConditionOutput() RoleConditionOutput
+	ToRoleConditionOutputWithContext(context.Context) RoleConditionOutput
+}
+
+// One IAM condition.
+type RoleConditionArgs struct {
+	// The condition operator, e.g. "StringEquals" or "StringLike".
+	Test pulumi.StringInput `pulumi:"test"`
+	// Values to match; any one matches.
+	Values pulumi.StringArrayInput `pulumi:"values"`
+	// The context key, e.g. "token.actions.githubusercontent.com:sub".
+	Variable pulumi.StringInput `pulumi:"variable"`
+}
+
+func (RoleConditionArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleCondition)(nil)).Elem()
+}
+
+func (i RoleConditionArgs) ToRoleConditionOutput() RoleConditionOutput {
+	return i.ToRoleConditionOutputWithContext(context.Background())
+}
+
+func (i RoleConditionArgs) ToRoleConditionOutputWithContext(ctx context.Context) RoleConditionOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleConditionOutput)
+}
+
+// RoleConditionArrayInput is an input type that accepts RoleConditionArray and RoleConditionArrayOutput values.
+// You can construct a concrete instance of `RoleConditionArrayInput` via:
+//
+//	RoleConditionArray{ RoleConditionArgs{...} }
+type RoleConditionArrayInput interface {
+	pulumi.Input
+
+	ToRoleConditionArrayOutput() RoleConditionArrayOutput
+	ToRoleConditionArrayOutputWithContext(context.Context) RoleConditionArrayOutput
+}
+
+type RoleConditionArray []RoleConditionInput
+
+func (RoleConditionArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]RoleCondition)(nil)).Elem()
+}
+
+func (i RoleConditionArray) ToRoleConditionArrayOutput() RoleConditionArrayOutput {
+	return i.ToRoleConditionArrayOutputWithContext(context.Background())
+}
+
+func (i RoleConditionArray) ToRoleConditionArrayOutputWithContext(ctx context.Context) RoleConditionArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleConditionArrayOutput)
+}
+
+// One IAM condition.
+type RoleConditionOutput struct{ *pulumi.OutputState }
+
+func (RoleConditionOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleCondition)(nil)).Elem()
+}
+
+func (o RoleConditionOutput) ToRoleConditionOutput() RoleConditionOutput {
+	return o
+}
+
+func (o RoleConditionOutput) ToRoleConditionOutputWithContext(ctx context.Context) RoleConditionOutput {
+	return o
+}
+
+// The condition operator, e.g. "StringEquals" or "StringLike".
+func (o RoleConditionOutput) Test() pulumi.StringOutput {
+	return o.ApplyT(func(v RoleCondition) string { return v.Test }).(pulumi.StringOutput)
+}
+
+// Values to match; any one matches.
+func (o RoleConditionOutput) Values() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v RoleCondition) []string { return v.Values }).(pulumi.StringArrayOutput)
+}
+
+// The context key, e.g. "token.actions.githubusercontent.com:sub".
+func (o RoleConditionOutput) Variable() pulumi.StringOutput {
+	return o.ApplyT(func(v RoleCondition) string { return v.Variable }).(pulumi.StringOutput)
+}
+
+type RoleConditionArrayOutput struct{ *pulumi.OutputState }
+
+func (RoleConditionArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]RoleCondition)(nil)).Elem()
+}
+
+func (o RoleConditionArrayOutput) ToRoleConditionArrayOutput() RoleConditionArrayOutput {
+	return o
+}
+
+func (o RoleConditionArrayOutput) ToRoleConditionArrayOutputWithContext(ctx context.Context) RoleConditionArrayOutput {
+	return o
+}
+
+func (o RoleConditionArrayOutput) Index(i pulumi.IntInput) RoleConditionOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) RoleCondition {
+		return vs[0].([]RoleCondition)[vs[1].(int)]
+	}).(RoleConditionOutput)
+}
+
+// Identities from an IAM OIDC identity provider that may assume the role.
+type RoleFederatedTrustArgs struct {
+	// Limit which identities may assume the role. At least one is required: without one, every identity the provider issues tokens for (e.g. every GitHub repository) could assume it.
+	Conditions []RoleCondition `pulumi:"conditions"`
+	// ARN of the IAM OIDC identity provider, e.g. arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com.
+	ProviderArn string `pulumi:"providerArn"`
+}
+
+// RoleFederatedTrustArgsInput is an input type that accepts RoleFederatedTrustArgsArgs and RoleFederatedTrustArgsOutput values.
+// You can construct a concrete instance of `RoleFederatedTrustArgsInput` via:
+//
+//	RoleFederatedTrustArgsArgs{...}
+type RoleFederatedTrustArgsInput interface {
+	pulumi.Input
+
+	ToRoleFederatedTrustArgsOutput() RoleFederatedTrustArgsOutput
+	ToRoleFederatedTrustArgsOutputWithContext(context.Context) RoleFederatedTrustArgsOutput
+}
+
+// Identities from an IAM OIDC identity provider that may assume the role.
+type RoleFederatedTrustArgsArgs struct {
+	// Limit which identities may assume the role. At least one is required: without one, every identity the provider issues tokens for (e.g. every GitHub repository) could assume it.
+	Conditions RoleConditionArrayInput `pulumi:"conditions"`
+	// ARN of the IAM OIDC identity provider, e.g. arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com.
+	ProviderArn pulumi.StringInput `pulumi:"providerArn"`
+}
+
+func (RoleFederatedTrustArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleFederatedTrustArgs)(nil)).Elem()
+}
+
+func (i RoleFederatedTrustArgsArgs) ToRoleFederatedTrustArgsOutput() RoleFederatedTrustArgsOutput {
+	return i.ToRoleFederatedTrustArgsOutputWithContext(context.Background())
+}
+
+func (i RoleFederatedTrustArgsArgs) ToRoleFederatedTrustArgsOutputWithContext(ctx context.Context) RoleFederatedTrustArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleFederatedTrustArgsOutput)
+}
+
+func (i RoleFederatedTrustArgsArgs) ToRoleFederatedTrustArgsPtrOutput() RoleFederatedTrustArgsPtrOutput {
+	return i.ToRoleFederatedTrustArgsPtrOutputWithContext(context.Background())
+}
+
+func (i RoleFederatedTrustArgsArgs) ToRoleFederatedTrustArgsPtrOutputWithContext(ctx context.Context) RoleFederatedTrustArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleFederatedTrustArgsOutput).ToRoleFederatedTrustArgsPtrOutputWithContext(ctx)
+}
+
+// RoleFederatedTrustArgsPtrInput is an input type that accepts RoleFederatedTrustArgsArgs, RoleFederatedTrustArgsPtr and RoleFederatedTrustArgsPtrOutput values.
+// You can construct a concrete instance of `RoleFederatedTrustArgsPtrInput` via:
+//
+//	        RoleFederatedTrustArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type RoleFederatedTrustArgsPtrInput interface {
+	pulumi.Input
+
+	ToRoleFederatedTrustArgsPtrOutput() RoleFederatedTrustArgsPtrOutput
+	ToRoleFederatedTrustArgsPtrOutputWithContext(context.Context) RoleFederatedTrustArgsPtrOutput
+}
+
+type roleFederatedTrustArgsPtrType RoleFederatedTrustArgsArgs
+
+func RoleFederatedTrustArgsPtr(v *RoleFederatedTrustArgsArgs) RoleFederatedTrustArgsPtrInput {
+	return (*roleFederatedTrustArgsPtrType)(v)
+}
+
+func (*roleFederatedTrustArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**RoleFederatedTrustArgs)(nil)).Elem()
+}
+
+func (i *roleFederatedTrustArgsPtrType) ToRoleFederatedTrustArgsPtrOutput() RoleFederatedTrustArgsPtrOutput {
+	return i.ToRoleFederatedTrustArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *roleFederatedTrustArgsPtrType) ToRoleFederatedTrustArgsPtrOutputWithContext(ctx context.Context) RoleFederatedTrustArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleFederatedTrustArgsPtrOutput)
+}
+
+// Identities from an IAM OIDC identity provider that may assume the role.
+type RoleFederatedTrustArgsOutput struct{ *pulumi.OutputState }
+
+func (RoleFederatedTrustArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleFederatedTrustArgs)(nil)).Elem()
+}
+
+func (o RoleFederatedTrustArgsOutput) ToRoleFederatedTrustArgsOutput() RoleFederatedTrustArgsOutput {
+	return o
+}
+
+func (o RoleFederatedTrustArgsOutput) ToRoleFederatedTrustArgsOutputWithContext(ctx context.Context) RoleFederatedTrustArgsOutput {
+	return o
+}
+
+func (o RoleFederatedTrustArgsOutput) ToRoleFederatedTrustArgsPtrOutput() RoleFederatedTrustArgsPtrOutput {
+	return o.ToRoleFederatedTrustArgsPtrOutputWithContext(context.Background())
+}
+
+func (o RoleFederatedTrustArgsOutput) ToRoleFederatedTrustArgsPtrOutputWithContext(ctx context.Context) RoleFederatedTrustArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v RoleFederatedTrustArgs) *RoleFederatedTrustArgs {
+		return &v
+	}).(RoleFederatedTrustArgsPtrOutput)
+}
+
+// Limit which identities may assume the role. At least one is required: without one, every identity the provider issues tokens for (e.g. every GitHub repository) could assume it.
+func (o RoleFederatedTrustArgsOutput) Conditions() RoleConditionArrayOutput {
+	return o.ApplyT(func(v RoleFederatedTrustArgs) []RoleCondition { return v.Conditions }).(RoleConditionArrayOutput)
+}
+
+// ARN of the IAM OIDC identity provider, e.g. arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com.
+func (o RoleFederatedTrustArgsOutput) ProviderArn() pulumi.StringOutput {
+	return o.ApplyT(func(v RoleFederatedTrustArgs) string { return v.ProviderArn }).(pulumi.StringOutput)
+}
+
+type RoleFederatedTrustArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (RoleFederatedTrustArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**RoleFederatedTrustArgs)(nil)).Elem()
+}
+
+func (o RoleFederatedTrustArgsPtrOutput) ToRoleFederatedTrustArgsPtrOutput() RoleFederatedTrustArgsPtrOutput {
+	return o
+}
+
+func (o RoleFederatedTrustArgsPtrOutput) ToRoleFederatedTrustArgsPtrOutputWithContext(ctx context.Context) RoleFederatedTrustArgsPtrOutput {
+	return o
+}
+
+func (o RoleFederatedTrustArgsPtrOutput) Elem() RoleFederatedTrustArgsOutput {
+	return o.ApplyT(func(v *RoleFederatedTrustArgs) RoleFederatedTrustArgs {
+		if v != nil {
+			return *v
+		}
+		var ret RoleFederatedTrustArgs
+		return ret
+	}).(RoleFederatedTrustArgsOutput)
+}
+
+// Limit which identities may assume the role. At least one is required: without one, every identity the provider issues tokens for (e.g. every GitHub repository) could assume it.
+func (o RoleFederatedTrustArgsPtrOutput) Conditions() RoleConditionArrayOutput {
+	return o.ApplyT(func(v *RoleFederatedTrustArgs) []RoleCondition {
+		if v == nil {
+			return nil
+		}
+		return v.Conditions
+	}).(RoleConditionArrayOutput)
+}
+
+// ARN of the IAM OIDC identity provider, e.g. arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com.
+func (o RoleFederatedTrustArgsPtrOutput) ProviderArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *RoleFederatedTrustArgs) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.ProviderArn
+	}).(pulumi.StringPtrOutput)
+}
+
+type RoleHatchArgs struct {
+	Role *RoleOverrides `pulumi:"role"`
+}
+
+// RoleHatchArgsInput is an input type that accepts RoleHatchArgsArgs and RoleHatchArgsOutput values.
+// You can construct a concrete instance of `RoleHatchArgsInput` via:
+//
+//	RoleHatchArgsArgs{...}
+type RoleHatchArgsInput interface {
+	pulumi.Input
+
+	ToRoleHatchArgsOutput() RoleHatchArgsOutput
+	ToRoleHatchArgsOutputWithContext(context.Context) RoleHatchArgsOutput
+}
+
+type RoleHatchArgsArgs struct {
+	Role RoleOverridesPtrInput `pulumi:"role"`
+}
+
+func (RoleHatchArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleHatchArgs)(nil)).Elem()
+}
+
+func (i RoleHatchArgsArgs) ToRoleHatchArgsOutput() RoleHatchArgsOutput {
+	return i.ToRoleHatchArgsOutputWithContext(context.Background())
+}
+
+func (i RoleHatchArgsArgs) ToRoleHatchArgsOutputWithContext(ctx context.Context) RoleHatchArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleHatchArgsOutput)
+}
+
+func (i RoleHatchArgsArgs) ToRoleHatchArgsPtrOutput() RoleHatchArgsPtrOutput {
+	return i.ToRoleHatchArgsPtrOutputWithContext(context.Background())
+}
+
+func (i RoleHatchArgsArgs) ToRoleHatchArgsPtrOutputWithContext(ctx context.Context) RoleHatchArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleHatchArgsOutput).ToRoleHatchArgsPtrOutputWithContext(ctx)
+}
+
+// RoleHatchArgsPtrInput is an input type that accepts RoleHatchArgsArgs, RoleHatchArgsPtr and RoleHatchArgsPtrOutput values.
+// You can construct a concrete instance of `RoleHatchArgsPtrInput` via:
+//
+//	        RoleHatchArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type RoleHatchArgsPtrInput interface {
+	pulumi.Input
+
+	ToRoleHatchArgsPtrOutput() RoleHatchArgsPtrOutput
+	ToRoleHatchArgsPtrOutputWithContext(context.Context) RoleHatchArgsPtrOutput
+}
+
+type roleHatchArgsPtrType RoleHatchArgsArgs
+
+func RoleHatchArgsPtr(v *RoleHatchArgsArgs) RoleHatchArgsPtrInput {
+	return (*roleHatchArgsPtrType)(v)
+}
+
+func (*roleHatchArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**RoleHatchArgs)(nil)).Elem()
+}
+
+func (i *roleHatchArgsPtrType) ToRoleHatchArgsPtrOutput() RoleHatchArgsPtrOutput {
+	return i.ToRoleHatchArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *roleHatchArgsPtrType) ToRoleHatchArgsPtrOutputWithContext(ctx context.Context) RoleHatchArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleHatchArgsPtrOutput)
+}
+
+type RoleHatchArgsOutput struct{ *pulumi.OutputState }
+
+func (RoleHatchArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleHatchArgs)(nil)).Elem()
+}
+
+func (o RoleHatchArgsOutput) ToRoleHatchArgsOutput() RoleHatchArgsOutput {
+	return o
+}
+
+func (o RoleHatchArgsOutput) ToRoleHatchArgsOutputWithContext(ctx context.Context) RoleHatchArgsOutput {
+	return o
+}
+
+func (o RoleHatchArgsOutput) ToRoleHatchArgsPtrOutput() RoleHatchArgsPtrOutput {
+	return o.ToRoleHatchArgsPtrOutputWithContext(context.Background())
+}
+
+func (o RoleHatchArgsOutput) ToRoleHatchArgsPtrOutputWithContext(ctx context.Context) RoleHatchArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v RoleHatchArgs) *RoleHatchArgs {
+		return &v
+	}).(RoleHatchArgsPtrOutput)
+}
+
+func (o RoleHatchArgsOutput) Role() RoleOverridesPtrOutput {
+	return o.ApplyT(func(v RoleHatchArgs) *RoleOverrides { return v.Role }).(RoleOverridesPtrOutput)
+}
+
+type RoleHatchArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (RoleHatchArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**RoleHatchArgs)(nil)).Elem()
+}
+
+func (o RoleHatchArgsPtrOutput) ToRoleHatchArgsPtrOutput() RoleHatchArgsPtrOutput {
+	return o
+}
+
+func (o RoleHatchArgsPtrOutput) ToRoleHatchArgsPtrOutputWithContext(ctx context.Context) RoleHatchArgsPtrOutput {
+	return o
+}
+
+func (o RoleHatchArgsPtrOutput) Elem() RoleHatchArgsOutput {
+	return o.ApplyT(func(v *RoleHatchArgs) RoleHatchArgs {
+		if v != nil {
+			return *v
+		}
+		var ret RoleHatchArgs
+		return ret
+	}).(RoleHatchArgsOutput)
+}
+
+func (o RoleHatchArgsPtrOutput) Role() RoleOverridesPtrOutput {
+	return o.ApplyT(func(v *RoleHatchArgs) *RoleOverrides {
+		if v == nil {
+			return nil
+		}
+		return v.Role
+	}).(RoleOverridesPtrOutput)
+}
+
+// A managed policy to attach, with the reason it's needed.
+type RoleManagedPolicy struct {
+	// The managed policy ARN. Accepts outputs.
+	Arn string `pulumi:"arn"`
+	// Why the role needs this policy. Logged at preview and used to name the attachment, so it must be unique per role.
+	Justification string `pulumi:"justification"`
+}
+
+// RoleManagedPolicyInput is an input type that accepts RoleManagedPolicyArgs and RoleManagedPolicyOutput values.
+// You can construct a concrete instance of `RoleManagedPolicyInput` via:
+//
+//	RoleManagedPolicyArgs{...}
+type RoleManagedPolicyInput interface {
+	pulumi.Input
+
+	ToRoleManagedPolicyOutput() RoleManagedPolicyOutput
+	ToRoleManagedPolicyOutputWithContext(context.Context) RoleManagedPolicyOutput
+}
+
+// A managed policy to attach, with the reason it's needed.
+type RoleManagedPolicyArgs struct {
+	// The managed policy ARN. Accepts outputs.
+	Arn pulumi.StringInput `pulumi:"arn"`
+	// Why the role needs this policy. Logged at preview and used to name the attachment, so it must be unique per role.
+	Justification pulumi.StringInput `pulumi:"justification"`
+}
+
+func (RoleManagedPolicyArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleManagedPolicy)(nil)).Elem()
+}
+
+func (i RoleManagedPolicyArgs) ToRoleManagedPolicyOutput() RoleManagedPolicyOutput {
+	return i.ToRoleManagedPolicyOutputWithContext(context.Background())
+}
+
+func (i RoleManagedPolicyArgs) ToRoleManagedPolicyOutputWithContext(ctx context.Context) RoleManagedPolicyOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleManagedPolicyOutput)
+}
+
+// RoleManagedPolicyArrayInput is an input type that accepts RoleManagedPolicyArray and RoleManagedPolicyArrayOutput values.
+// You can construct a concrete instance of `RoleManagedPolicyArrayInput` via:
+//
+//	RoleManagedPolicyArray{ RoleManagedPolicyArgs{...} }
+type RoleManagedPolicyArrayInput interface {
+	pulumi.Input
+
+	ToRoleManagedPolicyArrayOutput() RoleManagedPolicyArrayOutput
+	ToRoleManagedPolicyArrayOutputWithContext(context.Context) RoleManagedPolicyArrayOutput
+}
+
+type RoleManagedPolicyArray []RoleManagedPolicyInput
+
+func (RoleManagedPolicyArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]RoleManagedPolicy)(nil)).Elem()
+}
+
+func (i RoleManagedPolicyArray) ToRoleManagedPolicyArrayOutput() RoleManagedPolicyArrayOutput {
+	return i.ToRoleManagedPolicyArrayOutputWithContext(context.Background())
+}
+
+func (i RoleManagedPolicyArray) ToRoleManagedPolicyArrayOutputWithContext(ctx context.Context) RoleManagedPolicyArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleManagedPolicyArrayOutput)
+}
+
+// A managed policy to attach, with the reason it's needed.
+type RoleManagedPolicyOutput struct{ *pulumi.OutputState }
+
+func (RoleManagedPolicyOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleManagedPolicy)(nil)).Elem()
+}
+
+func (o RoleManagedPolicyOutput) ToRoleManagedPolicyOutput() RoleManagedPolicyOutput {
+	return o
+}
+
+func (o RoleManagedPolicyOutput) ToRoleManagedPolicyOutputWithContext(ctx context.Context) RoleManagedPolicyOutput {
+	return o
+}
+
+// The managed policy ARN. Accepts outputs.
+func (o RoleManagedPolicyOutput) Arn() pulumi.StringOutput {
+	return o.ApplyT(func(v RoleManagedPolicy) string { return v.Arn }).(pulumi.StringOutput)
+}
+
+// Why the role needs this policy. Logged at preview and used to name the attachment, so it must be unique per role.
+func (o RoleManagedPolicyOutput) Justification() pulumi.StringOutput {
+	return o.ApplyT(func(v RoleManagedPolicy) string { return v.Justification }).(pulumi.StringOutput)
+}
+
+type RoleManagedPolicyArrayOutput struct{ *pulumi.OutputState }
+
+func (RoleManagedPolicyArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]RoleManagedPolicy)(nil)).Elem()
+}
+
+func (o RoleManagedPolicyArrayOutput) ToRoleManagedPolicyArrayOutput() RoleManagedPolicyArrayOutput {
+	return o
+}
+
+func (o RoleManagedPolicyArrayOutput) ToRoleManagedPolicyArrayOutputWithContext(ctx context.Context) RoleManagedPolicyArrayOutput {
+	return o
+}
+
+func (o RoleManagedPolicyArrayOutput) Index(i pulumi.IntInput) RoleManagedPolicyOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) RoleManagedPolicy {
+		return vs[0].([]RoleManagedPolicy)[vs[1].(int)]
+	}).(RoleManagedPolicyOutput)
+}
+
+type RoleOverrides struct {
+	// Policy that grants an entity permission to assume the role.
+	//
+	// > **NOTE:** The <span pulumi-lang-nodejs="`assumeRolePolicy`" pulumi-lang-dotnet="`AssumeRolePolicy`" pulumi-lang-go="`assumeRolePolicy`" pulumi-lang-python="`assume_role_policy`" pulumi-lang-yaml="`assumeRolePolicy`" pulumi-lang-java="`assumeRolePolicy`">`assume_role_policy`</span> is very similar to but slightly different than a standard IAM policy and cannot use an <span pulumi-lang-nodejs="`aws.iam.Policy`" pulumi-lang-dotnet="`aws.iam.Policy`" pulumi-lang-go="`iam.Policy`" pulumi-lang-python="`iam.Policy`" pulumi-lang-yaml="`aws.iam.Policy`" pulumi-lang-java="`aws.iam.Policy`">`aws.iam.Policy`</span> resource.  However, it _can_ use an <span pulumi-lang-nodejs="`aws.iam.getPolicyDocument`" pulumi-lang-dotnet="`aws.iam.getPolicyDocument`" pulumi-lang-go="`iam.getPolicyDocument`" pulumi-lang-python="`iam_get_policy_document`" pulumi-lang-yaml="`aws.iam.getPolicyDocument`" pulumi-lang-java="`aws.iam.getPolicyDocument`">`aws.iam.getPolicyDocument`</span> data source. See the example above of how this works.
+	//
+	// The following arguments are optional:
+	AssumeRolePolicy interface{} `pulumi:"assumeRolePolicy"`
+	// Description of the role.
+	Description *string `pulumi:"description"`
+	// Whether to force detaching any policies the role has before destroying it. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+	ForceDetachPolicies *bool `pulumi:"forceDetachPolicies"`
+	// Configuration block defining an exclusive set of IAM inline policies associated with the IAM role. See below. If no blocks are configured, Pulumi will not manage any inline policies in this resource. Configuring one empty block (i.e., <span pulumi-lang-nodejs="`inlinePolicy " pulumi-lang-dotnet="`InlinePolicy " pulumi-lang-go="`inlinePolicy " pulumi-lang-python="`inline_policy " pulumi-lang-yaml="`inlinePolicy " pulumi-lang-java="`inlinePolicy ">`inline_policy </span>{}`) will cause Pulumi to remove _all_ inline policies added out of band on <span pulumi-lang-nodejs="`apply`" pulumi-lang-dotnet="`Apply`" pulumi-lang-go="`apply`" pulumi-lang-python="`apply`" pulumi-lang-yaml="`apply`" pulumi-lang-java="`apply`">`apply`</span>.
+	InlinePolicies []iam.RoleInlinePolicy `pulumi:"inlinePolicies"`
+	// Set of exclusive IAM managed policy ARNs to attach to the IAM role. If this attribute is not configured, Pulumi will ignore policy attachments to this resource. When configured, Pulumi will align the role's managed policy attachments with this set by attaching or detaching managed policies. Configuring an empty set (i.e., <span pulumi-lang-nodejs="`managedPolicyArns " pulumi-lang-dotnet="`ManagedPolicyArns " pulumi-lang-go="`managedPolicyArns " pulumi-lang-python="`managed_policy_arns " pulumi-lang-yaml="`managedPolicyArns " pulumi-lang-java="`managedPolicyArns ">`managed_policy_arns </span>= []`) will cause Pulumi to remove _all_ managed policy attachments.
+	ManagedPolicyArns []string `pulumi:"managedPolicyArns"`
+	// Maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default maximum of one hour is applied. This setting can have a value from 1 hour to 12 hours.
+	MaxSessionDuration *int `pulumi:"maxSessionDuration"`
+	// Friendly name of the role. If omitted, the provider will assign a random, unique name. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+	Name *string `pulumi:"name"`
+	// Creates a unique friendly name beginning with the specified prefix. Conflicts with <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`">`name`</span>.
+	NamePrefix *string `pulumi:"namePrefix"`
+	// Path to the role. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+	Path *string `pulumi:"path"`
+	// ARN of the policy that is used to set the permissions boundary for the role.
+	PermissionsBoundary *string `pulumi:"permissionsBoundary"`
+	// Key-value mapping of tags for the IAM role. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+	Tags map[string]string `pulumi:"tags"`
+}
+
+// RoleOverridesInput is an input type that accepts RoleOverridesArgs and RoleOverridesOutput values.
+// You can construct a concrete instance of `RoleOverridesInput` via:
+//
+//	RoleOverridesArgs{...}
+type RoleOverridesInput interface {
+	pulumi.Input
+
+	ToRoleOverridesOutput() RoleOverridesOutput
+	ToRoleOverridesOutputWithContext(context.Context) RoleOverridesOutput
+}
+
+type RoleOverridesArgs struct {
+	// Policy that grants an entity permission to assume the role.
+	//
+	// > **NOTE:** The <span pulumi-lang-nodejs="`assumeRolePolicy`" pulumi-lang-dotnet="`AssumeRolePolicy`" pulumi-lang-go="`assumeRolePolicy`" pulumi-lang-python="`assume_role_policy`" pulumi-lang-yaml="`assumeRolePolicy`" pulumi-lang-java="`assumeRolePolicy`">`assume_role_policy`</span> is very similar to but slightly different than a standard IAM policy and cannot use an <span pulumi-lang-nodejs="`aws.iam.Policy`" pulumi-lang-dotnet="`aws.iam.Policy`" pulumi-lang-go="`iam.Policy`" pulumi-lang-python="`iam.Policy`" pulumi-lang-yaml="`aws.iam.Policy`" pulumi-lang-java="`aws.iam.Policy`">`aws.iam.Policy`</span> resource.  However, it _can_ use an <span pulumi-lang-nodejs="`aws.iam.getPolicyDocument`" pulumi-lang-dotnet="`aws.iam.getPolicyDocument`" pulumi-lang-go="`iam.getPolicyDocument`" pulumi-lang-python="`iam_get_policy_document`" pulumi-lang-yaml="`aws.iam.getPolicyDocument`" pulumi-lang-java="`aws.iam.getPolicyDocument`">`aws.iam.getPolicyDocument`</span> data source. See the example above of how this works.
+	//
+	// The following arguments are optional:
+	AssumeRolePolicy pulumi.Input `pulumi:"assumeRolePolicy"`
+	// Description of the role.
+	Description pulumi.StringPtrInput `pulumi:"description"`
+	// Whether to force detaching any policies the role has before destroying it. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+	ForceDetachPolicies pulumi.BoolPtrInput `pulumi:"forceDetachPolicies"`
+	// Configuration block defining an exclusive set of IAM inline policies associated with the IAM role. See below. If no blocks are configured, Pulumi will not manage any inline policies in this resource. Configuring one empty block (i.e., <span pulumi-lang-nodejs="`inlinePolicy " pulumi-lang-dotnet="`InlinePolicy " pulumi-lang-go="`inlinePolicy " pulumi-lang-python="`inline_policy " pulumi-lang-yaml="`inlinePolicy " pulumi-lang-java="`inlinePolicy ">`inline_policy </span>{}`) will cause Pulumi to remove _all_ inline policies added out of band on <span pulumi-lang-nodejs="`apply`" pulumi-lang-dotnet="`Apply`" pulumi-lang-go="`apply`" pulumi-lang-python="`apply`" pulumi-lang-yaml="`apply`" pulumi-lang-java="`apply`">`apply`</span>.
+	InlinePolicies iam.RoleInlinePolicyArrayInput `pulumi:"inlinePolicies"`
+	// Set of exclusive IAM managed policy ARNs to attach to the IAM role. If this attribute is not configured, Pulumi will ignore policy attachments to this resource. When configured, Pulumi will align the role's managed policy attachments with this set by attaching or detaching managed policies. Configuring an empty set (i.e., <span pulumi-lang-nodejs="`managedPolicyArns " pulumi-lang-dotnet="`ManagedPolicyArns " pulumi-lang-go="`managedPolicyArns " pulumi-lang-python="`managed_policy_arns " pulumi-lang-yaml="`managedPolicyArns " pulumi-lang-java="`managedPolicyArns ">`managed_policy_arns </span>= []`) will cause Pulumi to remove _all_ managed policy attachments.
+	ManagedPolicyArns pulumi.StringArrayInput `pulumi:"managedPolicyArns"`
+	// Maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default maximum of one hour is applied. This setting can have a value from 1 hour to 12 hours.
+	MaxSessionDuration pulumi.IntPtrInput `pulumi:"maxSessionDuration"`
+	// Friendly name of the role. If omitted, the provider will assign a random, unique name. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+	Name pulumi.StringPtrInput `pulumi:"name"`
+	// Creates a unique friendly name beginning with the specified prefix. Conflicts with <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`">`name`</span>.
+	NamePrefix pulumi.StringPtrInput `pulumi:"namePrefix"`
+	// Path to the role. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+	Path pulumi.StringPtrInput `pulumi:"path"`
+	// ARN of the policy that is used to set the permissions boundary for the role.
+	PermissionsBoundary pulumi.StringPtrInput `pulumi:"permissionsBoundary"`
+	// Key-value mapping of tags for the IAM role. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+	Tags pulumi.StringMapInput `pulumi:"tags"`
+}
+
+func (RoleOverridesArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleOverrides)(nil)).Elem()
+}
+
+func (i RoleOverridesArgs) ToRoleOverridesOutput() RoleOverridesOutput {
+	return i.ToRoleOverridesOutputWithContext(context.Background())
+}
+
+func (i RoleOverridesArgs) ToRoleOverridesOutputWithContext(ctx context.Context) RoleOverridesOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleOverridesOutput)
+}
+
+func (i RoleOverridesArgs) ToRoleOverridesPtrOutput() RoleOverridesPtrOutput {
+	return i.ToRoleOverridesPtrOutputWithContext(context.Background())
+}
+
+func (i RoleOverridesArgs) ToRoleOverridesPtrOutputWithContext(ctx context.Context) RoleOverridesPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleOverridesOutput).ToRoleOverridesPtrOutputWithContext(ctx)
+}
+
+// RoleOverridesPtrInput is an input type that accepts RoleOverridesArgs, RoleOverridesPtr and RoleOverridesPtrOutput values.
+// You can construct a concrete instance of `RoleOverridesPtrInput` via:
+//
+//	        RoleOverridesArgs{...}
+//
+//	or:
+//
+//	        nil
+type RoleOverridesPtrInput interface {
+	pulumi.Input
+
+	ToRoleOverridesPtrOutput() RoleOverridesPtrOutput
+	ToRoleOverridesPtrOutputWithContext(context.Context) RoleOverridesPtrOutput
+}
+
+type roleOverridesPtrType RoleOverridesArgs
+
+func RoleOverridesPtr(v *RoleOverridesArgs) RoleOverridesPtrInput {
+	return (*roleOverridesPtrType)(v)
+}
+
+func (*roleOverridesPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**RoleOverrides)(nil)).Elem()
+}
+
+func (i *roleOverridesPtrType) ToRoleOverridesPtrOutput() RoleOverridesPtrOutput {
+	return i.ToRoleOverridesPtrOutputWithContext(context.Background())
+}
+
+func (i *roleOverridesPtrType) ToRoleOverridesPtrOutputWithContext(ctx context.Context) RoleOverridesPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleOverridesPtrOutput)
+}
+
+type RoleOverridesOutput struct{ *pulumi.OutputState }
+
+func (RoleOverridesOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleOverrides)(nil)).Elem()
+}
+
+func (o RoleOverridesOutput) ToRoleOverridesOutput() RoleOverridesOutput {
+	return o
+}
+
+func (o RoleOverridesOutput) ToRoleOverridesOutputWithContext(ctx context.Context) RoleOverridesOutput {
+	return o
+}
+
+func (o RoleOverridesOutput) ToRoleOverridesPtrOutput() RoleOverridesPtrOutput {
+	return o.ToRoleOverridesPtrOutputWithContext(context.Background())
+}
+
+func (o RoleOverridesOutput) ToRoleOverridesPtrOutputWithContext(ctx context.Context) RoleOverridesPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v RoleOverrides) *RoleOverrides {
+		return &v
+	}).(RoleOverridesPtrOutput)
+}
+
+// Policy that grants an entity permission to assume the role.
+//
+// > **NOTE:** The <span pulumi-lang-nodejs="`assumeRolePolicy`" pulumi-lang-dotnet="`AssumeRolePolicy`" pulumi-lang-go="`assumeRolePolicy`" pulumi-lang-python="`assume_role_policy`" pulumi-lang-yaml="`assumeRolePolicy`" pulumi-lang-java="`assumeRolePolicy`">`assume_role_policy`</span> is very similar to but slightly different than a standard IAM policy and cannot use an <span pulumi-lang-nodejs="`aws.iam.Policy`" pulumi-lang-dotnet="`aws.iam.Policy`" pulumi-lang-go="`iam.Policy`" pulumi-lang-python="`iam.Policy`" pulumi-lang-yaml="`aws.iam.Policy`" pulumi-lang-java="`aws.iam.Policy`">`aws.iam.Policy`</span> resource.  However, it _can_ use an <span pulumi-lang-nodejs="`aws.iam.getPolicyDocument`" pulumi-lang-dotnet="`aws.iam.getPolicyDocument`" pulumi-lang-go="`iam.getPolicyDocument`" pulumi-lang-python="`iam_get_policy_document`" pulumi-lang-yaml="`aws.iam.getPolicyDocument`" pulumi-lang-java="`aws.iam.getPolicyDocument`">`aws.iam.getPolicyDocument`</span> data source. See the example above of how this works.
+//
+// The following arguments are optional:
+func (o RoleOverridesOutput) AssumeRolePolicy() pulumi.AnyOutput {
+	return o.ApplyT(func(v RoleOverrides) interface{} { return v.AssumeRolePolicy }).(pulumi.AnyOutput)
+}
+
+// Description of the role.
+func (o RoleOverridesOutput) Description() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RoleOverrides) *string { return v.Description }).(pulumi.StringPtrOutput)
+}
+
+// Whether to force detaching any policies the role has before destroying it. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+func (o RoleOverridesOutput) ForceDetachPolicies() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v RoleOverrides) *bool { return v.ForceDetachPolicies }).(pulumi.BoolPtrOutput)
+}
+
+// Configuration block defining an exclusive set of IAM inline policies associated with the IAM role. See below. If no blocks are configured, Pulumi will not manage any inline policies in this resource. Configuring one empty block (i.e., <span pulumi-lang-nodejs="`inlinePolicy " pulumi-lang-dotnet="`InlinePolicy " pulumi-lang-go="`inlinePolicy " pulumi-lang-python="`inline_policy " pulumi-lang-yaml="`inlinePolicy " pulumi-lang-java="`inlinePolicy ">`inline_policy </span>{}`) will cause Pulumi to remove _all_ inline policies added out of band on <span pulumi-lang-nodejs="`apply`" pulumi-lang-dotnet="`Apply`" pulumi-lang-go="`apply`" pulumi-lang-python="`apply`" pulumi-lang-yaml="`apply`" pulumi-lang-java="`apply`">`apply`</span>.
+func (o RoleOverridesOutput) InlinePolicies() iam.RoleInlinePolicyArrayOutput {
+	return o.ApplyT(func(v RoleOverrides) []iam.RoleInlinePolicy { return v.InlinePolicies }).(iam.RoleInlinePolicyArrayOutput)
+}
+
+// Set of exclusive IAM managed policy ARNs to attach to the IAM role. If this attribute is not configured, Pulumi will ignore policy attachments to this resource. When configured, Pulumi will align the role's managed policy attachments with this set by attaching or detaching managed policies. Configuring an empty set (i.e., <span pulumi-lang-nodejs="`managedPolicyArns " pulumi-lang-dotnet="`ManagedPolicyArns " pulumi-lang-go="`managedPolicyArns " pulumi-lang-python="`managed_policy_arns " pulumi-lang-yaml="`managedPolicyArns " pulumi-lang-java="`managedPolicyArns ">`managed_policy_arns </span>= []`) will cause Pulumi to remove _all_ managed policy attachments.
+func (o RoleOverridesOutput) ManagedPolicyArns() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v RoleOverrides) []string { return v.ManagedPolicyArns }).(pulumi.StringArrayOutput)
+}
+
+// Maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default maximum of one hour is applied. This setting can have a value from 1 hour to 12 hours.
+func (o RoleOverridesOutput) MaxSessionDuration() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v RoleOverrides) *int { return v.MaxSessionDuration }).(pulumi.IntPtrOutput)
+}
+
+// Friendly name of the role. If omitted, the provider will assign a random, unique name. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+func (o RoleOverridesOutput) Name() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RoleOverrides) *string { return v.Name }).(pulumi.StringPtrOutput)
+}
+
+// Creates a unique friendly name beginning with the specified prefix. Conflicts with <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`">`name`</span>.
+func (o RoleOverridesOutput) NamePrefix() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RoleOverrides) *string { return v.NamePrefix }).(pulumi.StringPtrOutput)
+}
+
+// Path to the role. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+func (o RoleOverridesOutput) Path() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RoleOverrides) *string { return v.Path }).(pulumi.StringPtrOutput)
+}
+
+// ARN of the policy that is used to set the permissions boundary for the role.
+func (o RoleOverridesOutput) PermissionsBoundary() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RoleOverrides) *string { return v.PermissionsBoundary }).(pulumi.StringPtrOutput)
+}
+
+// Key-value mapping of tags for the IAM role. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+func (o RoleOverridesOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v RoleOverrides) map[string]string { return v.Tags }).(pulumi.StringMapOutput)
+}
+
+type RoleOverridesPtrOutput struct{ *pulumi.OutputState }
+
+func (RoleOverridesPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**RoleOverrides)(nil)).Elem()
+}
+
+func (o RoleOverridesPtrOutput) ToRoleOverridesPtrOutput() RoleOverridesPtrOutput {
+	return o
+}
+
+func (o RoleOverridesPtrOutput) ToRoleOverridesPtrOutputWithContext(ctx context.Context) RoleOverridesPtrOutput {
+	return o
+}
+
+func (o RoleOverridesPtrOutput) Elem() RoleOverridesOutput {
+	return o.ApplyT(func(v *RoleOverrides) RoleOverrides {
+		if v != nil {
+			return *v
+		}
+		var ret RoleOverrides
+		return ret
+	}).(RoleOverridesOutput)
+}
+
+// Policy that grants an entity permission to assume the role.
+//
+// > **NOTE:** The <span pulumi-lang-nodejs="`assumeRolePolicy`" pulumi-lang-dotnet="`AssumeRolePolicy`" pulumi-lang-go="`assumeRolePolicy`" pulumi-lang-python="`assume_role_policy`" pulumi-lang-yaml="`assumeRolePolicy`" pulumi-lang-java="`assumeRolePolicy`">`assume_role_policy`</span> is very similar to but slightly different than a standard IAM policy and cannot use an <span pulumi-lang-nodejs="`aws.iam.Policy`" pulumi-lang-dotnet="`aws.iam.Policy`" pulumi-lang-go="`iam.Policy`" pulumi-lang-python="`iam.Policy`" pulumi-lang-yaml="`aws.iam.Policy`" pulumi-lang-java="`aws.iam.Policy`">`aws.iam.Policy`</span> resource.  However, it _can_ use an <span pulumi-lang-nodejs="`aws.iam.getPolicyDocument`" pulumi-lang-dotnet="`aws.iam.getPolicyDocument`" pulumi-lang-go="`iam.getPolicyDocument`" pulumi-lang-python="`iam_get_policy_document`" pulumi-lang-yaml="`aws.iam.getPolicyDocument`" pulumi-lang-java="`aws.iam.getPolicyDocument`">`aws.iam.getPolicyDocument`</span> data source. See the example above of how this works.
+//
+// The following arguments are optional:
+func (o RoleOverridesPtrOutput) AssumeRolePolicy() pulumi.AnyOutput {
+	return o.ApplyT(func(v *RoleOverrides) interface{} {
+		if v == nil {
+			return nil
+		}
+		return v.AssumeRolePolicy
+	}).(pulumi.AnyOutput)
+}
+
+// Description of the role.
+func (o RoleOverridesPtrOutput) Description() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *RoleOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Description
+	}).(pulumi.StringPtrOutput)
+}
+
+// Whether to force detaching any policies the role has before destroying it. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+func (o RoleOverridesPtrOutput) ForceDetachPolicies() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *RoleOverrides) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.ForceDetachPolicies
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Configuration block defining an exclusive set of IAM inline policies associated with the IAM role. See below. If no blocks are configured, Pulumi will not manage any inline policies in this resource. Configuring one empty block (i.e., <span pulumi-lang-nodejs="`inlinePolicy " pulumi-lang-dotnet="`InlinePolicy " pulumi-lang-go="`inlinePolicy " pulumi-lang-python="`inline_policy " pulumi-lang-yaml="`inlinePolicy " pulumi-lang-java="`inlinePolicy ">`inline_policy </span>{}`) will cause Pulumi to remove _all_ inline policies added out of band on <span pulumi-lang-nodejs="`apply`" pulumi-lang-dotnet="`Apply`" pulumi-lang-go="`apply`" pulumi-lang-python="`apply`" pulumi-lang-yaml="`apply`" pulumi-lang-java="`apply`">`apply`</span>.
+func (o RoleOverridesPtrOutput) InlinePolicies() iam.RoleInlinePolicyArrayOutput {
+	return o.ApplyT(func(v *RoleOverrides) []iam.RoleInlinePolicy {
+		if v == nil {
+			return nil
+		}
+		return v.InlinePolicies
+	}).(iam.RoleInlinePolicyArrayOutput)
+}
+
+// Set of exclusive IAM managed policy ARNs to attach to the IAM role. If this attribute is not configured, Pulumi will ignore policy attachments to this resource. When configured, Pulumi will align the role's managed policy attachments with this set by attaching or detaching managed policies. Configuring an empty set (i.e., <span pulumi-lang-nodejs="`managedPolicyArns " pulumi-lang-dotnet="`ManagedPolicyArns " pulumi-lang-go="`managedPolicyArns " pulumi-lang-python="`managed_policy_arns " pulumi-lang-yaml="`managedPolicyArns " pulumi-lang-java="`managedPolicyArns ">`managed_policy_arns </span>= []`) will cause Pulumi to remove _all_ managed policy attachments.
+func (o RoleOverridesPtrOutput) ManagedPolicyArns() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *RoleOverrides) []string {
+		if v == nil {
+			return nil
+		}
+		return v.ManagedPolicyArns
+	}).(pulumi.StringArrayOutput)
+}
+
+// Maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default maximum of one hour is applied. This setting can have a value from 1 hour to 12 hours.
+func (o RoleOverridesPtrOutput) MaxSessionDuration() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *RoleOverrides) *int {
+		if v == nil {
+			return nil
+		}
+		return v.MaxSessionDuration
+	}).(pulumi.IntPtrOutput)
+}
+
+// Friendly name of the role. If omitted, the provider will assign a random, unique name. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+func (o RoleOverridesPtrOutput) Name() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *RoleOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Name
+	}).(pulumi.StringPtrOutput)
+}
+
+// Creates a unique friendly name beginning with the specified prefix. Conflicts with <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`">`name`</span>.
+func (o RoleOverridesPtrOutput) NamePrefix() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *RoleOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.NamePrefix
+	}).(pulumi.StringPtrOutput)
+}
+
+// Path to the role. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+func (o RoleOverridesPtrOutput) Path() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *RoleOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Path
+	}).(pulumi.StringPtrOutput)
+}
+
+// ARN of the policy that is used to set the permissions boundary for the role.
+func (o RoleOverridesPtrOutput) PermissionsBoundary() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *RoleOverrides) *string {
+		if v == nil {
+			return nil
+		}
+		return v.PermissionsBoundary
+	}).(pulumi.StringPtrOutput)
+}
+
+// Key-value mapping of tags for the IAM role. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+func (o RoleOverridesPtrOutput) Tags() pulumi.StringMapOutput {
+	return o.ApplyT(func(v *RoleOverrides) map[string]string {
+		if v == nil {
+			return nil
+		}
+		return v.Tags
+	}).(pulumi.StringMapOutput)
+}
+
+// One inline policy statement. Statements always allow.
+type RoleStatement struct {
+	// IAM actions, e.g. ["s3:GetObject"]. Wildcards ("*", "s3:*", "s3:Get*") are rejected unless justification is set.
+	Actions []string `pulumi:"actions"`
+	// Allows wildcards in this statement and records why. Logged at preview and kept as the statement's Sid (letters and digits only), so it shows next to the wildcard in the IAM console.
+	Justification *string `pulumi:"justification"`
+	// ARNs the actions apply to. Accepts outputs. "*", ARNs with a wildcard service, region or account, and a wildcard anywhere in the resource name (table/*, uploads*) are rejected unless justification is set. Paths under a named resource, like arn:aws:s3:::uploads/* or table/orders/index/*, are fine.
+	Resources []string `pulumi:"resources"`
+}
+
+// RoleStatementInput is an input type that accepts RoleStatementArgs and RoleStatementOutput values.
+// You can construct a concrete instance of `RoleStatementInput` via:
+//
+//	RoleStatementArgs{...}
+type RoleStatementInput interface {
+	pulumi.Input
+
+	ToRoleStatementOutput() RoleStatementOutput
+	ToRoleStatementOutputWithContext(context.Context) RoleStatementOutput
+}
+
+// One inline policy statement. Statements always allow.
+type RoleStatementArgs struct {
+	// IAM actions, e.g. ["s3:GetObject"]. Wildcards ("*", "s3:*", "s3:Get*") are rejected unless justification is set.
+	Actions pulumi.StringArrayInput `pulumi:"actions"`
+	// Allows wildcards in this statement and records why. Logged at preview and kept as the statement's Sid (letters and digits only), so it shows next to the wildcard in the IAM console.
+	Justification pulumi.StringPtrInput `pulumi:"justification"`
+	// ARNs the actions apply to. Accepts outputs. "*", ARNs with a wildcard service, region or account, and a wildcard anywhere in the resource name (table/*, uploads*) are rejected unless justification is set. Paths under a named resource, like arn:aws:s3:::uploads/* or table/orders/index/*, are fine.
+	Resources pulumi.StringArrayInput `pulumi:"resources"`
+}
+
+func (RoleStatementArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleStatement)(nil)).Elem()
+}
+
+func (i RoleStatementArgs) ToRoleStatementOutput() RoleStatementOutput {
+	return i.ToRoleStatementOutputWithContext(context.Background())
+}
+
+func (i RoleStatementArgs) ToRoleStatementOutputWithContext(ctx context.Context) RoleStatementOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleStatementOutput)
+}
+
+// RoleStatementArrayInput is an input type that accepts RoleStatementArray and RoleStatementArrayOutput values.
+// You can construct a concrete instance of `RoleStatementArrayInput` via:
+//
+//	RoleStatementArray{ RoleStatementArgs{...} }
+type RoleStatementArrayInput interface {
+	pulumi.Input
+
+	ToRoleStatementArrayOutput() RoleStatementArrayOutput
+	ToRoleStatementArrayOutputWithContext(context.Context) RoleStatementArrayOutput
+}
+
+type RoleStatementArray []RoleStatementInput
+
+func (RoleStatementArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]RoleStatement)(nil)).Elem()
+}
+
+func (i RoleStatementArray) ToRoleStatementArrayOutput() RoleStatementArrayOutput {
+	return i.ToRoleStatementArrayOutputWithContext(context.Background())
+}
+
+func (i RoleStatementArray) ToRoleStatementArrayOutputWithContext(ctx context.Context) RoleStatementArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleStatementArrayOutput)
+}
+
+// One inline policy statement. Statements always allow.
+type RoleStatementOutput struct{ *pulumi.OutputState }
+
+func (RoleStatementOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleStatement)(nil)).Elem()
+}
+
+func (o RoleStatementOutput) ToRoleStatementOutput() RoleStatementOutput {
+	return o
+}
+
+func (o RoleStatementOutput) ToRoleStatementOutputWithContext(ctx context.Context) RoleStatementOutput {
+	return o
+}
+
+// IAM actions, e.g. ["s3:GetObject"]. Wildcards ("*", "s3:*", "s3:Get*") are rejected unless justification is set.
+func (o RoleStatementOutput) Actions() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v RoleStatement) []string { return v.Actions }).(pulumi.StringArrayOutput)
+}
+
+// Allows wildcards in this statement and records why. Logged at preview and kept as the statement's Sid (letters and digits only), so it shows next to the wildcard in the IAM console.
+func (o RoleStatementOutput) Justification() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RoleStatement) *string { return v.Justification }).(pulumi.StringPtrOutput)
+}
+
+// ARNs the actions apply to. Accepts outputs. "*", ARNs with a wildcard service, region or account, and a wildcard anywhere in the resource name (table/*, uploads*) are rejected unless justification is set. Paths under a named resource, like arn:aws:s3:::uploads/* or table/orders/index/*, are fine.
+func (o RoleStatementOutput) Resources() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v RoleStatement) []string { return v.Resources }).(pulumi.StringArrayOutput)
+}
+
+type RoleStatementArrayOutput struct{ *pulumi.OutputState }
+
+func (RoleStatementArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]RoleStatement)(nil)).Elem()
+}
+
+func (o RoleStatementArrayOutput) ToRoleStatementArrayOutput() RoleStatementArrayOutput {
+	return o
+}
+
+func (o RoleStatementArrayOutput) ToRoleStatementArrayOutputWithContext(ctx context.Context) RoleStatementArrayOutput {
+	return o
+}
+
+func (o RoleStatementArrayOutput) Index(i pulumi.IntInput) RoleStatementOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) RoleStatement {
+		return vs[0].([]RoleStatement)[vs[1].(int)]
+	}).(RoleStatementOutput)
+}
+
+// Who may assume the role. Each of services/principals and federated adds a statement to the trust policy.
+type RoleTrustArgs struct {
+	// Require principals to pass this sts:ExternalId. Use it when a third party assumes the role from its own account. Needs principals.
+	ExternalId *string `pulumi:"externalId"`
+	// Trust an IAM OIDC identity provider (e.g. GitHub Actions) with sts:AssumeRoleWithWebIdentity.
+	Federated *RoleFederatedTrustArgs `pulumi:"federated"`
+	// AWS account IDs or IAM role/user ARNs, e.g. "123456789012" or "arn:aws:iam::123456789012:role/ci". Principals with a wildcard are rejected.
+	Principals []string `pulumi:"principals"`
+	// AWS service principals, e.g. "lambda.amazonaws.com".
+	Services []string `pulumi:"services"`
+}
+
+// RoleTrustArgsInput is an input type that accepts RoleTrustArgsArgs and RoleTrustArgsOutput values.
+// You can construct a concrete instance of `RoleTrustArgsInput` via:
+//
+//	RoleTrustArgsArgs{...}
+type RoleTrustArgsInput interface {
+	pulumi.Input
+
+	ToRoleTrustArgsOutput() RoleTrustArgsOutput
+	ToRoleTrustArgsOutputWithContext(context.Context) RoleTrustArgsOutput
+}
+
+// Who may assume the role. Each of services/principals and federated adds a statement to the trust policy.
+type RoleTrustArgsArgs struct {
+	// Require principals to pass this sts:ExternalId. Use it when a third party assumes the role from its own account. Needs principals.
+	ExternalId pulumi.StringPtrInput `pulumi:"externalId"`
+	// Trust an IAM OIDC identity provider (e.g. GitHub Actions) with sts:AssumeRoleWithWebIdentity.
+	Federated RoleFederatedTrustArgsPtrInput `pulumi:"federated"`
+	// AWS account IDs or IAM role/user ARNs, e.g. "123456789012" or "arn:aws:iam::123456789012:role/ci". Principals with a wildcard are rejected.
+	Principals pulumi.StringArrayInput `pulumi:"principals"`
+	// AWS service principals, e.g. "lambda.amazonaws.com".
+	Services pulumi.StringArrayInput `pulumi:"services"`
+}
+
+func (RoleTrustArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleTrustArgs)(nil)).Elem()
+}
+
+func (i RoleTrustArgsArgs) ToRoleTrustArgsOutput() RoleTrustArgsOutput {
+	return i.ToRoleTrustArgsOutputWithContext(context.Background())
+}
+
+func (i RoleTrustArgsArgs) ToRoleTrustArgsOutputWithContext(ctx context.Context) RoleTrustArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(RoleTrustArgsOutput)
+}
+
+// Who may assume the role. Each of services/principals and federated adds a statement to the trust policy.
+type RoleTrustArgsOutput struct{ *pulumi.OutputState }
+
+func (RoleTrustArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*RoleTrustArgs)(nil)).Elem()
+}
+
+func (o RoleTrustArgsOutput) ToRoleTrustArgsOutput() RoleTrustArgsOutput {
+	return o
+}
+
+func (o RoleTrustArgsOutput) ToRoleTrustArgsOutputWithContext(ctx context.Context) RoleTrustArgsOutput {
+	return o
+}
+
+// Require principals to pass this sts:ExternalId. Use it when a third party assumes the role from its own account. Needs principals.
+func (o RoleTrustArgsOutput) ExternalId() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v RoleTrustArgs) *string { return v.ExternalId }).(pulumi.StringPtrOutput)
+}
+
+// Trust an IAM OIDC identity provider (e.g. GitHub Actions) with sts:AssumeRoleWithWebIdentity.
+func (o RoleTrustArgsOutput) Federated() RoleFederatedTrustArgsPtrOutput {
+	return o.ApplyT(func(v RoleTrustArgs) *RoleFederatedTrustArgs { return v.Federated }).(RoleFederatedTrustArgsPtrOutput)
+}
+
+// AWS account IDs or IAM role/user ARNs, e.g. "123456789012" or "arn:aws:iam::123456789012:role/ci". Principals with a wildcard are rejected.
+func (o RoleTrustArgsOutput) Principals() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v RoleTrustArgs) []string { return v.Principals }).(pulumi.StringArrayOutput)
+}
+
+// AWS service principals, e.g. "lambda.amazonaws.com".
+func (o RoleTrustArgsOutput) Services() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v RoleTrustArgs) []string { return v.Services }).(pulumi.StringArrayOutput)
+}
+
 // SiteDnsArgs controls where the site's DNS records are created. Only used when domain is set. Set at most one of route53, cloudflare or manual. Without any, Anvil uses Route53 when it finds a matching public hosted zone and falls back to manual otherwise. An existing record for a name the site needs fails the deploy; Anvil never overwrites it.
 type SiteDns struct {
 	// Cloudflare creates the records in the Cloudflare zone for the domain, using the API token in the CLOUDFLARE_API_TOKEN environment variable (needed on destroy too). The token needs Zone > Zone > Read and Zone > DNS > Edit on the zone, plus Zone > Transform Rules > Edit when originProtection is on.
@@ -19062,6 +20125,19 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*QueueLambdaConsumerArgsPtrInput)(nil)).Elem(), QueueLambdaConsumerArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*QueueOverridesInput)(nil)).Elem(), QueueOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*QueueOverridesPtrInput)(nil)).Elem(), QueueOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleConditionInput)(nil)).Elem(), RoleConditionArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleConditionArrayInput)(nil)).Elem(), RoleConditionArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleFederatedTrustArgsInput)(nil)).Elem(), RoleFederatedTrustArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleFederatedTrustArgsPtrInput)(nil)).Elem(), RoleFederatedTrustArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleHatchArgsInput)(nil)).Elem(), RoleHatchArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleHatchArgsPtrInput)(nil)).Elem(), RoleHatchArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleManagedPolicyInput)(nil)).Elem(), RoleManagedPolicyArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleManagedPolicyArrayInput)(nil)).Elem(), RoleManagedPolicyArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleOverridesInput)(nil)).Elem(), RoleOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleOverridesPtrInput)(nil)).Elem(), RoleOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleStatementInput)(nil)).Elem(), RoleStatementArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleStatementArrayInput)(nil)).Elem(), RoleStatementArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*RoleTrustArgsInput)(nil)).Elem(), RoleTrustArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteDnsInput)(nil)).Elem(), SiteDnsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteDnsPtrInput)(nil)).Elem(), SiteDnsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteDnsCloudflareInput)(nil)).Elem(), SiteDnsCloudflareArgs{})
@@ -19251,6 +20327,19 @@ func init() {
 	pulumi.RegisterOutputType(QueueLambdaConsumerArgsPtrOutput{})
 	pulumi.RegisterOutputType(QueueOverridesOutput{})
 	pulumi.RegisterOutputType(QueueOverridesPtrOutput{})
+	pulumi.RegisterOutputType(RoleConditionOutput{})
+	pulumi.RegisterOutputType(RoleConditionArrayOutput{})
+	pulumi.RegisterOutputType(RoleFederatedTrustArgsOutput{})
+	pulumi.RegisterOutputType(RoleFederatedTrustArgsPtrOutput{})
+	pulumi.RegisterOutputType(RoleHatchArgsOutput{})
+	pulumi.RegisterOutputType(RoleHatchArgsPtrOutput{})
+	pulumi.RegisterOutputType(RoleManagedPolicyOutput{})
+	pulumi.RegisterOutputType(RoleManagedPolicyArrayOutput{})
+	pulumi.RegisterOutputType(RoleOverridesOutput{})
+	pulumi.RegisterOutputType(RoleOverridesPtrOutput{})
+	pulumi.RegisterOutputType(RoleStatementOutput{})
+	pulumi.RegisterOutputType(RoleStatementArrayOutput{})
+	pulumi.RegisterOutputType(RoleTrustArgsOutput{})
 	pulumi.RegisterOutputType(SiteDnsOutput{})
 	pulumi.RegisterOutputType(SiteDnsPtrOutput{})
 	pulumi.RegisterOutputType(SiteDnsCloudflareOutput{})

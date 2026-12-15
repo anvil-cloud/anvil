@@ -119,6 +119,31 @@ err = anvil.GrantEndpointAccess(pctx,
 
 It opens the same security group rules as a resource grant. With `Actions` and `Resources`, it also adds an IAM statement limited to the endpoint with `aws:SourceVpce`. Every action must belong to the endpoint's service. Pass `nil` options to open the network only, when the IAM permissions come from elsewhere.
 
+### Roles
+
+Wrap a standalone IAM `Role` with `anvil.RoleTarget` to grant to it. Use it for CI, another account, or anything outside AWS:
+
+```go
+ci, err := anvilaws.NewRole(pctx, "ci", &anvilaws.RoleArgs{
+    Trust: anvilaws.RoleTrustArgsArgs{
+        Principals: pulumi.StringArray{pulumi.String("arn:aws:iam::123456789012:role/deployer")},
+    },
+})
+if err != nil {
+    return err
+}
+
+// s3:PutObject on the bucket
+return anvil.CreateGrant(pctx, bucket, "uploads-ci-write",
+    anvil.RoleTarget("ci", ci),
+    []string{"s3:PutObject"},
+    anvil.BuildResourceArns(bucket.Arn, nil),
+    nil,
+)
+```
+
+Its own `Statements` reject wildcard actions and resources unless the statement has a `Justification`, and every entry in `ManagedPolicies` needs one. `Trust.Federated` trusts an OIDC provider such as GitHub Actions and requires at least one condition.
+
 ### Allowing all outbound (opt-in)
 
 Every security group Anvil creates (Lambda, VPC endpoint, DSQL endpoint) starts with no outbound rules: outbound is only what grants, `cidrs` and `hasNat` open. To put back AWS's default rule (all traffic to 0.0.0.0/0), opt in for the whole app or per resource. A resource's own setting wins, and `anvil preview` warns for every group it applies to. The VPC's default security group always stays locked.

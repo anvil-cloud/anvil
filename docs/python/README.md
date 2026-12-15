@@ -133,6 +133,19 @@ anvil.grant_endpoint_access(fn, secrets_endpoint,
 
 It opens the same security group rules as a resource grant. With `actions` and `resources`, it also adds an IAM statement limited to the endpoint with `aws:SourceVpce`. Every action must belong to the endpoint's service. Leave both out to open the network only, when the IAM permissions come from elsewhere.
 
+### Roles
+
+A standalone IAM `Role` receives grants the same way a Lambda does. Use it for CI, another account, or anything outside AWS:
+
+```python
+ci = anvil.aws.Role("ci",
+    trust={"principals": ["arn:aws:iam::123456789012:role/deployer"]},
+)
+bucket.grant_write(ci)
+```
+
+Its own `statements` reject wildcard actions and resources unless the statement has a `justification`, and every entry in `managed_policies` needs one. `trust.federated` trusts an OIDC provider such as GitHub Actions and requires at least one condition.
+
 ### Allowing all outbound (opt-in)
 
 Every security group Anvil creates (Lambda, VPC endpoint, DSQL endpoint) starts with no outbound rules: outbound is only what grants, `cidrs` and `hasNat` open. To put back AWS's default rule (all traffic to 0.0.0.0/0), opt in for the whole app or per resource. A resource's own setting wins, and `anvil preview` warns for every group it applies to. The VPC's default security group always stays locked.

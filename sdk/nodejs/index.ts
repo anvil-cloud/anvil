@@ -43,4 +43,5 @@ import "./aws/dynamoDB.grants";
 import "./aws/kinesisStream.grants";
 import "./aws/webFunction.grants";
 import "./aws/svelteKitSite.grants";
+import "./aws/role.grants";
 import "./aws/dsql.grants";

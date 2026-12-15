@@ -173,6 +173,20 @@ __all__ = [
     'QueueLambdaConsumerArgsArgsDict',
     'QueueOverridesArgs',
     'QueueOverridesArgsDict',
+    'RoleConditionArgs',
+    'RoleConditionArgsDict',
+    'RoleFederatedTrustArgsArgs',
+    'RoleFederatedTrustArgsArgsDict',
+    'RoleHatchArgsArgs',
+    'RoleHatchArgsArgsDict',
+    'RoleManagedPolicyArgs',
+    'RoleManagedPolicyArgsDict',
+    'RoleOverridesArgs',
+    'RoleOverridesArgsDict',
+    'RoleStatementArgs',
+    'RoleStatementArgsDict',
+    'RoleTrustArgsArgs',
+    'RoleTrustArgsArgsDict',
     'SiteDnsCloudflareArgs',
     'SiteDnsCloudflareArgsDict',
     'SiteDnsRoute53Args',
@@ -8916,6 +8930,608 @@ class QueueOverridesArgs:
     @visibility_timeout_seconds.setter
     def visibility_timeout_seconds(self, value: Optional[pulumi.Input[_builtins.int]]):
         pulumi.set(self, "visibility_timeout_seconds", value)
+
+
+class RoleConditionArgsDict(TypedDict):
+    """
+    One IAM condition.
+    """
+    test: pulumi.Input[_builtins.str]
+    """
+    The condition operator, e.g. "StringEquals" or "StringLike".
+    """
+    values: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]
+    """
+    Values to match; any one matches.
+    """
+    variable: pulumi.Input[_builtins.str]
+    """
+    The context key, e.g. "token.actions.githubusercontent.com:sub".
+    """
+
+@pulumi.input_type
+class RoleConditionArgs:
+    def __init__(__self__, *,
+                 test: pulumi.Input[_builtins.str],
+                 values: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]],
+                 variable: pulumi.Input[_builtins.str]):
+        """
+        One IAM condition.
+
+        :param pulumi.Input[_builtins.str] test: The condition operator, e.g. "StringEquals" or "StringLike".
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] values: Values to match; any one matches.
+        :param pulumi.Input[_builtins.str] variable: The context key, e.g. "token.actions.githubusercontent.com:sub".
+        """
+        pulumi.set(__self__, "test", test)
+        pulumi.set(__self__, "values", values)
+        pulumi.set(__self__, "variable", variable)
+
+    @_builtins.property
+    @pulumi.getter
+    def test(self) -> pulumi.Input[_builtins.str]:
+        """
+        The condition operator, e.g. "StringEquals" or "StringLike".
+        """
+        return pulumi.get(self, "test")
+
+    @test.setter
+    def test(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "test", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def values(self) -> pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]:
+        """
+        Values to match; any one matches.
+        """
+        return pulumi.get(self, "values")
+
+    @values.setter
+    def values(self, value: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]):
+        pulumi.set(self, "values", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def variable(self) -> pulumi.Input[_builtins.str]:
+        """
+        The context key, e.g. "token.actions.githubusercontent.com:sub".
+        """
+        return pulumi.get(self, "variable")
+
+    @variable.setter
+    def variable(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "variable", value)
+
+
+class RoleFederatedTrustArgsArgsDict(TypedDict):
+    """
+    Identities from an IAM OIDC identity provider that may assume the role.
+    """
+    conditions: pulumi.Input[Sequence[pulumi.Input['RoleConditionArgsDict']]]
+    """
+    Limit which identities may assume the role. At least one is required: without one, every identity the provider issues tokens for (e.g. every GitHub repository) could assume it.
+    """
+    provider_arn: pulumi.Input[_builtins.str]
+    """
+    ARN of the IAM OIDC identity provider, e.g. arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com.
+    """
+
+@pulumi.input_type
+class RoleFederatedTrustArgsArgs:
+    def __init__(__self__, *,
+                 conditions: pulumi.Input[Sequence[pulumi.Input['RoleConditionArgs']]],
+                 provider_arn: pulumi.Input[_builtins.str]):
+        """
+        Identities from an IAM OIDC identity provider that may assume the role.
+
+        :param pulumi.Input[Sequence[pulumi.Input['RoleConditionArgs']]] conditions: Limit which identities may assume the role. At least one is required: without one, every identity the provider issues tokens for (e.g. every GitHub repository) could assume it.
+        :param pulumi.Input[_builtins.str] provider_arn: ARN of the IAM OIDC identity provider, e.g. arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com.
+        """
+        pulumi.set(__self__, "conditions", conditions)
+        pulumi.set(__self__, "provider_arn", provider_arn)
+
+    @_builtins.property
+    @pulumi.getter
+    def conditions(self) -> pulumi.Input[Sequence[pulumi.Input['RoleConditionArgs']]]:
+        """
+        Limit which identities may assume the role. At least one is required: without one, every identity the provider issues tokens for (e.g. every GitHub repository) could assume it.
+        """
+        return pulumi.get(self, "conditions")
+
+    @conditions.setter
+    def conditions(self, value: pulumi.Input[Sequence[pulumi.Input['RoleConditionArgs']]]):
+        pulumi.set(self, "conditions", value)
+
+    @_builtins.property
+    @pulumi.getter(name="providerArn")
+    def provider_arn(self) -> pulumi.Input[_builtins.str]:
+        """
+        ARN of the IAM OIDC identity provider, e.g. arn:aws:iam::123456789012:oidc-provider/token.actions.githubusercontent.com.
+        """
+        return pulumi.get(self, "provider_arn")
+
+    @provider_arn.setter
+    def provider_arn(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "provider_arn", value)
+
+
+class RoleHatchArgsArgsDict(TypedDict):
+    role: NotRequired[pulumi.Input['RoleOverridesArgsDict']]
+
+@pulumi.input_type
+class RoleHatchArgsArgs:
+    def __init__(__self__, *,
+                 role: Optional[pulumi.Input['RoleOverridesArgs']] = None):
+        if role is not None:
+            pulumi.set(__self__, "role", role)
+
+    @_builtins.property
+    @pulumi.getter
+    def role(self) -> Optional[pulumi.Input['RoleOverridesArgs']]:
+        return pulumi.get(self, "role")
+
+    @role.setter
+    def role(self, value: Optional[pulumi.Input['RoleOverridesArgs']]):
+        pulumi.set(self, "role", value)
+
+
+class RoleManagedPolicyArgsDict(TypedDict):
+    """
+    A managed policy to attach, with the reason it's needed.
+    """
+    arn: pulumi.Input[_builtins.str]
+    """
+    The managed policy ARN. Accepts outputs.
+    """
+    justification: pulumi.Input[_builtins.str]
+    """
+    Why the role needs this policy. Logged at preview and used to name the attachment, so it must be unique per role.
+    """
+
+@pulumi.input_type
+class RoleManagedPolicyArgs:
+    def __init__(__self__, *,
+                 arn: pulumi.Input[_builtins.str],
+                 justification: pulumi.Input[_builtins.str]):
+        """
+        A managed policy to attach, with the reason it's needed.
+
+        :param pulumi.Input[_builtins.str] arn: The managed policy ARN. Accepts outputs.
+        :param pulumi.Input[_builtins.str] justification: Why the role needs this policy. Logged at preview and used to name the attachment, so it must be unique per role.
+        """
+        pulumi.set(__self__, "arn", arn)
+        pulumi.set(__self__, "justification", justification)
+
+    @_builtins.property
+    @pulumi.getter
+    def arn(self) -> pulumi.Input[_builtins.str]:
+        """
+        The managed policy ARN. Accepts outputs.
+        """
+        return pulumi.get(self, "arn")
+
+    @arn.setter
+    def arn(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "arn", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def justification(self) -> pulumi.Input[_builtins.str]:
+        """
+        Why the role needs this policy. Logged at preview and used to name the attachment, so it must be unique per role.
+        """
+        return pulumi.get(self, "justification")
+
+    @justification.setter
+    def justification(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "justification", value)
+
+
+class RoleOverridesArgsDict(TypedDict):
+    assume_role_policy: NotRequired[pulumi.Input[Union[_builtins.str, 'pulumi_aws.iam.PolicyDocumentArgsDict']]]
+    """
+    Policy that grants an entity permission to assume the role.
+
+    > **NOTE:** The <span pulumi-lang-nodejs="`assumeRolePolicy`" pulumi-lang-dotnet="`AssumeRolePolicy`" pulumi-lang-go="`assumeRolePolicy`" pulumi-lang-python="`assume_role_policy`" pulumi-lang-yaml="`assumeRolePolicy`" pulumi-lang-java="`assumeRolePolicy`">`assume_role_policy`</span> is very similar to but slightly different than a standard IAM policy and cannot use an <span pulumi-lang-nodejs="`aws.iam.Policy`" pulumi-lang-dotnet="`aws.iam.Policy`" pulumi-lang-go="`iam.Policy`" pulumi-lang-python="`iam.Policy`" pulumi-lang-yaml="`aws.iam.Policy`" pulumi-lang-java="`aws.iam.Policy`">`aws.iam.Policy`</span> resource.  However, it _can_ use an <span pulumi-lang-nodejs="`aws.iam.getPolicyDocument`" pulumi-lang-dotnet="`aws.iam.getPolicyDocument`" pulumi-lang-go="`iam.getPolicyDocument`" pulumi-lang-python="`iam_get_policy_document`" pulumi-lang-yaml="`aws.iam.getPolicyDocument`" pulumi-lang-java="`aws.iam.getPolicyDocument`">`aws.iam.getPolicyDocument`</span> data source. See the example above of how this works.
+
+    The following arguments are optional:
+    """
+    description: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Description of the role.
+    """
+    force_detach_policies: NotRequired[pulumi.Input[_builtins.bool]]
+    """
+    Whether to force detaching any policies the role has before destroying it. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+    """
+    inline_policies: NotRequired[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.iam.RoleInlinePolicyArgsDict']]]]
+    """
+    Configuration block defining an exclusive set of IAM inline policies associated with the IAM role. See below. If no blocks are configured, Pulumi will not manage any inline policies in this resource. Configuring one empty block (i.e., <span pulumi-lang-nodejs="`inlinePolicy " pulumi-lang-dotnet="`InlinePolicy " pulumi-lang-go="`inlinePolicy " pulumi-lang-python="`inline_policy " pulumi-lang-yaml="`inlinePolicy " pulumi-lang-java="`inlinePolicy ">`inline_policy </span>{}`) will cause Pulumi to remove _all_ inline policies added out of band on <span pulumi-lang-nodejs="`apply`" pulumi-lang-dotnet="`Apply`" pulumi-lang-go="`apply`" pulumi-lang-python="`apply`" pulumi-lang-yaml="`apply`" pulumi-lang-java="`apply`">`apply`</span>.
+    """
+    managed_policy_arns: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]
+    """
+    Set of exclusive IAM managed policy ARNs to attach to the IAM role. If this attribute is not configured, Pulumi will ignore policy attachments to this resource. When configured, Pulumi will align the role's managed policy attachments with this set by attaching or detaching managed policies. Configuring an empty set (i.e., <span pulumi-lang-nodejs="`managedPolicyArns " pulumi-lang-dotnet="`ManagedPolicyArns " pulumi-lang-go="`managedPolicyArns " pulumi-lang-python="`managed_policy_arns " pulumi-lang-yaml="`managedPolicyArns " pulumi-lang-java="`managedPolicyArns ">`managed_policy_arns </span>= []`) will cause Pulumi to remove _all_ managed policy attachments.
+    """
+    max_session_duration: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    Maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default maximum of one hour is applied. This setting can have a value from 1 hour to 12 hours.
+    """
+    name: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Friendly name of the role. If omitted, the provider will assign a random, unique name. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+    """
+    name_prefix: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Creates a unique friendly name beginning with the specified prefix. Conflicts with <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`">`name`</span>.
+    """
+    path: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Path to the role. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+    """
+    permissions_boundary: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    ARN of the policy that is used to set the permissions boundary for the role.
+    """
+    tags: NotRequired[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]]
+    """
+    Key-value mapping of tags for the IAM role. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+    """
+
+@pulumi.input_type
+class RoleOverridesArgs:
+    def __init__(__self__, *,
+                 assume_role_policy: Optional[pulumi.Input[Union[_builtins.str, 'pulumi_aws.iam.PolicyDocumentArgs']]] = None,
+                 description: Optional[pulumi.Input[_builtins.str]] = None,
+                 force_detach_policies: Optional[pulumi.Input[_builtins.bool]] = None,
+                 inline_policies: Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.iam.RoleInlinePolicyArgs']]]] = None,
+                 managed_policy_arns: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None,
+                 max_session_duration: Optional[pulumi.Input[_builtins.int]] = None,
+                 name: Optional[pulumi.Input[_builtins.str]] = None,
+                 name_prefix: Optional[pulumi.Input[_builtins.str]] = None,
+                 path: Optional[pulumi.Input[_builtins.str]] = None,
+                 permissions_boundary: Optional[pulumi.Input[_builtins.str]] = None,
+                 tags: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]] = None):
+        """
+        :param pulumi.Input[Union[_builtins.str, 'pulumi_aws.iam.PolicyDocumentArgs']] assume_role_policy: Policy that grants an entity permission to assume the role.
+               
+               > **NOTE:** The <span pulumi-lang-nodejs="`assumeRolePolicy`" pulumi-lang-dotnet="`AssumeRolePolicy`" pulumi-lang-go="`assumeRolePolicy`" pulumi-lang-python="`assume_role_policy`" pulumi-lang-yaml="`assumeRolePolicy`" pulumi-lang-java="`assumeRolePolicy`">`assume_role_policy`</span> is very similar to but slightly different than a standard IAM policy and cannot use an <span pulumi-lang-nodejs="`aws.iam.Policy`" pulumi-lang-dotnet="`aws.iam.Policy`" pulumi-lang-go="`iam.Policy`" pulumi-lang-python="`iam.Policy`" pulumi-lang-yaml="`aws.iam.Policy`" pulumi-lang-java="`aws.iam.Policy`">`aws.iam.Policy`</span> resource.  However, it _can_ use an <span pulumi-lang-nodejs="`aws.iam.getPolicyDocument`" pulumi-lang-dotnet="`aws.iam.getPolicyDocument`" pulumi-lang-go="`iam.getPolicyDocument`" pulumi-lang-python="`iam_get_policy_document`" pulumi-lang-yaml="`aws.iam.getPolicyDocument`" pulumi-lang-java="`aws.iam.getPolicyDocument`">`aws.iam.getPolicyDocument`</span> data source. See the example above of how this works.
+               
+               The following arguments are optional:
+        :param pulumi.Input[_builtins.str] description: Description of the role.
+        :param pulumi.Input[_builtins.bool] force_detach_policies: Whether to force detaching any policies the role has before destroying it. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+        :param pulumi.Input[Sequence[pulumi.Input['pulumi_aws.iam.RoleInlinePolicyArgs']]] inline_policies: Configuration block defining an exclusive set of IAM inline policies associated with the IAM role. See below. If no blocks are configured, Pulumi will not manage any inline policies in this resource. Configuring one empty block (i.e., <span pulumi-lang-nodejs="`inlinePolicy " pulumi-lang-dotnet="`InlinePolicy " pulumi-lang-go="`inlinePolicy " pulumi-lang-python="`inline_policy " pulumi-lang-yaml="`inlinePolicy " pulumi-lang-java="`inlinePolicy ">`inline_policy </span>{}`) will cause Pulumi to remove _all_ inline policies added out of band on <span pulumi-lang-nodejs="`apply`" pulumi-lang-dotnet="`Apply`" pulumi-lang-go="`apply`" pulumi-lang-python="`apply`" pulumi-lang-yaml="`apply`" pulumi-lang-java="`apply`">`apply`</span>.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] managed_policy_arns: Set of exclusive IAM managed policy ARNs to attach to the IAM role. If this attribute is not configured, Pulumi will ignore policy attachments to this resource. When configured, Pulumi will align the role's managed policy attachments with this set by attaching or detaching managed policies. Configuring an empty set (i.e., <span pulumi-lang-nodejs="`managedPolicyArns " pulumi-lang-dotnet="`ManagedPolicyArns " pulumi-lang-go="`managedPolicyArns " pulumi-lang-python="`managed_policy_arns " pulumi-lang-yaml="`managedPolicyArns " pulumi-lang-java="`managedPolicyArns ">`managed_policy_arns </span>= []`) will cause Pulumi to remove _all_ managed policy attachments.
+        :param pulumi.Input[_builtins.int] max_session_duration: Maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default maximum of one hour is applied. This setting can have a value from 1 hour to 12 hours.
+        :param pulumi.Input[_builtins.str] name: Friendly name of the role. If omitted, the provider will assign a random, unique name. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+        :param pulumi.Input[_builtins.str] name_prefix: Creates a unique friendly name beginning with the specified prefix. Conflicts with <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`">`name`</span>.
+        :param pulumi.Input[_builtins.str] path: Path to the role. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+        :param pulumi.Input[_builtins.str] permissions_boundary: ARN of the policy that is used to set the permissions boundary for the role.
+        :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] tags: Key-value mapping of tags for the IAM role. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+        """
+        if assume_role_policy is not None:
+            pulumi.set(__self__, "assume_role_policy", assume_role_policy)
+        if description is not None:
+            pulumi.set(__self__, "description", description)
+        if force_detach_policies is not None:
+            pulumi.set(__self__, "force_detach_policies", force_detach_policies)
+        if inline_policies is not None:
+            pulumi.set(__self__, "inline_policies", inline_policies)
+        if managed_policy_arns is not None:
+            pulumi.set(__self__, "managed_policy_arns", managed_policy_arns)
+        if max_session_duration is not None:
+            pulumi.set(__self__, "max_session_duration", max_session_duration)
+        if name is not None:
+            pulumi.set(__self__, "name", name)
+        if name_prefix is not None:
+            pulumi.set(__self__, "name_prefix", name_prefix)
+        if path is not None:
+            pulumi.set(__self__, "path", path)
+        if permissions_boundary is not None:
+            pulumi.set(__self__, "permissions_boundary", permissions_boundary)
+        if tags is not None:
+            pulumi.set(__self__, "tags", tags)
+
+    @_builtins.property
+    @pulumi.getter(name="assumeRolePolicy")
+    def assume_role_policy(self) -> Optional[pulumi.Input[Union[_builtins.str, 'pulumi_aws.iam.PolicyDocumentArgs']]]:
+        """
+        Policy that grants an entity permission to assume the role.
+
+        > **NOTE:** The <span pulumi-lang-nodejs="`assumeRolePolicy`" pulumi-lang-dotnet="`AssumeRolePolicy`" pulumi-lang-go="`assumeRolePolicy`" pulumi-lang-python="`assume_role_policy`" pulumi-lang-yaml="`assumeRolePolicy`" pulumi-lang-java="`assumeRolePolicy`">`assume_role_policy`</span> is very similar to but slightly different than a standard IAM policy and cannot use an <span pulumi-lang-nodejs="`aws.iam.Policy`" pulumi-lang-dotnet="`aws.iam.Policy`" pulumi-lang-go="`iam.Policy`" pulumi-lang-python="`iam.Policy`" pulumi-lang-yaml="`aws.iam.Policy`" pulumi-lang-java="`aws.iam.Policy`">`aws.iam.Policy`</span> resource.  However, it _can_ use an <span pulumi-lang-nodejs="`aws.iam.getPolicyDocument`" pulumi-lang-dotnet="`aws.iam.getPolicyDocument`" pulumi-lang-go="`iam.getPolicyDocument`" pulumi-lang-python="`iam_get_policy_document`" pulumi-lang-yaml="`aws.iam.getPolicyDocument`" pulumi-lang-java="`aws.iam.getPolicyDocument`">`aws.iam.getPolicyDocument`</span> data source. See the example above of how this works.
+
+        The following arguments are optional:
+        """
+        return pulumi.get(self, "assume_role_policy")
+
+    @assume_role_policy.setter
+    def assume_role_policy(self, value: Optional[pulumi.Input[Union[_builtins.str, 'pulumi_aws.iam.PolicyDocumentArgs']]]):
+        pulumi.set(self, "assume_role_policy", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def description(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Description of the role.
+        """
+        return pulumi.get(self, "description")
+
+    @description.setter
+    def description(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "description", value)
+
+    @_builtins.property
+    @pulumi.getter(name="forceDetachPolicies")
+    def force_detach_policies(self) -> Optional[pulumi.Input[_builtins.bool]]:
+        """
+        Whether to force detaching any policies the role has before destroying it. Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
+        """
+        return pulumi.get(self, "force_detach_policies")
+
+    @force_detach_policies.setter
+    def force_detach_policies(self, value: Optional[pulumi.Input[_builtins.bool]]):
+        pulumi.set(self, "force_detach_policies", value)
+
+    @_builtins.property
+    @pulumi.getter(name="inlinePolicies")
+    def inline_policies(self) -> Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.iam.RoleInlinePolicyArgs']]]]:
+        """
+        Configuration block defining an exclusive set of IAM inline policies associated with the IAM role. See below. If no blocks are configured, Pulumi will not manage any inline policies in this resource. Configuring one empty block (i.e., <span pulumi-lang-nodejs="`inlinePolicy " pulumi-lang-dotnet="`InlinePolicy " pulumi-lang-go="`inlinePolicy " pulumi-lang-python="`inline_policy " pulumi-lang-yaml="`inlinePolicy " pulumi-lang-java="`inlinePolicy ">`inline_policy </span>{}`) will cause Pulumi to remove _all_ inline policies added out of band on <span pulumi-lang-nodejs="`apply`" pulumi-lang-dotnet="`Apply`" pulumi-lang-go="`apply`" pulumi-lang-python="`apply`" pulumi-lang-yaml="`apply`" pulumi-lang-java="`apply`">`apply`</span>.
+        """
+        return pulumi.get(self, "inline_policies")
+
+    @inline_policies.setter
+    def inline_policies(self, value: Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.iam.RoleInlinePolicyArgs']]]]):
+        pulumi.set(self, "inline_policies", value)
+
+    @_builtins.property
+    @pulumi.getter(name="managedPolicyArns")
+    def managed_policy_arns(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]:
+        """
+        Set of exclusive IAM managed policy ARNs to attach to the IAM role. If this attribute is not configured, Pulumi will ignore policy attachments to this resource. When configured, Pulumi will align the role's managed policy attachments with this set by attaching or detaching managed policies. Configuring an empty set (i.e., <span pulumi-lang-nodejs="`managedPolicyArns " pulumi-lang-dotnet="`ManagedPolicyArns " pulumi-lang-go="`managedPolicyArns " pulumi-lang-python="`managed_policy_arns " pulumi-lang-yaml="`managedPolicyArns " pulumi-lang-java="`managedPolicyArns ">`managed_policy_arns </span>= []`) will cause Pulumi to remove _all_ managed policy attachments.
+        """
+        return pulumi.get(self, "managed_policy_arns")
+
+    @managed_policy_arns.setter
+    def managed_policy_arns(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "managed_policy_arns", value)
+
+    @_builtins.property
+    @pulumi.getter(name="maxSessionDuration")
+    def max_session_duration(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        Maximum session duration (in seconds) that you want to set for the specified role. If you do not specify a value for this setting, the default maximum of one hour is applied. This setting can have a value from 1 hour to 12 hours.
+        """
+        return pulumi.get(self, "max_session_duration")
+
+    @max_session_duration.setter
+    def max_session_duration(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "max_session_duration", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def name(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Friendly name of the role. If omitted, the provider will assign a random, unique name. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+        """
+        return pulumi.get(self, "name")
+
+    @name.setter
+    def name(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "name", value)
+
+    @_builtins.property
+    @pulumi.getter(name="namePrefix")
+    def name_prefix(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Creates a unique friendly name beginning with the specified prefix. Conflicts with <span pulumi-lang-nodejs="`name`" pulumi-lang-dotnet="`Name`" pulumi-lang-go="`name`" pulumi-lang-python="`name`" pulumi-lang-yaml="`name`" pulumi-lang-java="`name`">`name`</span>.
+        """
+        return pulumi.get(self, "name_prefix")
+
+    @name_prefix.setter
+    def name_prefix(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "name_prefix", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def path(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Path to the role. See [IAM Identifiers](https://docs.aws.amazon.com/IAM/latest/UserGuide/Using_Identifiers.html) for more information.
+        """
+        return pulumi.get(self, "path")
+
+    @path.setter
+    def path(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "path", value)
+
+    @_builtins.property
+    @pulumi.getter(name="permissionsBoundary")
+    def permissions_boundary(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        ARN of the policy that is used to set the permissions boundary for the role.
+        """
+        return pulumi.get(self, "permissions_boundary")
+
+    @permissions_boundary.setter
+    def permissions_boundary(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "permissions_boundary", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def tags(self) -> Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]]:
+        """
+        Key-value mapping of tags for the IAM role. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
+        """
+        return pulumi.get(self, "tags")
+
+    @tags.setter
+    def tags(self, value: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "tags", value)
+
+
+class RoleStatementArgsDict(TypedDict):
+    """
+    One inline policy statement. Statements always allow.
+    """
+    actions: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]
+    """
+    IAM actions, e.g. ["s3:GetObject"]. Wildcards ("*", "s3:*", "s3:Get*") are rejected unless justification is set.
+    """
+    resources: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]
+    """
+    ARNs the actions apply to. Accepts outputs. "*", ARNs with a wildcard service, region or account, and a wildcard anywhere in the resource name (table/*, uploads*) are rejected unless justification is set. Paths under a named resource, like arn:aws:s3:::uploads/* or table/orders/index/*, are fine.
+    """
+    justification: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Allows wildcards in this statement and records why. Logged at preview and kept as the statement's Sid (letters and digits only), so it shows next to the wildcard in the IAM console.
+    """
+
+@pulumi.input_type
+class RoleStatementArgs:
+    def __init__(__self__, *,
+                 actions: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]],
+                 resources: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]],
+                 justification: Optional[pulumi.Input[_builtins.str]] = None):
+        """
+        One inline policy statement. Statements always allow.
+
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] actions: IAM actions, e.g. ["s3:GetObject"]. Wildcards ("*", "s3:*", "s3:Get*") are rejected unless justification is set.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] resources: ARNs the actions apply to. Accepts outputs. "*", ARNs with a wildcard service, region or account, and a wildcard anywhere in the resource name (table/*, uploads*) are rejected unless justification is set. Paths under a named resource, like arn:aws:s3:::uploads/* or table/orders/index/*, are fine.
+        :param pulumi.Input[_builtins.str] justification: Allows wildcards in this statement and records why. Logged at preview and kept as the statement's Sid (letters and digits only), so it shows next to the wildcard in the IAM console.
+        """
+        pulumi.set(__self__, "actions", actions)
+        pulumi.set(__self__, "resources", resources)
+        if justification is not None:
+            pulumi.set(__self__, "justification", justification)
+
+    @_builtins.property
+    @pulumi.getter
+    def actions(self) -> pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]:
+        """
+        IAM actions, e.g. ["s3:GetObject"]. Wildcards ("*", "s3:*", "s3:Get*") are rejected unless justification is set.
+        """
+        return pulumi.get(self, "actions")
+
+    @actions.setter
+    def actions(self, value: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]):
+        pulumi.set(self, "actions", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def resources(self) -> pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]:
+        """
+        ARNs the actions apply to. Accepts outputs. "*", ARNs with a wildcard service, region or account, and a wildcard anywhere in the resource name (table/*, uploads*) are rejected unless justification is set. Paths under a named resource, like arn:aws:s3:::uploads/* or table/orders/index/*, are fine.
+        """
+        return pulumi.get(self, "resources")
+
+    @resources.setter
+    def resources(self, value: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]):
+        pulumi.set(self, "resources", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def justification(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Allows wildcards in this statement and records why. Logged at preview and kept as the statement's Sid (letters and digits only), so it shows next to the wildcard in the IAM console.
+        """
+        return pulumi.get(self, "justification")
+
+    @justification.setter
+    def justification(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "justification", value)
+
+
+class RoleTrustArgsArgsDict(TypedDict):
+    """
+    Who may assume the role. Each of services/principals and federated adds a statement to the trust policy.
+    """
+    external_id: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Require principals to pass this sts:ExternalId. Use it when a third party assumes the role from its own account. Needs principals.
+    """
+    federated: NotRequired[pulumi.Input['RoleFederatedTrustArgsArgsDict']]
+    """
+    Trust an IAM OIDC identity provider (e.g. GitHub Actions) with sts:AssumeRoleWithWebIdentity.
+    """
+    principals: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]
+    """
+    AWS account IDs or IAM role/user ARNs, e.g. "123456789012" or "arn:aws:iam::123456789012:role/ci". Principals with a wildcard are rejected.
+    """
+    services: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]
+    """
+    AWS service principals, e.g. "lambda.amazonaws.com".
+    """
+
+@pulumi.input_type
+class RoleTrustArgsArgs:
+    def __init__(__self__, *,
+                 external_id: Optional[pulumi.Input[_builtins.str]] = None,
+                 federated: Optional[pulumi.Input['RoleFederatedTrustArgsArgs']] = None,
+                 principals: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None,
+                 services: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None):
+        """
+        Who may assume the role. Each of services/principals and federated adds a statement to the trust policy.
+
+        :param pulumi.Input[_builtins.str] external_id: Require principals to pass this sts:ExternalId. Use it when a third party assumes the role from its own account. Needs principals.
+        :param pulumi.Input['RoleFederatedTrustArgsArgs'] federated: Trust an IAM OIDC identity provider (e.g. GitHub Actions) with sts:AssumeRoleWithWebIdentity.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] principals: AWS account IDs or IAM role/user ARNs, e.g. "123456789012" or "arn:aws:iam::123456789012:role/ci". Principals with a wildcard are rejected.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] services: AWS service principals, e.g. "lambda.amazonaws.com".
+        """
+        if external_id is not None:
+            pulumi.set(__self__, "external_id", external_id)
+        if federated is not None:
+            pulumi.set(__self__, "federated", federated)
+        if principals is not None:
+            pulumi.set(__self__, "principals", principals)
+        if services is not None:
+            pulumi.set(__self__, "services", services)
+
+    @_builtins.property
+    @pulumi.getter(name="externalId")
+    def external_id(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Require principals to pass this sts:ExternalId. Use it when a third party assumes the role from its own account. Needs principals.
+        """
+        return pulumi.get(self, "external_id")
+
+    @external_id.setter
+    def external_id(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "external_id", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def federated(self) -> Optional[pulumi.Input['RoleFederatedTrustArgsArgs']]:
+        """
+        Trust an IAM OIDC identity provider (e.g. GitHub Actions) with sts:AssumeRoleWithWebIdentity.
+        """
+        return pulumi.get(self, "federated")
+
+    @federated.setter
+    def federated(self, value: Optional[pulumi.Input['RoleFederatedTrustArgsArgs']]):
+        pulumi.set(self, "federated", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def principals(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]:
+        """
+        AWS account IDs or IAM role/user ARNs, e.g. "123456789012" or "arn:aws:iam::123456789012:role/ci". Principals with a wildcard are rejected.
+        """
+        return pulumi.get(self, "principals")
+
+    @principals.setter
+    def principals(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "principals", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def services(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]:
+        """
+        AWS service principals, e.g. "lambda.amazonaws.com".
+        """
+        return pulumi.get(self, "services")
+
+    @services.setter
+    def services(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "services", value)
 
 
 class SiteDnsCloudflareArgsDict(TypedDict):

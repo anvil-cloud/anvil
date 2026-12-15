@@ -80,6 +80,11 @@ export type Queue = import("./queue").Queue;
 export const Queue: typeof import("./queue").Queue = null as any;
 utilities.lazyLoad(exports, ["Queue"], () => require("./queue"));
 
+export { RoleArgs } from "./role";
+export type Role = import("./role").Role;
+export const Role: typeof import("./role").Role = null as any;
+utilities.lazyLoad(exports, ["Role"], () => require("./role"));
+
 export { SvelteKitSiteArgs } from "./svelteKitSite";
 export type SvelteKitSite = import("./svelteKitSite").SvelteKitSite;
 export const SvelteKitSite: typeof import("./svelteKitSite").SvelteKitSite = null as any;
@@ -143,6 +148,8 @@ const _module = {
                 return new OrgImportedAccount(name, <any>undefined, { urn })
             case "anvil:aws:Queue":
                 return new Queue(name, <any>undefined, { urn })
+            case "anvil:aws:Role":
+                return new Role(name, <any>undefined, { urn })
             case "anvil:aws:SvelteKitSite":
                 return new SvelteKitSite(name, <any>undefined, { urn })
             case "anvil:aws:Vpc":

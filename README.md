@@ -241,7 +241,7 @@ Every component behaves identically across all three SDKs.
 | Messaging  | Queue, EventBus, KinesisStream                         |
 | API & Auth | HttpApi, CognitoUserPool, CognitoAuth, OAuthAuthorizer |
 | Hosting    | SvelteKitSite                                          |
-| Security   | Waf, ComplianceScanner                                 |
+| Security   | Waf, ComplianceScanner, Role                           |
 
 **GCP** (early): StorageBucket, Function
 

@@ -21,6 +21,7 @@ import (
 	awslambda "github.com/anvil-cloud/anvil/provider/aws/lambda"
 	awsoauthauthorizer "github.com/anvil-cloud/anvil/provider/aws/oauthauthorizer"
 	awsqueue "github.com/anvil-cloud/anvil/provider/aws/queue"
+	awsrole "github.com/anvil-cloud/anvil/provider/aws/role"
 	awssveltekitsite "github.com/anvil-cloud/anvil/provider/aws/sveltekitsite"
 	awsvpc "github.com/anvil-cloud/anvil/provider/aws/vpc"
 	awsvpcEndpoint "github.com/anvil-cloud/anvil/provider/aws/vpcEndpoint"
@@ -48,6 +49,7 @@ func main() {
 			infer.ComponentF(awslambda.NewLambda),
 			infer.ComponentF(awsoauthauthorizer.NewOAuthAuthorizer),
 			infer.ComponentF(awsqueue.NewQueue),
+			infer.ComponentF(awsrole.NewRole),
 			infer.ComponentF(awssveltekitsite.NewSvelteKitSite),
 			infer.ComponentF(awsvpc.NewVpc),
 			infer.ComponentF(awsvpcEndpoint.NewVpcEndpoint),
@@ -67,5 +69,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	p.Run(context.Background(), "anvil", "0.1.31")
+	p.Run(context.Background(), "anvil", "0.1.32")
 }

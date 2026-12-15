@@ -22,6 +22,7 @@ from .o_auth_authorizer import *
 from .org_account import *
 from .org_imported_account import *
 from .queue import *
+from .role import *
 from .svelte_kit_site import *
 from .vpc import *
 from .vpc_endpoint import *
