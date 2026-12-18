@@ -86,6 +86,30 @@ func vpcDefaultsTransformation(args *pulumi.ResourceTransformationArgs) *pulumi.
 		c := *p
 		c.Vpc = *vpc
 		return &pulumi.ResourceTransformationResult{Props: &c, Opts: args.Opts}
+	case *anvilaws.AutoScalingGroupArgs:
+		vpc := ec2InstanceVpc(p.Vpc)
+		if vpc == nil || vpc.AllowAllOutbound != nil {
+			return nil
+		}
+		vpc.AllowAllOutbound = on
+		c := *p
+		c.Vpc = *vpc
+		return &pulumi.ResourceTransformationResult{Props: &c, Opts: args.Opts}
+	}
+	return nil
+}
+
+// ec2InstanceVpc copies an Ec2Instance-shaped vpc input (shared by
+// AutoScalingGroup), or nil when it isn't a plain args value.
+func ec2InstanceVpc(in anvilaws.Ec2InstanceVpcArgsInput) *anvilaws.Ec2InstanceVpcArgsArgs {
+	switch v := in.(type) {
+	case anvilaws.Ec2InstanceVpcArgsArgs:
+		return &v
+	case *anvilaws.Ec2InstanceVpcArgsArgs:
+		if v != nil {
+			c := *v
+			return &c
+		}
 	}
 	return nil
 }

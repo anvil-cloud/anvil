@@ -31,9 +31,11 @@ import {
   DYNAMODB_GRANT_CONFIG,
   KINESIS_GRANT_CONFIG,
   DSQL_CUSTOM_GRANT_CONFIG,
-  ECR_REPOSITORY_GRANT_CONFIG,
   EC2_INSTANCE_GRANT_CONFIG,
   EC2_INSTANCE_GRANT_TARGET_CONFIG,
+  EC2_INSTANCE_CUSTOM_GRANT_CONFIG,
+  AUTOSCALING_GROUP_GRANT_TARGET_CONFIG,
+  AUTOSCALING_GROUP_CUSTOM_GRANT_CONFIG,
 } from './configs';
 
 const cliArgs = process.argv.slice(2);
@@ -52,7 +54,6 @@ const GRANT_CONFIGS: GrantConfig[] = [
   EVENTBUS_GRANT_CONFIG,
   DYNAMODB_GRANT_CONFIG,
   KINESIS_GRANT_CONFIG,
-  ECR_REPOSITORY_GRANT_CONFIG,
   EC2_INSTANCE_GRANT_CONFIG,
 ];
 const GRANT_TARGET_CONFIGS: GrantTargetConfig[] = [
@@ -60,8 +61,13 @@ const GRANT_TARGET_CONFIGS: GrantTargetConfig[] = [
   WEBFUNCTION_GRANT_TARGET_CONFIG,
   SVELTEKITSITE_GRANT_TARGET_CONFIG,
   EC2_INSTANCE_GRANT_TARGET_CONFIG,
+  AUTOSCALING_GROUP_GRANT_TARGET_CONFIG,
 ];
-const CUSTOM_GRANT_CONFIGS: CustomGrantConfig[] = [DSQL_CUSTOM_GRANT_CONFIG];
+const CUSTOM_GRANT_CONFIGS: CustomGrantConfig[] = [
+  DSQL_CUSTOM_GRANT_CONFIG,
+  EC2_INSTANCE_CUSTOM_GRANT_CONFIG,
+  AUTOSCALING_GROUP_CUSTOM_GRANT_CONFIG,
+];
 
 const actionsLiteral = (actions: string[]) =>
   actions.map((a) => `"${a}"`).join(', ');
@@ -268,9 +274,9 @@ function generateTypeScript(): void {
     }
   }
   for (const cfg of CUSTOM_GRANT_CONFIGS) {
-    const c = get(cfg.tsFile, 'DSQL');
+    const c = get(cfg.tsFile, cfg.className);
     (cfg.tsImports ?? []).forEach((i) => c.extraImports.push(i));
-    const m = tsCustomMethod(cfg, 'DSQL');
+    const m = tsCustomMethod(cfg, cfg.className);
     c.signatures.push(m.signature);
     c.impls.push(m.impl);
   }
@@ -462,10 +468,10 @@ function generatePython(): void {
     }
   }
   for (const cfg of CUSTOM_GRANT_CONFIGS) {
-    const c = get(cfg.pyFile, 'DSQL');
+    const c = get(cfg.pyFile, cfg.className);
     const m = toSnakeCase(cfg.detectMethod);
     c.defs.push(pyCustomMethod(cfg));
-    c.assigns.push(`DSQL.${m} = ${m}`);
+    c.assigns.push(`${cfg.className}.${m} = ${m}`);
   }
 
   const inits: string[] = [];

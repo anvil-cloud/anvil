@@ -7,6 +7,7 @@ from .. import _utilities
 import typing
 # Export this package's modules as members:
 from ._enums import *
+from .auto_scaling_group import *
 from .bucket import *
 from .cognito_auth import *
 from .cognito_user_pool import *
@@ -15,7 +16,6 @@ from .dsql import *
 from .dsql_connect import *
 from .dynamo_db import *
 from .ec2_instance import *
-from .ecr_repository import *
 from .event_bus import *
 from .http_api import *
 from .kinesis_stream import *

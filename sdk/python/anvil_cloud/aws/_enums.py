@@ -19,6 +19,11 @@ __all__ = [
     'DynamoDBProjectionType',
     'DynamoDBStreamStartingPosition',
     'DynamoDBStreamViewType',
+    'Ec2InstanceDataOnDestroy',
+    'Ec2InstancePatchMethod',
+    'Ec2InstancePatchReboot',
+    'Ec2InstancePermissionEffect',
+    'Ec2InstanceSpotInterruption',
     'HttpApiMethod',
     'KinesisConsumerStartingPosition',
     'LambdaArchitecture',
@@ -304,6 +309,89 @@ class DynamoDBStreamViewType(_builtins.str, Enum):
     KEY_S_ONLY = "KEYS_ONLY"
     """
     Only the key attributes are written to the stream.
+    """
+
+
+@pulumi.type_token("anvil:aws:Ec2InstanceDataOnDestroy")
+class Ec2InstanceDataOnDestroy(_builtins.str, Enum):
+    """
+    What happens to the data volume when the component is removed.
+    """
+    SNAPSHOT = "snapshot"
+    """
+    Take a final snapshot, then delete the volume. Default.
+    """
+    RETAIN = "retain"
+    """
+    Keep the volume.
+    """
+    DELETE = "delete"
+    """
+    Delete the volume and its data.
+    """
+
+
+@pulumi.type_token("anvil:aws:Ec2InstancePatchMethod")
+class Ec2InstancePatchMethod(_builtins.str, Enum):
+    """
+    How the instance is patched.
+    """
+    SCAN = "scan"
+    """
+    Report only: Patch Manager scan plus an AL2023 release check, recorded as compliance. Installs nothing. Needs ssm.
+    """
+    IN_PLACE = "inPlace"
+    """
+    dnf upgrade --releasever=latest, reboot if needed, then the same scan. Needs ssm.
+    """
+    REPLACE = "replace"
+    """
+    Follow the newest AL2023 image: the next deploy after a release replaces the instance. Root volume contents are lost; keep data on storage.data.
+    """
+
+
+@pulumi.type_token("anvil:aws:Ec2InstancePatchReboot")
+class Ec2InstancePatchReboot(_builtins.str, Enum):
+    """
+    Whether inPlace patching reboots.
+    """
+    IF_NEEDED = "ifNeeded"
+    """
+    Reboot when AL2023 leaves its reboot hint, e.g. after a kernel update. Default.
+    """
+    NEVER = "never"
+    """
+    Never reboot; the hint stays for you.
+    """
+
+
+@pulumi.type_token("anvil:aws:Ec2InstancePermissionEffect")
+class Ec2InstancePermissionEffect(_builtins.str, Enum):
+    """
+    Whether the statement allows or denies.
+    """
+    ALLOW = "Allow"
+    """
+    Allow the actions. Default.
+    """
+    DENY = "Deny"
+    """
+    Deny the actions, even if a grant allows them.
+    """
+
+
+@pulumi.type_token("anvil:aws:Ec2InstanceSpotInterruption")
+class Ec2InstanceSpotInterruption(_builtins.str, Enum):
+    """
+    What happens when AWS takes Spot capacity back.
+    """
+    STOP = "stop"
+    """
+    Stop: disks kept, memory lost; it starts again when capacity returns. Default.
+    """
+    HIBERNATE = "hibernate"
+    """
+    Save memory to the root volume, then stop; processes resume. Needs storage.root.size of at least memory plus the image. Changing it replaces the instance.
     """
 
 

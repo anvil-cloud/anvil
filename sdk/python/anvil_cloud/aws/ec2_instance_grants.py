@@ -10,8 +10,6 @@ def grant_start_stop(self, target, opts=None, endpoint=None) -> None:
     name = f"{grants.grant_resource_name(self)}-{target.grant_name()}-startstop"
     opts = grants.merge_options(opts, endpoint=endpoint)
     grants.create_grant(self, name, target, ["ec2:StartInstances", "ec2:StopInstances"], [self.arn], opts, service="ec2")
-    # ec2:DescribeInstances has no resource-level permissions, so AWS only accepts Resource "*". It is read-only and lets the caller see the instance state and IP.
-    grants.create_grant(self, f"{name}-unscoped", target, ["ec2:DescribeInstances"], [pulumi.Output.from_input("*")], opts, service="ec2")
 
 
 def grant_name(self) -> str:
@@ -26,7 +24,39 @@ def grant_security_group_id(self):
     return self.security_group_id
 
 
+def grant_network_access(self, target: "grants.GrantTarget", ports: list = None) -> None:
+    """Lets the target reach this resource's boxes on the given TCP ports: ingress on
+    this resource's security group from the target's, and egress on the
+    target's to this resource's. Network only: no IAM.
+
+    Every port must be in this resource's ``ports``.
+
+    Args:
+        target: The compute resource that connects to this resource.
+        ports: TCP ports, e.g. [8080].
+    """
+    name = grants.grant_resource_name(self)
+    ports = ports or []
+    if not ports:
+        raise ValueError(
+            f"Anvil grant: {name}.grant_network_access({target.grant_name()}) needs ports, e.g. ports=[8080]."
+        )
+    declared = grants.ctor_input(self, "ports")
+    if isinstance(declared, pulumi.Output):
+        raise ValueError(f"Anvil grant: {name}.grant_network_access needs ports on {name} as a plain list.")
+    open_ports = list(declared or [])
+    missing = [p for p in ports if p not in open_ports]
+    if missing:
+        raise ValueError(
+            f"Anvil grant: {name} doesn't listen on {', '.join(map(str, missing))}. "
+            f"Add them to {name}'s ports (now {open_ports})."
+        )
+    for port in dict.fromkeys(ports):
+        grants.connect_to_endpoint(name, self.security_group_id, target, port)
+
+
 Ec2Instance.grant_start_stop = grant_start_stop
 Ec2Instance.grant_name = grant_name
 Ec2Instance.grant_role_arn = grant_role_arn
 Ec2Instance.grant_security_group_id = grant_security_group_id
+Ec2Instance.grant_network_access = grant_network_access

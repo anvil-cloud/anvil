@@ -41,6 +41,7 @@ export function registerVpcDefaults(vpc?: VpcDefaultsConfig): void {
       case 'anvil:aws:Lambda':
       case 'anvil:aws:DSQL':
       case 'anvil:aws:Ec2Instance':
+      case 'anvil:aws:AutoScalingGroup':
         if (args.props.vpc === undefined || args.props.vpc === null) return undefined;
         return { props: { ...args.props, vpc: withVpcDefault(args.props.vpc) }, opts: args.opts };
       default:

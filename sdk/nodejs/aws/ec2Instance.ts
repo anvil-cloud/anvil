@@ -10,7 +10,7 @@ import * as utilities from "../utilities";
 import * as pulumiAws from "@pulumi/aws";
 
 /**
- * An Anvil-managed EC2 instance. IMDSv2 only, an encrypted gp3 root volume, no public IP, a security group with no inbound rules, and its own instance role with no permissions until granted.
+ * An Anvil-managed EC2 instance, or an Auto Scaling group of them (scaling). IMDSv2 only, encrypted gp3 volumes, no public IP, a security group with no inbound rules, and its own role with no permissions until granted, whose credentials only work from its VPC.
  */
 export class Ec2Instance extends pulumi.ComponentResource {
     /** @internal */
@@ -28,21 +28,41 @@ export class Ec2Instance extends pulumi.ComponentResource {
     }
 
     /**
-     * The ARN of the instance.
+     * The ARN of the instance. Empty with scaling.
      */
     declare public /*out*/ readonly arn: pulumi.Output<string>;
     /**
-     * The instance ID, e.g. i-0123456789abcdef0.
+     * The Auto Scaling group's name; empty without scaling.
+     */
+    declare public /*out*/ readonly autoScalingGroupName: pulumi.Output<string>;
+    /**
+     * The Availability Zone the instance is in. Empty with scaling.
+     */
+    declare public /*out*/ readonly availabilityZone: pulumi.Output<string>;
+    /**
+     * The ID of the data volume; empty without storage.data.
+     */
+    declare public /*out*/ readonly dataVolumeId: pulumi.Output<string>;
+    /**
+     * The instance ID, e.g. i-0123456789abcdef0. Empty with scaling.
      */
     declare public /*out*/ readonly instanceId: pulumi.Output<string>;
     /**
-     * The private IPv4 address.
+     * The KMS key the volumes are encrypted with; empty when aws/ebs is used.
+     */
+    declare public /*out*/ readonly kmsKeyArn: pulumi.Output<string>;
+    /**
+     * The launch template's ID; empty without scaling.
+     */
+    declare public /*out*/ readonly launchTemplateId: pulumi.Output<string>;
+    /**
+     * The private IPv4 address. Empty with scaling.
      */
     declare public /*out*/ readonly privateIp: pulumi.Output<string>;
     /**
-     * The public IPv4 address, when publicIp is set; empty otherwise.
+     * The public IPv4 address when the hatch gives one; empty otherwise.
      */
-    declare public readonly publicIp: pulumi.Output<string>;
+    declare public /*out*/ readonly publicIp: pulumi.Output<string>;
     /**
      * The ARN of the instance role.
      */
@@ -52,9 +72,13 @@ export class Ec2Instance extends pulumi.ComponentResource {
      */
     declare public /*out*/ readonly roleName: pulumi.Output<string>;
     /**
-     * The ID of the instance's security group. Grants that pass a VPC endpoint add egress rules to it.
+     * The ID of the instance's security group. Grants add rules to it.
      */
     declare public /*out*/ readonly securityGroupId: pulumi.Output<string>;
+    /**
+     * The subnet the instance is in. Empty with scaling.
+     */
+    declare public /*out*/ readonly subnetId: pulumi.Output<string>;
 
     /**
      * Create a Ec2Instance resource with the given unique name, arguments, and options.
@@ -67,33 +91,57 @@ export class Ec2Instance extends pulumi.ComponentResource {
         let resourceInputs: pulumi.Inputs = {};
         opts = opts || {};
         if (!opts.id) {
+            if (args?.instanceType === undefined && !opts.urn) {
+                throw new Error("Missing required property 'instanceType'");
+            }
             if (args?.vpc === undefined && !opts.urn) {
                 throw new Error("Missing required property 'vpc'");
             }
             resourceInputs["ami"] = args?.ami;
+            resourceInputs["deployment"] = args?.deployment;
             resourceInputs["detailedMonitoring"] = args?.detailedMonitoring;
+            resourceInputs["encryption"] = args?.encryption;
             resourceInputs["hatch"] = args?.hatch;
+            resourceInputs["imdsV1"] = args?.imdsV1;
             resourceInputs["instanceType"] = args?.instanceType;
-            resourceInputs["publicIp"] = args?.publicIp;
-            resourceInputs["rootVolumeSize"] = args?.rootVolumeSize;
+            resourceInputs["patching"] = args?.patching;
+            resourceInputs["permissions"] = args?.permissions;
+            resourceInputs["pinCredentials"] = args?.pinCredentials;
+            resourceInputs["ports"] = args?.ports;
+            resourceInputs["scaling"] = args?.scaling;
+            resourceInputs["spot"] = args?.spot;
             resourceInputs["ssm"] = args?.ssm;
+            resourceInputs["storage"] = args?.storage;
             resourceInputs["terminationProtection"] = args?.terminationProtection;
             resourceInputs["userData"] = args?.userData;
             resourceInputs["vpc"] = args?.vpc;
             resourceInputs["arn"] = undefined /*out*/;
+            resourceInputs["autoScalingGroupName"] = undefined /*out*/;
+            resourceInputs["availabilityZone"] = undefined /*out*/;
+            resourceInputs["dataVolumeId"] = undefined /*out*/;
             resourceInputs["instanceId"] = undefined /*out*/;
-            resourceInputs["privateIp"] = undefined /*out*/;
-            resourceInputs["roleArn"] = undefined /*out*/;
-            resourceInputs["roleName"] = undefined /*out*/;
-            resourceInputs["securityGroupId"] = undefined /*out*/;
-        } else {
-            resourceInputs["arn"] = undefined /*out*/;
-            resourceInputs["instanceId"] = undefined /*out*/;
+            resourceInputs["kmsKeyArn"] = undefined /*out*/;
+            resourceInputs["launchTemplateId"] = undefined /*out*/;
             resourceInputs["privateIp"] = undefined /*out*/;
             resourceInputs["publicIp"] = undefined /*out*/;
             resourceInputs["roleArn"] = undefined /*out*/;
             resourceInputs["roleName"] = undefined /*out*/;
             resourceInputs["securityGroupId"] = undefined /*out*/;
+            resourceInputs["subnetId"] = undefined /*out*/;
+        } else {
+            resourceInputs["arn"] = undefined /*out*/;
+            resourceInputs["autoScalingGroupName"] = undefined /*out*/;
+            resourceInputs["availabilityZone"] = undefined /*out*/;
+            resourceInputs["dataVolumeId"] = undefined /*out*/;
+            resourceInputs["instanceId"] = undefined /*out*/;
+            resourceInputs["kmsKeyArn"] = undefined /*out*/;
+            resourceInputs["launchTemplateId"] = undefined /*out*/;
+            resourceInputs["privateIp"] = undefined /*out*/;
+            resourceInputs["publicIp"] = undefined /*out*/;
+            resourceInputs["roleArn"] = undefined /*out*/;
+            resourceInputs["roleName"] = undefined /*out*/;
+            resourceInputs["securityGroupId"] = undefined /*out*/;
+            resourceInputs["subnetId"] = undefined /*out*/;
         }
         opts = pulumi.mergeOptions(utilities.resourceOptsDefaults(), opts);
         super(Ec2Instance.__pulumiType, name, resourceInputs, opts, true /*remote*/);
@@ -105,40 +153,72 @@ export class Ec2Instance extends pulumi.ComponentResource {
  */
 export interface Ec2InstanceArgs {
     /**
-     * AMI ID. Changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture (Graviton types get arm64), read when the instance is created; later AMI releases don't replace it.
+     * Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.
      */
     ami?: pulumi.Input<string>;
     /**
-     * Send CloudWatch metrics every minute instead of every five. Costs about $2.10 per instance per month. Default: false.
+     * How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling.
+     */
+    deployment?: pulumi.Input<inputs.aws.Ec2InstanceDeploymentArgsArgs>;
+    /**
+     * Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.
      */
     detailedMonitoring?: pulumi.Input<boolean>;
+    /**
+     * KMS key for the volumes. Omit to use the AWS managed key (aws/ebs).
+     */
+    encryption?: pulumi.Input<inputs.aws.Ec2InstanceEncryptionArgsArgs>;
     hatch?: pulumi.Input<inputs.aws.Ec2InstanceHatchArgsArgs>;
     /**
-     * EC2 instance type. Burstable types (t2, t3, t3a, t4g) launch with standard CPU credits, so sustained CPU never adds charges; override with hatch.instance.creditSpecification. Default: t4g.nano.
+     * Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged.
      */
-    instanceType?: pulumi.Input<string>;
+    imdsV1?: pulumi.Input<inputs.aws.Ec2InstanceImdsV1ArgsArgs>;
     /**
-     * Give the instance a public IPv4 address. Needs a public subnet. AWS charges for public IPv4 addresses (about $3.60/month while the instance runs). Adds outbound 443 to 0.0.0.0/0. Default: false.
+     * EC2 instance type, e.g. "t4g.small". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.
      */
-    publicIp?: pulumi.Input<boolean>;
+    instanceType: pulumi.Input<string>;
     /**
-     * Root volume size in GiB. The volume is always encrypted gp3. Default: the AMI's size.
+     * Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023.
      */
-    rootVolumeSize?: pulumi.Input<number>;
+    patching?: pulumi.Input<inputs.aws.Ec2InstancePatchingArgsArgs>;
     /**
-     * Attach AmazonSSMManagedInstanceCore so you can connect with SSM Session Manager. The agent needs outbound 443 to the ssm, ssmmessages and ec2messages endpoints: set publicIp or vpc.hasNat, or grant those VPC endpoints with grantEndpointAccess. Preview warns when ssm is on and the instance has no outbound access. Default: false.
+     * Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.
      */
-    ssm?: pulumi.Input<boolean>;
+    permissions?: pulumi.Input<pulumi.Input<inputs.aws.Ec2InstancePermissionArgs>[]>;
     /**
-     * Block terminating the instance through the API or console. The component is already protected from pulumi destroy; when this is on, replacing or destroying the instance needs it turned off first. Default: false.
+     * Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.
+     */
+    pinCredentials?: pulumi.Input<boolean>;
+    /**
+     * TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.
+     */
+    ports?: pulumi.Input<pulumi.Input<number>[]>;
+    /**
+     * Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance.
+     */
+    scaling?: pulumi.Input<inputs.aws.Ec2InstanceScalingArgsArgs>;
+    /**
+     * Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice.
+     */
+    spot?: pulumi.Input<inputs.aws.Ec2InstanceSpotArgsArgs>;
+    /**
+     * SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on).
+     */
+    ssm?: pulumi.Input<inputs.aws.Ec2InstanceSsmArgsArgs>;
+    /**
+     * Root volume size, a data volume that survives replacement, and AWS Backup.
+     */
+    storage?: pulumi.Input<inputs.aws.Ec2InstanceStorageArgsArgs>;
+    /**
+     * Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.
      */
     terminationProtection?: pulumi.Input<boolean>;
     /**
-     * Script run on first boot.
+     * Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.
      */
     userData?: pulumi.Input<string>;
     /**
-     * Places the instance in a VPC. Anvil creates a dedicated security group with no inbound rules; outbound is only what hasNat, publicIp, cidrs, allowAllOutbound and VPC endpoint grants open.
+     * Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess.
      */
     vpc: pulumi.Input<inputs.aws.Ec2InstanceVpcArgsArgs>;
 }

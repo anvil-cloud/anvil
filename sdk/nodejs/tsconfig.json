@@ -14,6 +14,7 @@
         "ignoreDeprecations": "6.0"
     },
     "files": [
+        "aws/autoScalingGroup.ts",
         "aws/bucket.ts",
         "aws/cognitoAuth.ts",
         "aws/cognitoUserPool.ts",
@@ -22,7 +23,6 @@
         "aws/dsqlconnect.ts",
         "aws/dynamoDB.ts",
         "aws/ec2Instance.ts",
-        "aws/ecrRepository.ts",
         "aws/eventBus.ts",
         "aws/httpApi.ts",
         "aws/index.ts",

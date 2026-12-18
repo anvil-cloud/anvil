@@ -13,6 +13,7 @@ if sys.version_info >= (3, 11):
 else:
     from typing_extensions import NotRequired, TypedDict, TypeAlias
 from .. import _utilities
+from ._enums import *
 from ._inputs import *
 import pulumi_aws
 
@@ -21,54 +22,97 @@ __all__ = ['Ec2InstanceArgs', 'Ec2Instance']
 @pulumi.input_type
 class Ec2InstanceArgs:
     def __init__(__self__, *,
+                 instance_type: pulumi.Input[_builtins.str],
                  vpc: pulumi.Input['Ec2InstanceVpcArgsArgs'],
                  ami: Optional[pulumi.Input[_builtins.str]] = None,
+                 deployment: Optional[pulumi.Input['Ec2InstanceDeploymentArgsArgs']] = None,
                  detailed_monitoring: Optional[pulumi.Input[_builtins.bool]] = None,
+                 encryption: Optional[pulumi.Input['Ec2InstanceEncryptionArgsArgs']] = None,
                  hatch: Optional[pulumi.Input['Ec2InstanceHatchArgsArgs']] = None,
-                 instance_type: Optional[pulumi.Input[_builtins.str]] = None,
-                 public_ip: Optional[pulumi.Input[_builtins.bool]] = None,
-                 root_volume_size: Optional[pulumi.Input[_builtins.int]] = None,
-                 ssm: Optional[pulumi.Input[_builtins.bool]] = None,
+                 imds_v1: Optional[pulumi.Input['Ec2InstanceImdsV1ArgsArgs']] = None,
+                 patching: Optional[pulumi.Input['Ec2InstancePatchingArgsArgs']] = None,
+                 permissions: Optional[pulumi.Input[Sequence[pulumi.Input['Ec2InstancePermissionArgs']]]] = None,
+                 pin_credentials: Optional[pulumi.Input[_builtins.bool]] = None,
+                 ports: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]] = None,
+                 scaling: Optional[pulumi.Input['Ec2InstanceScalingArgsArgs']] = None,
+                 spot: Optional[pulumi.Input['Ec2InstanceSpotArgsArgs']] = None,
+                 ssm: Optional[pulumi.Input['Ec2InstanceSsmArgsArgs']] = None,
+                 storage: Optional[pulumi.Input['Ec2InstanceStorageArgsArgs']] = None,
                  termination_protection: Optional[pulumi.Input[_builtins.bool]] = None,
                  user_data: Optional[pulumi.Input[_builtins.str]] = None):
         """
         The set of arguments for constructing a Ec2Instance resource.
 
-        :param pulumi.Input['Ec2InstanceVpcArgsArgs'] vpc: Places the instance in a VPC. Anvil creates a dedicated security group with no inbound rules; outbound is only what hasNat, publicIp, cidrs, allowAllOutbound and VPC endpoint grants open.
-        :param pulumi.Input[_builtins.str] ami: AMI ID. Changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture (Graviton types get arm64), read when the instance is created; later AMI releases don't replace it.
-        :param pulumi.Input[_builtins.bool] detailed_monitoring: Send CloudWatch metrics every minute instead of every five. Costs about $2.10 per instance per month. Default: false.
-        :param pulumi.Input[_builtins.str] instance_type: EC2 instance type. Burstable types (t2, t3, t3a, t4g) launch with standard CPU credits, so sustained CPU never adds charges; override with hatch.instance.creditSpecification. Default: t4g.nano.
-        :param pulumi.Input[_builtins.bool] public_ip: Give the instance a public IPv4 address. Needs a public subnet. AWS charges for public IPv4 addresses (about $3.60/month while the instance runs). Adds outbound 443 to 0.0.0.0/0. Default: false.
-        :param pulumi.Input[_builtins.int] root_volume_size: Root volume size in GiB. The volume is always encrypted gp3. Default: the AMI's size.
-        :param pulumi.Input[_builtins.bool] ssm: Attach AmazonSSMManagedInstanceCore so you can connect with SSM Session Manager. The agent needs outbound 443 to the ssm, ssmmessages and ec2messages endpoints: set publicIp or vpc.hasNat, or grant those VPC endpoints with grantEndpointAccess. Preview warns when ssm is on and the instance has no outbound access. Default: false.
-        :param pulumi.Input[_builtins.bool] termination_protection: Block terminating the instance through the API or console. The component is already protected from pulumi destroy; when this is on, replacing or destroying the instance needs it turned off first. Default: false.
-        :param pulumi.Input[_builtins.str] user_data: Script run on first boot.
+        :param pulumi.Input[_builtins.str] instance_type: EC2 instance type, e.g. "t4g.small". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.
+        :param pulumi.Input['Ec2InstanceVpcArgsArgs'] vpc: Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess.
+        :param pulumi.Input[_builtins.str] ami: Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.
+        :param pulumi.Input['Ec2InstanceDeploymentArgsArgs'] deployment: How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling.
+        :param pulumi.Input[_builtins.bool] detailed_monitoring: Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.
+        :param pulumi.Input['Ec2InstanceEncryptionArgsArgs'] encryption: KMS key for the volumes. Omit to use the AWS managed key (aws/ebs).
+        :param pulumi.Input['Ec2InstanceImdsV1ArgsArgs'] imds_v1: Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged.
+        :param pulumi.Input['Ec2InstancePatchingArgsArgs'] patching: Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023.
+        :param pulumi.Input[Sequence[pulumi.Input['Ec2InstancePermissionArgs']]] permissions: Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.
+        :param pulumi.Input[_builtins.bool] pin_credentials: Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.int]]] ports: TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.
+        :param pulumi.Input['Ec2InstanceScalingArgsArgs'] scaling: Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance.
+        :param pulumi.Input['Ec2InstanceSpotArgsArgs'] spot: Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice.
+        :param pulumi.Input['Ec2InstanceSsmArgsArgs'] ssm: SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on).
+        :param pulumi.Input['Ec2InstanceStorageArgsArgs'] storage: Root volume size, a data volume that survives replacement, and AWS Backup.
+        :param pulumi.Input[_builtins.bool] termination_protection: Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.
+        :param pulumi.Input[_builtins.str] user_data: Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.
         """
+        pulumi.set(__self__, "instance_type", instance_type)
         pulumi.set(__self__, "vpc", vpc)
         if ami is not None:
             pulumi.set(__self__, "ami", ami)
+        if deployment is not None:
+            pulumi.set(__self__, "deployment", deployment)
         if detailed_monitoring is not None:
             pulumi.set(__self__, "detailed_monitoring", detailed_monitoring)
+        if encryption is not None:
+            pulumi.set(__self__, "encryption", encryption)
         if hatch is not None:
             pulumi.set(__self__, "hatch", hatch)
-        if instance_type is not None:
-            pulumi.set(__self__, "instance_type", instance_type)
-        if public_ip is not None:
-            pulumi.set(__self__, "public_ip", public_ip)
-        if root_volume_size is not None:
-            pulumi.set(__self__, "root_volume_size", root_volume_size)
+        if imds_v1 is not None:
+            pulumi.set(__self__, "imds_v1", imds_v1)
+        if patching is not None:
+            pulumi.set(__self__, "patching", patching)
+        if permissions is not None:
+            pulumi.set(__self__, "permissions", permissions)
+        if pin_credentials is not None:
+            pulumi.set(__self__, "pin_credentials", pin_credentials)
+        if ports is not None:
+            pulumi.set(__self__, "ports", ports)
+        if scaling is not None:
+            pulumi.set(__self__, "scaling", scaling)
+        if spot is not None:
+            pulumi.set(__self__, "spot", spot)
         if ssm is not None:
             pulumi.set(__self__, "ssm", ssm)
+        if storage is not None:
+            pulumi.set(__self__, "storage", storage)
         if termination_protection is not None:
             pulumi.set(__self__, "termination_protection", termination_protection)
         if user_data is not None:
             pulumi.set(__self__, "user_data", user_data)
 
     @_builtins.property
+    @pulumi.getter(name="instanceType")
+    def instance_type(self) -> pulumi.Input[_builtins.str]:
+        """
+        EC2 instance type, e.g. "t4g.small". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.
+        """
+        return pulumi.get(self, "instance_type")
+
+    @instance_type.setter
+    def instance_type(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "instance_type", value)
+
+    @_builtins.property
     @pulumi.getter
     def vpc(self) -> pulumi.Input['Ec2InstanceVpcArgsArgs']:
         """
-        Places the instance in a VPC. Anvil creates a dedicated security group with no inbound rules; outbound is only what hasNat, publicIp, cidrs, allowAllOutbound and VPC endpoint grants open.
+        Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess.
         """
         return pulumi.get(self, "vpc")
 
@@ -80,7 +124,7 @@ class Ec2InstanceArgs:
     @pulumi.getter
     def ami(self) -> Optional[pulumi.Input[_builtins.str]]:
         """
-        AMI ID. Changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture (Graviton types get arm64), read when the instance is created; later AMI releases don't replace it.
+        Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.
         """
         return pulumi.get(self, "ami")
 
@@ -89,16 +133,40 @@ class Ec2InstanceArgs:
         pulumi.set(self, "ami", value)
 
     @_builtins.property
+    @pulumi.getter
+    def deployment(self) -> Optional[pulumi.Input['Ec2InstanceDeploymentArgsArgs']]:
+        """
+        How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling.
+        """
+        return pulumi.get(self, "deployment")
+
+    @deployment.setter
+    def deployment(self, value: Optional[pulumi.Input['Ec2InstanceDeploymentArgsArgs']]):
+        pulumi.set(self, "deployment", value)
+
+    @_builtins.property
     @pulumi.getter(name="detailedMonitoring")
     def detailed_monitoring(self) -> Optional[pulumi.Input[_builtins.bool]]:
         """
-        Send CloudWatch metrics every minute instead of every five. Costs about $2.10 per instance per month. Default: false.
+        Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.
         """
         return pulumi.get(self, "detailed_monitoring")
 
     @detailed_monitoring.setter
     def detailed_monitoring(self, value: Optional[pulumi.Input[_builtins.bool]]):
         pulumi.set(self, "detailed_monitoring", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def encryption(self) -> Optional[pulumi.Input['Ec2InstanceEncryptionArgsArgs']]:
+        """
+        KMS key for the volumes. Omit to use the AWS managed key (aws/ebs).
+        """
+        return pulumi.get(self, "encryption")
+
+    @encryption.setter
+    def encryption(self, value: Optional[pulumi.Input['Ec2InstanceEncryptionArgsArgs']]):
+        pulumi.set(self, "encryption", value)
 
     @_builtins.property
     @pulumi.getter
@@ -110,58 +178,118 @@ class Ec2InstanceArgs:
         pulumi.set(self, "hatch", value)
 
     @_builtins.property
-    @pulumi.getter(name="instanceType")
-    def instance_type(self) -> Optional[pulumi.Input[_builtins.str]]:
+    @pulumi.getter(name="imdsV1")
+    def imds_v1(self) -> Optional[pulumi.Input['Ec2InstanceImdsV1ArgsArgs']]:
         """
-        EC2 instance type. Burstable types (t2, t3, t3a, t4g) launch with standard CPU credits, so sustained CPU never adds charges; override with hatch.instance.creditSpecification. Default: t4g.nano.
+        Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged.
         """
-        return pulumi.get(self, "instance_type")
+        return pulumi.get(self, "imds_v1")
 
-    @instance_type.setter
-    def instance_type(self, value: Optional[pulumi.Input[_builtins.str]]):
-        pulumi.set(self, "instance_type", value)
-
-    @_builtins.property
-    @pulumi.getter(name="publicIp")
-    def public_ip(self) -> Optional[pulumi.Input[_builtins.bool]]:
-        """
-        Give the instance a public IPv4 address. Needs a public subnet. AWS charges for public IPv4 addresses (about $3.60/month while the instance runs). Adds outbound 443 to 0.0.0.0/0. Default: false.
-        """
-        return pulumi.get(self, "public_ip")
-
-    @public_ip.setter
-    def public_ip(self, value: Optional[pulumi.Input[_builtins.bool]]):
-        pulumi.set(self, "public_ip", value)
-
-    @_builtins.property
-    @pulumi.getter(name="rootVolumeSize")
-    def root_volume_size(self) -> Optional[pulumi.Input[_builtins.int]]:
-        """
-        Root volume size in GiB. The volume is always encrypted gp3. Default: the AMI's size.
-        """
-        return pulumi.get(self, "root_volume_size")
-
-    @root_volume_size.setter
-    def root_volume_size(self, value: Optional[pulumi.Input[_builtins.int]]):
-        pulumi.set(self, "root_volume_size", value)
+    @imds_v1.setter
+    def imds_v1(self, value: Optional[pulumi.Input['Ec2InstanceImdsV1ArgsArgs']]):
+        pulumi.set(self, "imds_v1", value)
 
     @_builtins.property
     @pulumi.getter
-    def ssm(self) -> Optional[pulumi.Input[_builtins.bool]]:
+    def patching(self) -> Optional[pulumi.Input['Ec2InstancePatchingArgsArgs']]:
         """
-        Attach AmazonSSMManagedInstanceCore so you can connect with SSM Session Manager. The agent needs outbound 443 to the ssm, ssmmessages and ec2messages endpoints: set publicIp or vpc.hasNat, or grant those VPC endpoints with grantEndpointAccess. Preview warns when ssm is on and the instance has no outbound access. Default: false.
+        Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023.
+        """
+        return pulumi.get(self, "patching")
+
+    @patching.setter
+    def patching(self, value: Optional[pulumi.Input['Ec2InstancePatchingArgsArgs']]):
+        pulumi.set(self, "patching", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def permissions(self) -> Optional[pulumi.Input[Sequence[pulumi.Input['Ec2InstancePermissionArgs']]]]:
+        """
+        Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.
+        """
+        return pulumi.get(self, "permissions")
+
+    @permissions.setter
+    def permissions(self, value: Optional[pulumi.Input[Sequence[pulumi.Input['Ec2InstancePermissionArgs']]]]):
+        pulumi.set(self, "permissions", value)
+
+    @_builtins.property
+    @pulumi.getter(name="pinCredentials")
+    def pin_credentials(self) -> Optional[pulumi.Input[_builtins.bool]]:
+        """
+        Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.
+        """
+        return pulumi.get(self, "pin_credentials")
+
+    @pin_credentials.setter
+    def pin_credentials(self, value: Optional[pulumi.Input[_builtins.bool]]):
+        pulumi.set(self, "pin_credentials", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def ports(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]:
+        """
+        TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.
+        """
+        return pulumi.get(self, "ports")
+
+    @ports.setter
+    def ports(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]):
+        pulumi.set(self, "ports", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def scaling(self) -> Optional[pulumi.Input['Ec2InstanceScalingArgsArgs']]:
+        """
+        Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance.
+        """
+        return pulumi.get(self, "scaling")
+
+    @scaling.setter
+    def scaling(self, value: Optional[pulumi.Input['Ec2InstanceScalingArgsArgs']]):
+        pulumi.set(self, "scaling", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def spot(self) -> Optional[pulumi.Input['Ec2InstanceSpotArgsArgs']]:
+        """
+        Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice.
+        """
+        return pulumi.get(self, "spot")
+
+    @spot.setter
+    def spot(self, value: Optional[pulumi.Input['Ec2InstanceSpotArgsArgs']]):
+        pulumi.set(self, "spot", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def ssm(self) -> Optional[pulumi.Input['Ec2InstanceSsmArgsArgs']]:
+        """
+        SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on).
         """
         return pulumi.get(self, "ssm")
 
     @ssm.setter
-    def ssm(self, value: Optional[pulumi.Input[_builtins.bool]]):
+    def ssm(self, value: Optional[pulumi.Input['Ec2InstanceSsmArgsArgs']]):
         pulumi.set(self, "ssm", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def storage(self) -> Optional[pulumi.Input['Ec2InstanceStorageArgsArgs']]:
+        """
+        Root volume size, a data volume that survives replacement, and AWS Backup.
+        """
+        return pulumi.get(self, "storage")
+
+    @storage.setter
+    def storage(self, value: Optional[pulumi.Input['Ec2InstanceStorageArgsArgs']]):
+        pulumi.set(self, "storage", value)
 
     @_builtins.property
     @pulumi.getter(name="terminationProtection")
     def termination_protection(self) -> Optional[pulumi.Input[_builtins.bool]]:
         """
-        Block terminating the instance through the API or console. The component is already protected from pulumi destroy; when this is on, replacing or destroying the instance needs it turned off first. Default: false.
+        Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.
         """
         return pulumi.get(self, "termination_protection")
 
@@ -173,7 +301,7 @@ class Ec2InstanceArgs:
     @pulumi.getter(name="userData")
     def user_data(self) -> Optional[pulumi.Input[_builtins.str]]:
         """
-        Script run on first boot.
+        Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.
         """
         return pulumi.get(self, "user_data")
 
@@ -189,31 +317,47 @@ class Ec2Instance(pulumi.ComponentResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  ami: Optional[pulumi.Input[_builtins.str]] = None,
+                 deployment: Optional[pulumi.Input[Union['Ec2InstanceDeploymentArgsArgs', 'Ec2InstanceDeploymentArgsArgsDict']]] = None,
                  detailed_monitoring: Optional[pulumi.Input[_builtins.bool]] = None,
+                 encryption: Optional[pulumi.Input[Union['Ec2InstanceEncryptionArgsArgs', 'Ec2InstanceEncryptionArgsArgsDict']]] = None,
                  hatch: Optional[pulumi.Input[Union['Ec2InstanceHatchArgsArgs', 'Ec2InstanceHatchArgsArgsDict']]] = None,
+                 imds_v1: Optional[pulumi.Input[Union['Ec2InstanceImdsV1ArgsArgs', 'Ec2InstanceImdsV1ArgsArgsDict']]] = None,
                  instance_type: Optional[pulumi.Input[_builtins.str]] = None,
-                 public_ip: Optional[pulumi.Input[_builtins.bool]] = None,
-                 root_volume_size: Optional[pulumi.Input[_builtins.int]] = None,
-                 ssm: Optional[pulumi.Input[_builtins.bool]] = None,
+                 patching: Optional[pulumi.Input[Union['Ec2InstancePatchingArgsArgs', 'Ec2InstancePatchingArgsArgsDict']]] = None,
+                 permissions: Optional[pulumi.Input[Sequence[pulumi.Input[Union['Ec2InstancePermissionArgs', 'Ec2InstancePermissionArgsDict']]]]] = None,
+                 pin_credentials: Optional[pulumi.Input[_builtins.bool]] = None,
+                 ports: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]] = None,
+                 scaling: Optional[pulumi.Input[Union['Ec2InstanceScalingArgsArgs', 'Ec2InstanceScalingArgsArgsDict']]] = None,
+                 spot: Optional[pulumi.Input[Union['Ec2InstanceSpotArgsArgs', 'Ec2InstanceSpotArgsArgsDict']]] = None,
+                 ssm: Optional[pulumi.Input[Union['Ec2InstanceSsmArgsArgs', 'Ec2InstanceSsmArgsArgsDict']]] = None,
+                 storage: Optional[pulumi.Input[Union['Ec2InstanceStorageArgsArgs', 'Ec2InstanceStorageArgsArgsDict']]] = None,
                  termination_protection: Optional[pulumi.Input[_builtins.bool]] = None,
                  user_data: Optional[pulumi.Input[_builtins.str]] = None,
                  vpc: Optional[pulumi.Input[Union['Ec2InstanceVpcArgsArgs', 'Ec2InstanceVpcArgsArgsDict']]] = None,
                  __props__=None):
         """
-        An Anvil-managed EC2 instance. IMDSv2 only, an encrypted gp3 root volume, no public IP, a security group with no inbound rules, and its own instance role with no permissions until granted.
+        An Anvil-managed EC2 instance, or an Auto Scaling group of them (scaling). IMDSv2 only, encrypted gp3 volumes, no public IP, a security group with no inbound rules, and its own role with no permissions until granted, whose credentials only work from its VPC.
 
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
-        :param pulumi.Input[_builtins.str] ami: AMI ID. Changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture (Graviton types get arm64), read when the instance is created; later AMI releases don't replace it.
-        :param pulumi.Input[_builtins.bool] detailed_monitoring: Send CloudWatch metrics every minute instead of every five. Costs about $2.10 per instance per month. Default: false.
-        :param pulumi.Input[_builtins.str] instance_type: EC2 instance type. Burstable types (t2, t3, t3a, t4g) launch with standard CPU credits, so sustained CPU never adds charges; override with hatch.instance.creditSpecification. Default: t4g.nano.
-        :param pulumi.Input[_builtins.bool] public_ip: Give the instance a public IPv4 address. Needs a public subnet. AWS charges for public IPv4 addresses (about $3.60/month while the instance runs). Adds outbound 443 to 0.0.0.0/0. Default: false.
-        :param pulumi.Input[_builtins.int] root_volume_size: Root volume size in GiB. The volume is always encrypted gp3. Default: the AMI's size.
-        :param pulumi.Input[_builtins.bool] ssm: Attach AmazonSSMManagedInstanceCore so you can connect with SSM Session Manager. The agent needs outbound 443 to the ssm, ssmmessages and ec2messages endpoints: set publicIp or vpc.hasNat, or grant those VPC endpoints with grantEndpointAccess. Preview warns when ssm is on and the instance has no outbound access. Default: false.
-        :param pulumi.Input[_builtins.bool] termination_protection: Block terminating the instance through the API or console. The component is already protected from pulumi destroy; when this is on, replacing or destroying the instance needs it turned off first. Default: false.
-        :param pulumi.Input[_builtins.str] user_data: Script run on first boot.
-        :param pulumi.Input[Union['Ec2InstanceVpcArgsArgs', 'Ec2InstanceVpcArgsArgsDict']] vpc: Places the instance in a VPC. Anvil creates a dedicated security group with no inbound rules; outbound is only what hasNat, publicIp, cidrs, allowAllOutbound and VPC endpoint grants open.
+        :param pulumi.Input[_builtins.str] ami: Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.
+        :param pulumi.Input[Union['Ec2InstanceDeploymentArgsArgs', 'Ec2InstanceDeploymentArgsArgsDict']] deployment: How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling.
+        :param pulumi.Input[_builtins.bool] detailed_monitoring: Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.
+        :param pulumi.Input[Union['Ec2InstanceEncryptionArgsArgs', 'Ec2InstanceEncryptionArgsArgsDict']] encryption: KMS key for the volumes. Omit to use the AWS managed key (aws/ebs).
+        :param pulumi.Input[Union['Ec2InstanceImdsV1ArgsArgs', 'Ec2InstanceImdsV1ArgsArgsDict']] imds_v1: Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged.
+        :param pulumi.Input[_builtins.str] instance_type: EC2 instance type, e.g. "t4g.small". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.
+        :param pulumi.Input[Union['Ec2InstancePatchingArgsArgs', 'Ec2InstancePatchingArgsArgsDict']] patching: Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023.
+        :param pulumi.Input[Sequence[pulumi.Input[Union['Ec2InstancePermissionArgs', 'Ec2InstancePermissionArgsDict']]]] permissions: Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.
+        :param pulumi.Input[_builtins.bool] pin_credentials: Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.int]]] ports: TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.
+        :param pulumi.Input[Union['Ec2InstanceScalingArgsArgs', 'Ec2InstanceScalingArgsArgsDict']] scaling: Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance.
+        :param pulumi.Input[Union['Ec2InstanceSpotArgsArgs', 'Ec2InstanceSpotArgsArgsDict']] spot: Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice.
+        :param pulumi.Input[Union['Ec2InstanceSsmArgsArgs', 'Ec2InstanceSsmArgsArgsDict']] ssm: SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on).
+        :param pulumi.Input[Union['Ec2InstanceStorageArgsArgs', 'Ec2InstanceStorageArgsArgsDict']] storage: Root volume size, a data volume that survives replacement, and AWS Backup.
+        :param pulumi.Input[_builtins.bool] termination_protection: Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.
+        :param pulumi.Input[_builtins.str] user_data: Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.
+        :param pulumi.Input[Union['Ec2InstanceVpcArgsArgs', 'Ec2InstanceVpcArgsArgsDict']] vpc: Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess.
         """
         ...
     @overload
@@ -222,7 +366,7 @@ class Ec2Instance(pulumi.ComponentResource):
                  args: Ec2InstanceArgs,
                  opts: Optional[pulumi.ResourceOptions] = None):
         """
-        An Anvil-managed EC2 instance. IMDSv2 only, an encrypted gp3 root volume, no public IP, a security group with no inbound rules, and its own instance role with no permissions until granted.
+        An Anvil-managed EC2 instance, or an Auto Scaling group of them (scaling). IMDSv2 only, encrypted gp3 volumes, no public IP, a security group with no inbound rules, and its own role with no permissions until granted, whose credentials only work from its VPC.
 
 
         :param str resource_name: The name of the resource.
@@ -241,12 +385,20 @@ class Ec2Instance(pulumi.ComponentResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  ami: Optional[pulumi.Input[_builtins.str]] = None,
+                 deployment: Optional[pulumi.Input[Union['Ec2InstanceDeploymentArgsArgs', 'Ec2InstanceDeploymentArgsArgsDict']]] = None,
                  detailed_monitoring: Optional[pulumi.Input[_builtins.bool]] = None,
+                 encryption: Optional[pulumi.Input[Union['Ec2InstanceEncryptionArgsArgs', 'Ec2InstanceEncryptionArgsArgsDict']]] = None,
                  hatch: Optional[pulumi.Input[Union['Ec2InstanceHatchArgsArgs', 'Ec2InstanceHatchArgsArgsDict']]] = None,
+                 imds_v1: Optional[pulumi.Input[Union['Ec2InstanceImdsV1ArgsArgs', 'Ec2InstanceImdsV1ArgsArgsDict']]] = None,
                  instance_type: Optional[pulumi.Input[_builtins.str]] = None,
-                 public_ip: Optional[pulumi.Input[_builtins.bool]] = None,
-                 root_volume_size: Optional[pulumi.Input[_builtins.int]] = None,
-                 ssm: Optional[pulumi.Input[_builtins.bool]] = None,
+                 patching: Optional[pulumi.Input[Union['Ec2InstancePatchingArgsArgs', 'Ec2InstancePatchingArgsArgsDict']]] = None,
+                 permissions: Optional[pulumi.Input[Sequence[pulumi.Input[Union['Ec2InstancePermissionArgs', 'Ec2InstancePermissionArgsDict']]]]] = None,
+                 pin_credentials: Optional[pulumi.Input[_builtins.bool]] = None,
+                 ports: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]] = None,
+                 scaling: Optional[pulumi.Input[Union['Ec2InstanceScalingArgsArgs', 'Ec2InstanceScalingArgsArgsDict']]] = None,
+                 spot: Optional[pulumi.Input[Union['Ec2InstanceSpotArgsArgs', 'Ec2InstanceSpotArgsArgsDict']]] = None,
+                 ssm: Optional[pulumi.Input[Union['Ec2InstanceSsmArgsArgs', 'Ec2InstanceSsmArgsArgsDict']]] = None,
+                 storage: Optional[pulumi.Input[Union['Ec2InstanceStorageArgsArgs', 'Ec2InstanceStorageArgsArgsDict']]] = None,
                  termination_protection: Optional[pulumi.Input[_builtins.bool]] = None,
                  user_data: Optional[pulumi.Input[_builtins.str]] = None,
                  vpc: Optional[pulumi.Input[Union['Ec2InstanceVpcArgsArgs', 'Ec2InstanceVpcArgsArgsDict']]] = None,
@@ -262,23 +414,40 @@ class Ec2Instance(pulumi.ComponentResource):
             __props__ = Ec2InstanceArgs.__new__(Ec2InstanceArgs)
 
             __props__.__dict__["ami"] = ami
+            __props__.__dict__["deployment"] = deployment
             __props__.__dict__["detailed_monitoring"] = detailed_monitoring
+            __props__.__dict__["encryption"] = encryption
             __props__.__dict__["hatch"] = hatch
+            __props__.__dict__["imds_v1"] = imds_v1
+            if instance_type is None and not opts.urn:
+                raise TypeError("Missing required property 'instance_type'")
             __props__.__dict__["instance_type"] = instance_type
-            __props__.__dict__["public_ip"] = public_ip
-            __props__.__dict__["root_volume_size"] = root_volume_size
+            __props__.__dict__["patching"] = patching
+            __props__.__dict__["permissions"] = permissions
+            __props__.__dict__["pin_credentials"] = pin_credentials
+            __props__.__dict__["ports"] = ports
+            __props__.__dict__["scaling"] = scaling
+            __props__.__dict__["spot"] = spot
             __props__.__dict__["ssm"] = ssm
+            __props__.__dict__["storage"] = storage
             __props__.__dict__["termination_protection"] = termination_protection
             __props__.__dict__["user_data"] = user_data
             if vpc is None and not opts.urn:
                 raise TypeError("Missing required property 'vpc'")
             __props__.__dict__["vpc"] = vpc
             __props__.__dict__["arn"] = None
+            __props__.__dict__["auto_scaling_group_name"] = None
+            __props__.__dict__["availability_zone"] = None
+            __props__.__dict__["data_volume_id"] = None
             __props__.__dict__["instance_id"] = None
+            __props__.__dict__["kms_key_arn"] = None
+            __props__.__dict__["launch_template_id"] = None
             __props__.__dict__["private_ip"] = None
+            __props__.__dict__["public_ip"] = None
             __props__.__dict__["role_arn"] = None
             __props__.__dict__["role_name"] = None
             __props__.__dict__["security_group_id"] = None
+            __props__.__dict__["subnet_id"] = None
         super(Ec2Instance, __self__).__init__(
             'anvil:aws:Ec2Instance',
             resource_name,
@@ -290,23 +459,63 @@ class Ec2Instance(pulumi.ComponentResource):
     @pulumi.getter
     def arn(self) -> pulumi.Output[_builtins.str]:
         """
-        The ARN of the instance.
+        The ARN of the instance. Empty with scaling.
         """
         return pulumi.get(self, "arn")
+
+    @_builtins.property
+    @pulumi.getter(name="autoScalingGroupName")
+    def auto_scaling_group_name(self) -> pulumi.Output[_builtins.str]:
+        """
+        The Auto Scaling group's name; empty without scaling.
+        """
+        return pulumi.get(self, "auto_scaling_group_name")
+
+    @_builtins.property
+    @pulumi.getter(name="availabilityZone")
+    def availability_zone(self) -> pulumi.Output[_builtins.str]:
+        """
+        The Availability Zone the instance is in. Empty with scaling.
+        """
+        return pulumi.get(self, "availability_zone")
+
+    @_builtins.property
+    @pulumi.getter(name="dataVolumeId")
+    def data_volume_id(self) -> pulumi.Output[_builtins.str]:
+        """
+        The ID of the data volume; empty without storage.data.
+        """
+        return pulumi.get(self, "data_volume_id")
 
     @_builtins.property
     @pulumi.getter(name="instanceId")
     def instance_id(self) -> pulumi.Output[_builtins.str]:
         """
-        The instance ID, e.g. i-0123456789abcdef0.
+        The instance ID, e.g. i-0123456789abcdef0. Empty with scaling.
         """
         return pulumi.get(self, "instance_id")
+
+    @_builtins.property
+    @pulumi.getter(name="kmsKeyArn")
+    def kms_key_arn(self) -> pulumi.Output[_builtins.str]:
+        """
+        The KMS key the volumes are encrypted with; empty when aws/ebs is used.
+        """
+        return pulumi.get(self, "kms_key_arn")
+
+    @_builtins.property
+    @pulumi.getter(name="launchTemplateId")
+    def launch_template_id(self) -> pulumi.Output[_builtins.str]:
+        """
+        The launch template's ID; empty without scaling.
+        """
+        return pulumi.get(self, "launch_template_id")
 
     @_builtins.property
     @pulumi.getter(name="privateIp")
     def private_ip(self) -> pulumi.Output[_builtins.str]:
         """
-        The private IPv4 address.
+        The private IPv4 address. Empty with scaling.
         """
         return pulumi.get(self, "private_ip")
 
@@ -314,7 +523,7 @@ class Ec2Instance(pulumi.ComponentResource):
     @pulumi.getter(name="publicIp")
     def public_ip(self) -> pulumi.Output[_builtins.str]:
         """
-        The public IPv4 address, when publicIp is set; empty otherwise.
+        The public IPv4 address when the hatch gives one; empty otherwise.
         """
         return pulumi.get(self, "public_ip")
 
@@ -338,7 +547,15 @@ class Ec2Instance(pulumi.ComponentResource):
     @pulumi.getter(name="securityGroupId")
     def security_group_id(self) -> pulumi.Output[_builtins.str]:
         """
-        The ID of the instance's security group. Grants that pass a VPC endpoint add egress rules to it.
+        The ID of the instance's security group. Grants add rules to it.
         """
         return pulumi.get(self, "security_group_id")
+
+    @_builtins.property
+    @pulumi.getter(name="subnetId")
+    def subnet_id(self) -> pulumi.Output[_builtins.str]:
+        """
+        The subnet the instance is in. Empty with scaling.
+        """
+        return pulumi.get(self, "subnet_id")
 

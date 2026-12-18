@@ -27,7 +27,8 @@ func resolveNatInstanceType(nat *NatArgs) string {
 	return "t4g.small"
 }
 
-// createNatGateways provisions one AWS managed NAT Gateway per AZ.
+// createNatGateways provisions one AWS managed NAT Gateway per AZ and returns
+// the public IPs traffic leaves from (one Elastic IP per gateway).
 func createNatGateways(
 	ctx *pulumi.Context,
 	name, stage, stageId string,
@@ -35,7 +36,8 @@ func createNatGateways(
 	publicSubnets []*ec2.Subnet,
 	privateRouteTables []*ec2.RouteTable,
 	parent pulumi.Resource,
-) error {
+) ([]pulumi.StringInput, error) {
+	publicIps := make([]pulumi.StringInput, 0, len(resolvedAZs))
 	for i := range resolvedAZs {
 		eipName := provider.PhysicalName(stage, fmt.Sprintf("%s-nat-%d", name, i+1), "eip", stageId)
 		eip, err := ec2.NewEip(ctx, fmt.Sprintf("%s-nat-eip-%d", name, i+1), &ec2.EipArgs{
@@ -46,7 +48,7 @@ func createNatGateways(
 			},
 		}, pulumi.Parent(parent))
 		if err != nil {
-			return fmt.Errorf("failed to create EIP for NAT Gateway %d: %w", i+1, err)
+			return nil, fmt.Errorf("failed to create EIP for NAT Gateway %d: %w", i+1, err)
 		}
 
 		natName := provider.PhysicalName(stage, fmt.Sprintf("%s-%d", name, i+1), "nat-gw", stageId)
@@ -59,7 +61,7 @@ func createNatGateways(
 			},
 		}, pulumi.Parent(parent))
 		if err != nil {
-			return fmt.Errorf("failed to create NAT Gateway %d: %w", i+1, err)
+			return nil, fmt.Errorf("failed to create NAT Gateway %d: %w", i+1, err)
 		}
 
 		if _, err = ec2.NewRoute(ctx, fmt.Sprintf("%s-private-nat-route-%d", name, i+1), &ec2.RouteArgs{
@@ -67,13 +69,16 @@ func createNatGateways(
 			DestinationCidrBlock: pulumi.String("0.0.0.0/0"),
 			NatGatewayId:         natGW.ID(),
 		}, pulumi.Parent(parent)); err != nil {
-			return fmt.Errorf("failed to create NAT route for AZ %d: %w", i+1, err)
+			return nil, fmt.Errorf("failed to create NAT route for AZ %d: %w", i+1, err)
 		}
+		publicIps = append(publicIps, eip.PublicIp)
 	}
-	return nil
+	return publicIps, nil
 }
 
-// createNatInstance provisions a single fck-nat EC2 instance.
+// createNatInstance provisions a single fck-nat EC2 instance with an Elastic
+// IP, so the address traffic leaves from survives the instance being stopped
+// or replaced (credential pinning on compute allows it by IP). Returns that IP.
 func createNatInstance(
 	ctx *pulumi.Context,
 	name, stage, stageId string,
@@ -82,7 +87,7 @@ func createNatInstance(
 	publicSubnet *ec2.Subnet,
 	privateRouteTables []*ec2.RouteTable,
 	parent pulumi.Resource,
-) error {
+) (pulumi.StringInput, error) {
 	natAMI, err := ec2.LookupAmi(ctx, &ec2.LookupAmiArgs{
 		MostRecent: pulumi.BoolRef(true),
 		Owners:     []string{"568608671756"},
@@ -98,7 +103,7 @@ func createNatInstance(
 		},
 	}, pulumi.Parent(parent))
 	if err != nil {
-		return fmt.Errorf("failed to resolve fck-nat AMI: %w", err)
+		return nil, fmt.Errorf("failed to resolve fck-nat AMI: %w", err)
 	}
 
 	ingressRules := make(ec2.SecurityGroupIngressArray, len(privateCIDRs))
@@ -132,7 +137,7 @@ func createNatInstance(
 		},
 	}, pulumi.Parent(parent))
 	if err != nil {
-		return fmt.Errorf("failed to create NAT instance security group: %w", err)
+		return nil, fmt.Errorf("failed to create NAT instance security group: %w", err)
 	}
 
 	natInstanceName := provider.PhysicalName(stage, name, "nat-instance", stageId)
@@ -154,7 +159,7 @@ func createNatInstance(
 		},
 	}, pulumi.Parent(parent))
 	if err != nil {
-		return fmt.Errorf("failed to create NAT instance: %w", err)
+		return nil, fmt.Errorf("failed to create NAT instance: %w", err)
 	}
 
 	for i, rt := range privateRouteTables {
@@ -163,9 +168,24 @@ func createNatInstance(
 			DestinationCidrBlock: pulumi.String("0.0.0.0/0"),
 			NetworkInterfaceId:   natInstance.PrimaryNetworkInterfaceId,
 		}, pulumi.Parent(parent)); err != nil {
-			return fmt.Errorf("failed to create NAT instance route for private subnet %d: %w", i+1, err)
+			return nil, fmt.Errorf("failed to create NAT instance route for private subnet %d: %w", i+1, err)
 		}
 	}
 
-	return nil
+	// A stable public IP: the auto-assigned one changes when the instance is
+	// stopped or replaced. About $3.60/month.
+	eipName := provider.PhysicalName(stage, name+"-nat", "eip", stageId)
+	eip, err := ec2.NewEip(ctx, name+"-nat-instance-eip", &ec2.EipArgs{
+		Domain:   pulumi.String("vpc"),
+		Instance: natInstance.ID(),
+		Tags: pulumi.StringMap{
+			"Name":      pulumi.String(eipName),
+			"ManagedBy": pulumi.String("anvil"),
+		},
+	}, pulumi.Parent(parent))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create Elastic IP for NAT instance: %w", err)
+	}
+
+	return eip.PublicIp, nil
 }

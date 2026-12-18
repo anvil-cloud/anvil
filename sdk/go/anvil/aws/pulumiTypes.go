@@ -13,7 +13,6 @@ import (
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/dsql"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/dynamodb"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/ec2"
-	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/ecr"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/kinesis"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/lambda"
 	"github.com/pulumi/pulumi-aws/sdk/v7/go/aws/s3"
@@ -9468,6 +9467,846 @@ func (o DynamoOverridesPtrOutput) WriteCapacity() pulumi.IntPtrOutput {
 	}).(pulumi.IntPtrOutput)
 }
 
+type Ec2InstanceBackupArgs struct {
+	// How many days each backup is kept.
+	Retention int `pulumi:"retention"`
+	// When backups run.
+	Schedule Ec2InstanceScheduleArgs `pulumi:"schedule"`
+}
+
+// Ec2InstanceBackupArgsInput is an input type that accepts Ec2InstanceBackupArgsArgs and Ec2InstanceBackupArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceBackupArgsInput` via:
+//
+//	Ec2InstanceBackupArgsArgs{...}
+type Ec2InstanceBackupArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceBackupArgsOutput() Ec2InstanceBackupArgsOutput
+	ToEc2InstanceBackupArgsOutputWithContext(context.Context) Ec2InstanceBackupArgsOutput
+}
+
+type Ec2InstanceBackupArgsArgs struct {
+	// How many days each backup is kept.
+	Retention pulumi.IntInput `pulumi:"retention"`
+	// When backups run.
+	Schedule Ec2InstanceScheduleArgsInput `pulumi:"schedule"`
+}
+
+func (Ec2InstanceBackupArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceBackupArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceBackupArgsArgs) ToEc2InstanceBackupArgsOutput() Ec2InstanceBackupArgsOutput {
+	return i.ToEc2InstanceBackupArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceBackupArgsArgs) ToEc2InstanceBackupArgsOutputWithContext(ctx context.Context) Ec2InstanceBackupArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceBackupArgsOutput)
+}
+
+func (i Ec2InstanceBackupArgsArgs) ToEc2InstanceBackupArgsPtrOutput() Ec2InstanceBackupArgsPtrOutput {
+	return i.ToEc2InstanceBackupArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceBackupArgsArgs) ToEc2InstanceBackupArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceBackupArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceBackupArgsOutput).ToEc2InstanceBackupArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceBackupArgsPtrInput is an input type that accepts Ec2InstanceBackupArgsArgs, Ec2InstanceBackupArgsPtr and Ec2InstanceBackupArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceBackupArgsPtrInput` via:
+//
+//	        Ec2InstanceBackupArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceBackupArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceBackupArgsPtrOutput() Ec2InstanceBackupArgsPtrOutput
+	ToEc2InstanceBackupArgsPtrOutputWithContext(context.Context) Ec2InstanceBackupArgsPtrOutput
+}
+
+type ec2InstanceBackupArgsPtrType Ec2InstanceBackupArgsArgs
+
+func Ec2InstanceBackupArgsPtr(v *Ec2InstanceBackupArgsArgs) Ec2InstanceBackupArgsPtrInput {
+	return (*ec2InstanceBackupArgsPtrType)(v)
+}
+
+func (*ec2InstanceBackupArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceBackupArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceBackupArgsPtrType) ToEc2InstanceBackupArgsPtrOutput() Ec2InstanceBackupArgsPtrOutput {
+	return i.ToEc2InstanceBackupArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceBackupArgsPtrType) ToEc2InstanceBackupArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceBackupArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceBackupArgsPtrOutput)
+}
+
+type Ec2InstanceBackupArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceBackupArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceBackupArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceBackupArgsOutput) ToEc2InstanceBackupArgsOutput() Ec2InstanceBackupArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceBackupArgsOutput) ToEc2InstanceBackupArgsOutputWithContext(ctx context.Context) Ec2InstanceBackupArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceBackupArgsOutput) ToEc2InstanceBackupArgsPtrOutput() Ec2InstanceBackupArgsPtrOutput {
+	return o.ToEc2InstanceBackupArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceBackupArgsOutput) ToEc2InstanceBackupArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceBackupArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceBackupArgs) *Ec2InstanceBackupArgs {
+		return &v
+	}).(Ec2InstanceBackupArgsPtrOutput)
+}
+
+// How many days each backup is kept.
+func (o Ec2InstanceBackupArgsOutput) Retention() pulumi.IntOutput {
+	return o.ApplyT(func(v Ec2InstanceBackupArgs) int { return v.Retention }).(pulumi.IntOutput)
+}
+
+// When backups run.
+func (o Ec2InstanceBackupArgsOutput) Schedule() Ec2InstanceScheduleArgsOutput {
+	return o.ApplyT(func(v Ec2InstanceBackupArgs) Ec2InstanceScheduleArgs { return v.Schedule }).(Ec2InstanceScheduleArgsOutput)
+}
+
+type Ec2InstanceBackupArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceBackupArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceBackupArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceBackupArgsPtrOutput) ToEc2InstanceBackupArgsPtrOutput() Ec2InstanceBackupArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceBackupArgsPtrOutput) ToEc2InstanceBackupArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceBackupArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceBackupArgsPtrOutput) Elem() Ec2InstanceBackupArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceBackupArgs) Ec2InstanceBackupArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceBackupArgs
+		return ret
+	}).(Ec2InstanceBackupArgsOutput)
+}
+
+// How many days each backup is kept.
+func (o Ec2InstanceBackupArgsPtrOutput) Retention() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceBackupArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return &v.Retention
+	}).(pulumi.IntPtrOutput)
+}
+
+// When backups run.
+func (o Ec2InstanceBackupArgsPtrOutput) Schedule() Ec2InstanceScheduleArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceBackupArgs) *Ec2InstanceScheduleArgs {
+		if v == nil {
+			return nil
+		}
+		return &v.Schedule
+	}).(Ec2InstanceScheduleArgsPtrOutput)
+}
+
+type Ec2InstanceDataVolumeArgs struct {
+	// What happens to the volume when the component is removed. Default: snapshot.
+	OnDestroy *Ec2InstanceDataOnDestroy `pulumi:"onDestroy"`
+	// Size in GiB (1-65,536). Can grow, never shrink.
+	Size int `pulumi:"size"`
+}
+
+// Ec2InstanceDataVolumeArgsInput is an input type that accepts Ec2InstanceDataVolumeArgsArgs and Ec2InstanceDataVolumeArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceDataVolumeArgsInput` via:
+//
+//	Ec2InstanceDataVolumeArgsArgs{...}
+type Ec2InstanceDataVolumeArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDataVolumeArgsOutput() Ec2InstanceDataVolumeArgsOutput
+	ToEc2InstanceDataVolumeArgsOutputWithContext(context.Context) Ec2InstanceDataVolumeArgsOutput
+}
+
+type Ec2InstanceDataVolumeArgsArgs struct {
+	// What happens to the volume when the component is removed. Default: snapshot.
+	OnDestroy Ec2InstanceDataOnDestroyPtrInput `pulumi:"onDestroy"`
+	// Size in GiB (1-65,536). Can grow, never shrink.
+	Size pulumi.IntInput `pulumi:"size"`
+}
+
+func (Ec2InstanceDataVolumeArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDataVolumeArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceDataVolumeArgsArgs) ToEc2InstanceDataVolumeArgsOutput() Ec2InstanceDataVolumeArgsOutput {
+	return i.ToEc2InstanceDataVolumeArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceDataVolumeArgsArgs) ToEc2InstanceDataVolumeArgsOutputWithContext(ctx context.Context) Ec2InstanceDataVolumeArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDataVolumeArgsOutput)
+}
+
+func (i Ec2InstanceDataVolumeArgsArgs) ToEc2InstanceDataVolumeArgsPtrOutput() Ec2InstanceDataVolumeArgsPtrOutput {
+	return i.ToEc2InstanceDataVolumeArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceDataVolumeArgsArgs) ToEc2InstanceDataVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDataVolumeArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDataVolumeArgsOutput).ToEc2InstanceDataVolumeArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceDataVolumeArgsPtrInput is an input type that accepts Ec2InstanceDataVolumeArgsArgs, Ec2InstanceDataVolumeArgsPtr and Ec2InstanceDataVolumeArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceDataVolumeArgsPtrInput` via:
+//
+//	        Ec2InstanceDataVolumeArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceDataVolumeArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDataVolumeArgsPtrOutput() Ec2InstanceDataVolumeArgsPtrOutput
+	ToEc2InstanceDataVolumeArgsPtrOutputWithContext(context.Context) Ec2InstanceDataVolumeArgsPtrOutput
+}
+
+type ec2InstanceDataVolumeArgsPtrType Ec2InstanceDataVolumeArgsArgs
+
+func Ec2InstanceDataVolumeArgsPtr(v *Ec2InstanceDataVolumeArgsArgs) Ec2InstanceDataVolumeArgsPtrInput {
+	return (*ec2InstanceDataVolumeArgsPtrType)(v)
+}
+
+func (*ec2InstanceDataVolumeArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceDataVolumeArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceDataVolumeArgsPtrType) ToEc2InstanceDataVolumeArgsPtrOutput() Ec2InstanceDataVolumeArgsPtrOutput {
+	return i.ToEc2InstanceDataVolumeArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceDataVolumeArgsPtrType) ToEc2InstanceDataVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDataVolumeArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDataVolumeArgsPtrOutput)
+}
+
+type Ec2InstanceDataVolumeArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDataVolumeArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDataVolumeArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceDataVolumeArgsOutput) ToEc2InstanceDataVolumeArgsOutput() Ec2InstanceDataVolumeArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceDataVolumeArgsOutput) ToEc2InstanceDataVolumeArgsOutputWithContext(ctx context.Context) Ec2InstanceDataVolumeArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceDataVolumeArgsOutput) ToEc2InstanceDataVolumeArgsPtrOutput() Ec2InstanceDataVolumeArgsPtrOutput {
+	return o.ToEc2InstanceDataVolumeArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceDataVolumeArgsOutput) ToEc2InstanceDataVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDataVolumeArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceDataVolumeArgs) *Ec2InstanceDataVolumeArgs {
+		return &v
+	}).(Ec2InstanceDataVolumeArgsPtrOutput)
+}
+
+// What happens to the volume when the component is removed. Default: snapshot.
+func (o Ec2InstanceDataVolumeArgsOutput) OnDestroy() Ec2InstanceDataOnDestroyPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceDataVolumeArgs) *Ec2InstanceDataOnDestroy { return v.OnDestroy }).(Ec2InstanceDataOnDestroyPtrOutput)
+}
+
+// Size in GiB (1-65,536). Can grow, never shrink.
+func (o Ec2InstanceDataVolumeArgsOutput) Size() pulumi.IntOutput {
+	return o.ApplyT(func(v Ec2InstanceDataVolumeArgs) int { return v.Size }).(pulumi.IntOutput)
+}
+
+type Ec2InstanceDataVolumeArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDataVolumeArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceDataVolumeArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceDataVolumeArgsPtrOutput) ToEc2InstanceDataVolumeArgsPtrOutput() Ec2InstanceDataVolumeArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDataVolumeArgsPtrOutput) ToEc2InstanceDataVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDataVolumeArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDataVolumeArgsPtrOutput) Elem() Ec2InstanceDataVolumeArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceDataVolumeArgs) Ec2InstanceDataVolumeArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceDataVolumeArgs
+		return ret
+	}).(Ec2InstanceDataVolumeArgsOutput)
+}
+
+// What happens to the volume when the component is removed. Default: snapshot.
+func (o Ec2InstanceDataVolumeArgsPtrOutput) OnDestroy() Ec2InstanceDataOnDestroyPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDataVolumeArgs) *Ec2InstanceDataOnDestroy {
+		if v == nil {
+			return nil
+		}
+		return v.OnDestroy
+	}).(Ec2InstanceDataOnDestroyPtrOutput)
+}
+
+// Size in GiB (1-65,536). Can grow, never shrink.
+func (o Ec2InstanceDataVolumeArgsPtrOutput) Size() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDataVolumeArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return &v.Size
+	}).(pulumi.IntPtrOutput)
+}
+
+type Ec2InstanceDeploymentArgs struct {
+	// Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+	CheckpointWait *int `pulumi:"checkpointWait"`
+	// Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+	Checkpoints []int `pulumi:"checkpoints"`
+	// How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+	MaxHealthy *int `pulumi:"maxHealthy"`
+	// Share of capacity (%) kept in service during a rollout. Default: 100.
+	MinHealthy *int `pulumi:"minHealthy"`
+	// Return to the previous launch template if the rollout fails. Default: true.
+	Rollback *bool `pulumi:"rollback"`
+	// Seconds a new box gets before it counts as healthy. Default: 300.
+	Warmup *int `pulumi:"warmup"`
+}
+
+// Ec2InstanceDeploymentArgsInput is an input type that accepts Ec2InstanceDeploymentArgsArgs and Ec2InstanceDeploymentArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceDeploymentArgsInput` via:
+//
+//	Ec2InstanceDeploymentArgsArgs{...}
+type Ec2InstanceDeploymentArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDeploymentArgsOutput() Ec2InstanceDeploymentArgsOutput
+	ToEc2InstanceDeploymentArgsOutputWithContext(context.Context) Ec2InstanceDeploymentArgsOutput
+}
+
+type Ec2InstanceDeploymentArgsArgs struct {
+	// Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+	CheckpointWait pulumi.IntPtrInput `pulumi:"checkpointWait"`
+	// Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+	Checkpoints pulumi.IntArrayInput `pulumi:"checkpoints"`
+	// How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+	MaxHealthy pulumi.IntPtrInput `pulumi:"maxHealthy"`
+	// Share of capacity (%) kept in service during a rollout. Default: 100.
+	MinHealthy pulumi.IntPtrInput `pulumi:"minHealthy"`
+	// Return to the previous launch template if the rollout fails. Default: true.
+	Rollback pulumi.BoolPtrInput `pulumi:"rollback"`
+	// Seconds a new box gets before it counts as healthy. Default: 300.
+	Warmup pulumi.IntPtrInput `pulumi:"warmup"`
+}
+
+func (Ec2InstanceDeploymentArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDeploymentArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceDeploymentArgsArgs) ToEc2InstanceDeploymentArgsOutput() Ec2InstanceDeploymentArgsOutput {
+	return i.ToEc2InstanceDeploymentArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceDeploymentArgsArgs) ToEc2InstanceDeploymentArgsOutputWithContext(ctx context.Context) Ec2InstanceDeploymentArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDeploymentArgsOutput)
+}
+
+func (i Ec2InstanceDeploymentArgsArgs) ToEc2InstanceDeploymentArgsPtrOutput() Ec2InstanceDeploymentArgsPtrOutput {
+	return i.ToEc2InstanceDeploymentArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceDeploymentArgsArgs) ToEc2InstanceDeploymentArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDeploymentArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDeploymentArgsOutput).ToEc2InstanceDeploymentArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceDeploymentArgsPtrInput is an input type that accepts Ec2InstanceDeploymentArgsArgs, Ec2InstanceDeploymentArgsPtr and Ec2InstanceDeploymentArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceDeploymentArgsPtrInput` via:
+//
+//	        Ec2InstanceDeploymentArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceDeploymentArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDeploymentArgsPtrOutput() Ec2InstanceDeploymentArgsPtrOutput
+	ToEc2InstanceDeploymentArgsPtrOutputWithContext(context.Context) Ec2InstanceDeploymentArgsPtrOutput
+}
+
+type ec2InstanceDeploymentArgsPtrType Ec2InstanceDeploymentArgsArgs
+
+func Ec2InstanceDeploymentArgsPtr(v *Ec2InstanceDeploymentArgsArgs) Ec2InstanceDeploymentArgsPtrInput {
+	return (*ec2InstanceDeploymentArgsPtrType)(v)
+}
+
+func (*ec2InstanceDeploymentArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceDeploymentArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceDeploymentArgsPtrType) ToEc2InstanceDeploymentArgsPtrOutput() Ec2InstanceDeploymentArgsPtrOutput {
+	return i.ToEc2InstanceDeploymentArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceDeploymentArgsPtrType) ToEc2InstanceDeploymentArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDeploymentArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDeploymentArgsPtrOutput)
+}
+
+type Ec2InstanceDeploymentArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDeploymentArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDeploymentArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceDeploymentArgsOutput) ToEc2InstanceDeploymentArgsOutput() Ec2InstanceDeploymentArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceDeploymentArgsOutput) ToEc2InstanceDeploymentArgsOutputWithContext(ctx context.Context) Ec2InstanceDeploymentArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceDeploymentArgsOutput) ToEc2InstanceDeploymentArgsPtrOutput() Ec2InstanceDeploymentArgsPtrOutput {
+	return o.ToEc2InstanceDeploymentArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceDeploymentArgsOutput) ToEc2InstanceDeploymentArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDeploymentArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceDeploymentArgs) *Ec2InstanceDeploymentArgs {
+		return &v
+	}).(Ec2InstanceDeploymentArgsPtrOutput)
+}
+
+// Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+func (o Ec2InstanceDeploymentArgsOutput) CheckpointWait() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceDeploymentArgs) *int { return v.CheckpointWait }).(pulumi.IntPtrOutput)
+}
+
+// Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+func (o Ec2InstanceDeploymentArgsOutput) Checkpoints() pulumi.IntArrayOutput {
+	return o.ApplyT(func(v Ec2InstanceDeploymentArgs) []int { return v.Checkpoints }).(pulumi.IntArrayOutput)
+}
+
+// How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+func (o Ec2InstanceDeploymentArgsOutput) MaxHealthy() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceDeploymentArgs) *int { return v.MaxHealthy }).(pulumi.IntPtrOutput)
+}
+
+// Share of capacity (%) kept in service during a rollout. Default: 100.
+func (o Ec2InstanceDeploymentArgsOutput) MinHealthy() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceDeploymentArgs) *int { return v.MinHealthy }).(pulumi.IntPtrOutput)
+}
+
+// Return to the previous launch template if the rollout fails. Default: true.
+func (o Ec2InstanceDeploymentArgsOutput) Rollback() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceDeploymentArgs) *bool { return v.Rollback }).(pulumi.BoolPtrOutput)
+}
+
+// Seconds a new box gets before it counts as healthy. Default: 300.
+func (o Ec2InstanceDeploymentArgsOutput) Warmup() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceDeploymentArgs) *int { return v.Warmup }).(pulumi.IntPtrOutput)
+}
+
+type Ec2InstanceDeploymentArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDeploymentArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceDeploymentArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceDeploymentArgsPtrOutput) ToEc2InstanceDeploymentArgsPtrOutput() Ec2InstanceDeploymentArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDeploymentArgsPtrOutput) ToEc2InstanceDeploymentArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDeploymentArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDeploymentArgsPtrOutput) Elem() Ec2InstanceDeploymentArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceDeploymentArgs) Ec2InstanceDeploymentArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceDeploymentArgs
+		return ret
+	}).(Ec2InstanceDeploymentArgsOutput)
+}
+
+// Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+func (o Ec2InstanceDeploymentArgsPtrOutput) CheckpointWait() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDeploymentArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return v.CheckpointWait
+	}).(pulumi.IntPtrOutput)
+}
+
+// Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+func (o Ec2InstanceDeploymentArgsPtrOutput) Checkpoints() pulumi.IntArrayOutput {
+	return o.ApplyT(func(v *Ec2InstanceDeploymentArgs) []int {
+		if v == nil {
+			return nil
+		}
+		return v.Checkpoints
+	}).(pulumi.IntArrayOutput)
+}
+
+// How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+func (o Ec2InstanceDeploymentArgsPtrOutput) MaxHealthy() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDeploymentArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return v.MaxHealthy
+	}).(pulumi.IntPtrOutput)
+}
+
+// Share of capacity (%) kept in service during a rollout. Default: 100.
+func (o Ec2InstanceDeploymentArgsPtrOutput) MinHealthy() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDeploymentArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return v.MinHealthy
+	}).(pulumi.IntPtrOutput)
+}
+
+// Return to the previous launch template if the rollout fails. Default: true.
+func (o Ec2InstanceDeploymentArgsPtrOutput) Rollback() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDeploymentArgs) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.Rollback
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Seconds a new box gets before it counts as healthy. Default: 300.
+func (o Ec2InstanceDeploymentArgsPtrOutput) Warmup() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDeploymentArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return v.Warmup
+	}).(pulumi.IntPtrOutput)
+}
+
+type Ec2InstanceDrainArgs struct {
+	// Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+	Timeout int `pulumi:"timeout"`
+}
+
+// Ec2InstanceDrainArgsInput is an input type that accepts Ec2InstanceDrainArgsArgs and Ec2InstanceDrainArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceDrainArgsInput` via:
+//
+//	Ec2InstanceDrainArgsArgs{...}
+type Ec2InstanceDrainArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDrainArgsOutput() Ec2InstanceDrainArgsOutput
+	ToEc2InstanceDrainArgsOutputWithContext(context.Context) Ec2InstanceDrainArgsOutput
+}
+
+type Ec2InstanceDrainArgsArgs struct {
+	// Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+	Timeout pulumi.IntInput `pulumi:"timeout"`
+}
+
+func (Ec2InstanceDrainArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDrainArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceDrainArgsArgs) ToEc2InstanceDrainArgsOutput() Ec2InstanceDrainArgsOutput {
+	return i.ToEc2InstanceDrainArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceDrainArgsArgs) ToEc2InstanceDrainArgsOutputWithContext(ctx context.Context) Ec2InstanceDrainArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDrainArgsOutput)
+}
+
+func (i Ec2InstanceDrainArgsArgs) ToEc2InstanceDrainArgsPtrOutput() Ec2InstanceDrainArgsPtrOutput {
+	return i.ToEc2InstanceDrainArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceDrainArgsArgs) ToEc2InstanceDrainArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDrainArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDrainArgsOutput).ToEc2InstanceDrainArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceDrainArgsPtrInput is an input type that accepts Ec2InstanceDrainArgsArgs, Ec2InstanceDrainArgsPtr and Ec2InstanceDrainArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceDrainArgsPtrInput` via:
+//
+//	        Ec2InstanceDrainArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceDrainArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDrainArgsPtrOutput() Ec2InstanceDrainArgsPtrOutput
+	ToEc2InstanceDrainArgsPtrOutputWithContext(context.Context) Ec2InstanceDrainArgsPtrOutput
+}
+
+type ec2InstanceDrainArgsPtrType Ec2InstanceDrainArgsArgs
+
+func Ec2InstanceDrainArgsPtr(v *Ec2InstanceDrainArgsArgs) Ec2InstanceDrainArgsPtrInput {
+	return (*ec2InstanceDrainArgsPtrType)(v)
+}
+
+func (*ec2InstanceDrainArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceDrainArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceDrainArgsPtrType) ToEc2InstanceDrainArgsPtrOutput() Ec2InstanceDrainArgsPtrOutput {
+	return i.ToEc2InstanceDrainArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceDrainArgsPtrType) ToEc2InstanceDrainArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDrainArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceDrainArgsPtrOutput)
+}
+
+type Ec2InstanceDrainArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDrainArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDrainArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceDrainArgsOutput) ToEc2InstanceDrainArgsOutput() Ec2InstanceDrainArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceDrainArgsOutput) ToEc2InstanceDrainArgsOutputWithContext(ctx context.Context) Ec2InstanceDrainArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceDrainArgsOutput) ToEc2InstanceDrainArgsPtrOutput() Ec2InstanceDrainArgsPtrOutput {
+	return o.ToEc2InstanceDrainArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceDrainArgsOutput) ToEc2InstanceDrainArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDrainArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceDrainArgs) *Ec2InstanceDrainArgs {
+		return &v
+	}).(Ec2InstanceDrainArgsPtrOutput)
+}
+
+// Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+func (o Ec2InstanceDrainArgsOutput) Timeout() pulumi.IntOutput {
+	return o.ApplyT(func(v Ec2InstanceDrainArgs) int { return v.Timeout }).(pulumi.IntOutput)
+}
+
+type Ec2InstanceDrainArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDrainArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceDrainArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceDrainArgsPtrOutput) ToEc2InstanceDrainArgsPtrOutput() Ec2InstanceDrainArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDrainArgsPtrOutput) ToEc2InstanceDrainArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceDrainArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDrainArgsPtrOutput) Elem() Ec2InstanceDrainArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceDrainArgs) Ec2InstanceDrainArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceDrainArgs
+		return ret
+	}).(Ec2InstanceDrainArgsOutput)
+}
+
+// Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+func (o Ec2InstanceDrainArgsPtrOutput) Timeout() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceDrainArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return &v.Timeout
+	}).(pulumi.IntPtrOutput)
+}
+
+// Exactly one of kmsKeyArn or createKey.
+type Ec2InstanceEncryptionArgs struct {
+	// Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+	CreateKey *bool `pulumi:"createKey"`
+	// A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+	KmsKeyArn *string `pulumi:"kmsKeyArn"`
+}
+
+// Ec2InstanceEncryptionArgsInput is an input type that accepts Ec2InstanceEncryptionArgsArgs and Ec2InstanceEncryptionArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceEncryptionArgsInput` via:
+//
+//	Ec2InstanceEncryptionArgsArgs{...}
+type Ec2InstanceEncryptionArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceEncryptionArgsOutput() Ec2InstanceEncryptionArgsOutput
+	ToEc2InstanceEncryptionArgsOutputWithContext(context.Context) Ec2InstanceEncryptionArgsOutput
+}
+
+// Exactly one of kmsKeyArn or createKey.
+type Ec2InstanceEncryptionArgsArgs struct {
+	// Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+	CreateKey pulumi.BoolPtrInput `pulumi:"createKey"`
+	// A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+	KmsKeyArn pulumi.StringPtrInput `pulumi:"kmsKeyArn"`
+}
+
+func (Ec2InstanceEncryptionArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceEncryptionArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceEncryptionArgsArgs) ToEc2InstanceEncryptionArgsOutput() Ec2InstanceEncryptionArgsOutput {
+	return i.ToEc2InstanceEncryptionArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceEncryptionArgsArgs) ToEc2InstanceEncryptionArgsOutputWithContext(ctx context.Context) Ec2InstanceEncryptionArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceEncryptionArgsOutput)
+}
+
+func (i Ec2InstanceEncryptionArgsArgs) ToEc2InstanceEncryptionArgsPtrOutput() Ec2InstanceEncryptionArgsPtrOutput {
+	return i.ToEc2InstanceEncryptionArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceEncryptionArgsArgs) ToEc2InstanceEncryptionArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceEncryptionArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceEncryptionArgsOutput).ToEc2InstanceEncryptionArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceEncryptionArgsPtrInput is an input type that accepts Ec2InstanceEncryptionArgsArgs, Ec2InstanceEncryptionArgsPtr and Ec2InstanceEncryptionArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceEncryptionArgsPtrInput` via:
+//
+//	        Ec2InstanceEncryptionArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceEncryptionArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceEncryptionArgsPtrOutput() Ec2InstanceEncryptionArgsPtrOutput
+	ToEc2InstanceEncryptionArgsPtrOutputWithContext(context.Context) Ec2InstanceEncryptionArgsPtrOutput
+}
+
+type ec2InstanceEncryptionArgsPtrType Ec2InstanceEncryptionArgsArgs
+
+func Ec2InstanceEncryptionArgsPtr(v *Ec2InstanceEncryptionArgsArgs) Ec2InstanceEncryptionArgsPtrInput {
+	return (*ec2InstanceEncryptionArgsPtrType)(v)
+}
+
+func (*ec2InstanceEncryptionArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceEncryptionArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceEncryptionArgsPtrType) ToEc2InstanceEncryptionArgsPtrOutput() Ec2InstanceEncryptionArgsPtrOutput {
+	return i.ToEc2InstanceEncryptionArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceEncryptionArgsPtrType) ToEc2InstanceEncryptionArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceEncryptionArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceEncryptionArgsPtrOutput)
+}
+
+// Exactly one of kmsKeyArn or createKey.
+type Ec2InstanceEncryptionArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceEncryptionArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceEncryptionArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceEncryptionArgsOutput) ToEc2InstanceEncryptionArgsOutput() Ec2InstanceEncryptionArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceEncryptionArgsOutput) ToEc2InstanceEncryptionArgsOutputWithContext(ctx context.Context) Ec2InstanceEncryptionArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceEncryptionArgsOutput) ToEc2InstanceEncryptionArgsPtrOutput() Ec2InstanceEncryptionArgsPtrOutput {
+	return o.ToEc2InstanceEncryptionArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceEncryptionArgsOutput) ToEc2InstanceEncryptionArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceEncryptionArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceEncryptionArgs) *Ec2InstanceEncryptionArgs {
+		return &v
+	}).(Ec2InstanceEncryptionArgsPtrOutput)
+}
+
+// Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+func (o Ec2InstanceEncryptionArgsOutput) CreateKey() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceEncryptionArgs) *bool { return v.CreateKey }).(pulumi.BoolPtrOutput)
+}
+
+// A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+func (o Ec2InstanceEncryptionArgsOutput) KmsKeyArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceEncryptionArgs) *string { return v.KmsKeyArn }).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceEncryptionArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceEncryptionArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceEncryptionArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceEncryptionArgsPtrOutput) ToEc2InstanceEncryptionArgsPtrOutput() Ec2InstanceEncryptionArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceEncryptionArgsPtrOutput) ToEc2InstanceEncryptionArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceEncryptionArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceEncryptionArgsPtrOutput) Elem() Ec2InstanceEncryptionArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceEncryptionArgs) Ec2InstanceEncryptionArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceEncryptionArgs
+		return ret
+	}).(Ec2InstanceEncryptionArgsOutput)
+}
+
+// Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+func (o Ec2InstanceEncryptionArgsPtrOutput) CreateKey() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceEncryptionArgs) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.CreateKey
+	}).(pulumi.BoolPtrOutput)
+}
+
+// A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+func (o Ec2InstanceEncryptionArgsPtrOutput) KmsKeyArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceEncryptionArgs) *string {
+		if v == nil {
+			return nil
+		}
+		return v.KmsKeyArn
+	}).(pulumi.StringPtrOutput)
+}
+
 type Ec2InstanceHatchArgs struct {
 	Ec2Instance *Ec2InstanceOverrides `pulumi:"ec2Instance"`
 }
@@ -9599,6 +10438,299 @@ func (o Ec2InstanceHatchArgsPtrOutput) Ec2Instance() Ec2InstanceOverridesPtrOutp
 		}
 		return v.Ec2Instance
 	}).(Ec2InstanceOverridesPtrOutput)
+}
+
+type Ec2InstanceImdsV1Args struct {
+	// Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+	Justification string `pulumi:"justification"`
+}
+
+// Ec2InstanceImdsV1ArgsInput is an input type that accepts Ec2InstanceImdsV1ArgsArgs and Ec2InstanceImdsV1ArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceImdsV1ArgsInput` via:
+//
+//	Ec2InstanceImdsV1ArgsArgs{...}
+type Ec2InstanceImdsV1ArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceImdsV1ArgsOutput() Ec2InstanceImdsV1ArgsOutput
+	ToEc2InstanceImdsV1ArgsOutputWithContext(context.Context) Ec2InstanceImdsV1ArgsOutput
+}
+
+type Ec2InstanceImdsV1ArgsArgs struct {
+	// Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+	Justification pulumi.StringInput `pulumi:"justification"`
+}
+
+func (Ec2InstanceImdsV1ArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceImdsV1Args)(nil)).Elem()
+}
+
+func (i Ec2InstanceImdsV1ArgsArgs) ToEc2InstanceImdsV1ArgsOutput() Ec2InstanceImdsV1ArgsOutput {
+	return i.ToEc2InstanceImdsV1ArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceImdsV1ArgsArgs) ToEc2InstanceImdsV1ArgsOutputWithContext(ctx context.Context) Ec2InstanceImdsV1ArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceImdsV1ArgsOutput)
+}
+
+func (i Ec2InstanceImdsV1ArgsArgs) ToEc2InstanceImdsV1ArgsPtrOutput() Ec2InstanceImdsV1ArgsPtrOutput {
+	return i.ToEc2InstanceImdsV1ArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceImdsV1ArgsArgs) ToEc2InstanceImdsV1ArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceImdsV1ArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceImdsV1ArgsOutput).ToEc2InstanceImdsV1ArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceImdsV1ArgsPtrInput is an input type that accepts Ec2InstanceImdsV1ArgsArgs, Ec2InstanceImdsV1ArgsPtr and Ec2InstanceImdsV1ArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceImdsV1ArgsPtrInput` via:
+//
+//	        Ec2InstanceImdsV1ArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceImdsV1ArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceImdsV1ArgsPtrOutput() Ec2InstanceImdsV1ArgsPtrOutput
+	ToEc2InstanceImdsV1ArgsPtrOutputWithContext(context.Context) Ec2InstanceImdsV1ArgsPtrOutput
+}
+
+type ec2InstanceImdsV1ArgsPtrType Ec2InstanceImdsV1ArgsArgs
+
+func Ec2InstanceImdsV1ArgsPtr(v *Ec2InstanceImdsV1ArgsArgs) Ec2InstanceImdsV1ArgsPtrInput {
+	return (*ec2InstanceImdsV1ArgsPtrType)(v)
+}
+
+func (*ec2InstanceImdsV1ArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceImdsV1Args)(nil)).Elem()
+}
+
+func (i *ec2InstanceImdsV1ArgsPtrType) ToEc2InstanceImdsV1ArgsPtrOutput() Ec2InstanceImdsV1ArgsPtrOutput {
+	return i.ToEc2InstanceImdsV1ArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceImdsV1ArgsPtrType) ToEc2InstanceImdsV1ArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceImdsV1ArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceImdsV1ArgsPtrOutput)
+}
+
+type Ec2InstanceImdsV1ArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceImdsV1ArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceImdsV1Args)(nil)).Elem()
+}
+
+func (o Ec2InstanceImdsV1ArgsOutput) ToEc2InstanceImdsV1ArgsOutput() Ec2InstanceImdsV1ArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceImdsV1ArgsOutput) ToEc2InstanceImdsV1ArgsOutputWithContext(ctx context.Context) Ec2InstanceImdsV1ArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceImdsV1ArgsOutput) ToEc2InstanceImdsV1ArgsPtrOutput() Ec2InstanceImdsV1ArgsPtrOutput {
+	return o.ToEc2InstanceImdsV1ArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceImdsV1ArgsOutput) ToEc2InstanceImdsV1ArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceImdsV1ArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceImdsV1Args) *Ec2InstanceImdsV1Args {
+		return &v
+	}).(Ec2InstanceImdsV1ArgsPtrOutput)
+}
+
+// Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+func (o Ec2InstanceImdsV1ArgsOutput) Justification() pulumi.StringOutput {
+	return o.ApplyT(func(v Ec2InstanceImdsV1Args) string { return v.Justification }).(pulumi.StringOutput)
+}
+
+type Ec2InstanceImdsV1ArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceImdsV1ArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceImdsV1Args)(nil)).Elem()
+}
+
+func (o Ec2InstanceImdsV1ArgsPtrOutput) ToEc2InstanceImdsV1ArgsPtrOutput() Ec2InstanceImdsV1ArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceImdsV1ArgsPtrOutput) ToEc2InstanceImdsV1ArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceImdsV1ArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceImdsV1ArgsPtrOutput) Elem() Ec2InstanceImdsV1ArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceImdsV1Args) Ec2InstanceImdsV1Args {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceImdsV1Args
+		return ret
+	}).(Ec2InstanceImdsV1ArgsOutput)
+}
+
+// Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+func (o Ec2InstanceImdsV1ArgsPtrOutput) Justification() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceImdsV1Args) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Justification
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceNatArgs struct {
+	// Must be true.
+	Enabled bool `pulumi:"enabled"`
+	// TCP ports allowed out to the internet. Replaces the default. Default: [443].
+	Ports []int `pulumi:"ports"`
+}
+
+// Ec2InstanceNatArgsInput is an input type that accepts Ec2InstanceNatArgsArgs and Ec2InstanceNatArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceNatArgsInput` via:
+//
+//	Ec2InstanceNatArgsArgs{...}
+type Ec2InstanceNatArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceNatArgsOutput() Ec2InstanceNatArgsOutput
+	ToEc2InstanceNatArgsOutputWithContext(context.Context) Ec2InstanceNatArgsOutput
+}
+
+type Ec2InstanceNatArgsArgs struct {
+	// Must be true.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// TCP ports allowed out to the internet. Replaces the default. Default: [443].
+	Ports pulumi.IntArrayInput `pulumi:"ports"`
+}
+
+func (Ec2InstanceNatArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceNatArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceNatArgsArgs) ToEc2InstanceNatArgsOutput() Ec2InstanceNatArgsOutput {
+	return i.ToEc2InstanceNatArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceNatArgsArgs) ToEc2InstanceNatArgsOutputWithContext(ctx context.Context) Ec2InstanceNatArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceNatArgsOutput)
+}
+
+func (i Ec2InstanceNatArgsArgs) ToEc2InstanceNatArgsPtrOutput() Ec2InstanceNatArgsPtrOutput {
+	return i.ToEc2InstanceNatArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceNatArgsArgs) ToEc2InstanceNatArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceNatArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceNatArgsOutput).ToEc2InstanceNatArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceNatArgsPtrInput is an input type that accepts Ec2InstanceNatArgsArgs, Ec2InstanceNatArgsPtr and Ec2InstanceNatArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceNatArgsPtrInput` via:
+//
+//	        Ec2InstanceNatArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceNatArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceNatArgsPtrOutput() Ec2InstanceNatArgsPtrOutput
+	ToEc2InstanceNatArgsPtrOutputWithContext(context.Context) Ec2InstanceNatArgsPtrOutput
+}
+
+type ec2InstanceNatArgsPtrType Ec2InstanceNatArgsArgs
+
+func Ec2InstanceNatArgsPtr(v *Ec2InstanceNatArgsArgs) Ec2InstanceNatArgsPtrInput {
+	return (*ec2InstanceNatArgsPtrType)(v)
+}
+
+func (*ec2InstanceNatArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceNatArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceNatArgsPtrType) ToEc2InstanceNatArgsPtrOutput() Ec2InstanceNatArgsPtrOutput {
+	return i.ToEc2InstanceNatArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceNatArgsPtrType) ToEc2InstanceNatArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceNatArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceNatArgsPtrOutput)
+}
+
+type Ec2InstanceNatArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceNatArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceNatArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceNatArgsOutput) ToEc2InstanceNatArgsOutput() Ec2InstanceNatArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceNatArgsOutput) ToEc2InstanceNatArgsOutputWithContext(ctx context.Context) Ec2InstanceNatArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceNatArgsOutput) ToEc2InstanceNatArgsPtrOutput() Ec2InstanceNatArgsPtrOutput {
+	return o.ToEc2InstanceNatArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceNatArgsOutput) ToEc2InstanceNatArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceNatArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceNatArgs) *Ec2InstanceNatArgs {
+		return &v
+	}).(Ec2InstanceNatArgsPtrOutput)
+}
+
+// Must be true.
+func (o Ec2InstanceNatArgsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v Ec2InstanceNatArgs) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// TCP ports allowed out to the internet. Replaces the default. Default: [443].
+func (o Ec2InstanceNatArgsOutput) Ports() pulumi.IntArrayOutput {
+	return o.ApplyT(func(v Ec2InstanceNatArgs) []int { return v.Ports }).(pulumi.IntArrayOutput)
+}
+
+type Ec2InstanceNatArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceNatArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceNatArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceNatArgsPtrOutput) ToEc2InstanceNatArgsPtrOutput() Ec2InstanceNatArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceNatArgsPtrOutput) ToEc2InstanceNatArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceNatArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceNatArgsPtrOutput) Elem() Ec2InstanceNatArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceNatArgs) Ec2InstanceNatArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceNatArgs
+		return ret
+	}).(Ec2InstanceNatArgsOutput)
+}
+
+// Must be true.
+func (o Ec2InstanceNatArgsPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceNatArgs) *bool {
+		if v == nil {
+			return nil
+		}
+		return &v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+// TCP ports allowed out to the internet. Replaces the default. Default: [443].
+func (o Ec2InstanceNatArgsPtrOutput) Ports() pulumi.IntArrayOutput {
+	return o.ApplyT(func(v *Ec2InstanceNatArgs) []int {
+		if v == nil {
+			return nil
+		}
+		return v.Ports
+	}).(pulumi.IntArrayOutput)
 }
 
 type Ec2InstanceOverrides struct {
@@ -10643,18 +11775,1711 @@ func (o Ec2InstanceOverridesPtrOutput) VpcSecurityGroupIds() pulumi.StringArrayO
 	}).(pulumi.StringArrayOutput)
 }
 
+type Ec2InstancePatchingArgs struct {
+	// How the instance is patched.
+	Method Ec2InstancePatchMethod `pulumi:"method"`
+	// inPlace only. Default: ifNeeded.
+	Reboot *Ec2InstancePatchReboot `pulumi:"reboot"`
+	// When scan and inPlace run (a maintenance window). Required for them.
+	Schedule *Ec2InstanceScheduleArgs `pulumi:"schedule"`
+}
+
+// Ec2InstancePatchingArgsInput is an input type that accepts Ec2InstancePatchingArgsArgs and Ec2InstancePatchingArgsOutput values.
+// You can construct a concrete instance of `Ec2InstancePatchingArgsInput` via:
+//
+//	Ec2InstancePatchingArgsArgs{...}
+type Ec2InstancePatchingArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstancePatchingArgsOutput() Ec2InstancePatchingArgsOutput
+	ToEc2InstancePatchingArgsOutputWithContext(context.Context) Ec2InstancePatchingArgsOutput
+}
+
+type Ec2InstancePatchingArgsArgs struct {
+	// How the instance is patched.
+	Method Ec2InstancePatchMethodInput `pulumi:"method"`
+	// inPlace only. Default: ifNeeded.
+	Reboot Ec2InstancePatchRebootPtrInput `pulumi:"reboot"`
+	// When scan and inPlace run (a maintenance window). Required for them.
+	Schedule Ec2InstanceScheduleArgsPtrInput `pulumi:"schedule"`
+}
+
+func (Ec2InstancePatchingArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePatchingArgs)(nil)).Elem()
+}
+
+func (i Ec2InstancePatchingArgsArgs) ToEc2InstancePatchingArgsOutput() Ec2InstancePatchingArgsOutput {
+	return i.ToEc2InstancePatchingArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstancePatchingArgsArgs) ToEc2InstancePatchingArgsOutputWithContext(ctx context.Context) Ec2InstancePatchingArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstancePatchingArgsOutput)
+}
+
+func (i Ec2InstancePatchingArgsArgs) ToEc2InstancePatchingArgsPtrOutput() Ec2InstancePatchingArgsPtrOutput {
+	return i.ToEc2InstancePatchingArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstancePatchingArgsArgs) ToEc2InstancePatchingArgsPtrOutputWithContext(ctx context.Context) Ec2InstancePatchingArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstancePatchingArgsOutput).ToEc2InstancePatchingArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstancePatchingArgsPtrInput is an input type that accepts Ec2InstancePatchingArgsArgs, Ec2InstancePatchingArgsPtr and Ec2InstancePatchingArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstancePatchingArgsPtrInput` via:
+//
+//	        Ec2InstancePatchingArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstancePatchingArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstancePatchingArgsPtrOutput() Ec2InstancePatchingArgsPtrOutput
+	ToEc2InstancePatchingArgsPtrOutputWithContext(context.Context) Ec2InstancePatchingArgsPtrOutput
+}
+
+type ec2InstancePatchingArgsPtrType Ec2InstancePatchingArgsArgs
+
+func Ec2InstancePatchingArgsPtr(v *Ec2InstancePatchingArgsArgs) Ec2InstancePatchingArgsPtrInput {
+	return (*ec2InstancePatchingArgsPtrType)(v)
+}
+
+func (*ec2InstancePatchingArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstancePatchingArgs)(nil)).Elem()
+}
+
+func (i *ec2InstancePatchingArgsPtrType) ToEc2InstancePatchingArgsPtrOutput() Ec2InstancePatchingArgsPtrOutput {
+	return i.ToEc2InstancePatchingArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstancePatchingArgsPtrType) ToEc2InstancePatchingArgsPtrOutputWithContext(ctx context.Context) Ec2InstancePatchingArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstancePatchingArgsPtrOutput)
+}
+
+type Ec2InstancePatchingArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePatchingArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePatchingArgs)(nil)).Elem()
+}
+
+func (o Ec2InstancePatchingArgsOutput) ToEc2InstancePatchingArgsOutput() Ec2InstancePatchingArgsOutput {
+	return o
+}
+
+func (o Ec2InstancePatchingArgsOutput) ToEc2InstancePatchingArgsOutputWithContext(ctx context.Context) Ec2InstancePatchingArgsOutput {
+	return o
+}
+
+func (o Ec2InstancePatchingArgsOutput) ToEc2InstancePatchingArgsPtrOutput() Ec2InstancePatchingArgsPtrOutput {
+	return o.ToEc2InstancePatchingArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchingArgsOutput) ToEc2InstancePatchingArgsPtrOutputWithContext(ctx context.Context) Ec2InstancePatchingArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstancePatchingArgs) *Ec2InstancePatchingArgs {
+		return &v
+	}).(Ec2InstancePatchingArgsPtrOutput)
+}
+
+// How the instance is patched.
+func (o Ec2InstancePatchingArgsOutput) Method() Ec2InstancePatchMethodOutput {
+	return o.ApplyT(func(v Ec2InstancePatchingArgs) Ec2InstancePatchMethod { return v.Method }).(Ec2InstancePatchMethodOutput)
+}
+
+// inPlace only. Default: ifNeeded.
+func (o Ec2InstancePatchingArgsOutput) Reboot() Ec2InstancePatchRebootPtrOutput {
+	return o.ApplyT(func(v Ec2InstancePatchingArgs) *Ec2InstancePatchReboot { return v.Reboot }).(Ec2InstancePatchRebootPtrOutput)
+}
+
+// When scan and inPlace run (a maintenance window). Required for them.
+func (o Ec2InstancePatchingArgsOutput) Schedule() Ec2InstanceScheduleArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstancePatchingArgs) *Ec2InstanceScheduleArgs { return v.Schedule }).(Ec2InstanceScheduleArgsPtrOutput)
+}
+
+type Ec2InstancePatchingArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePatchingArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstancePatchingArgs)(nil)).Elem()
+}
+
+func (o Ec2InstancePatchingArgsPtrOutput) ToEc2InstancePatchingArgsPtrOutput() Ec2InstancePatchingArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePatchingArgsPtrOutput) ToEc2InstancePatchingArgsPtrOutputWithContext(ctx context.Context) Ec2InstancePatchingArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePatchingArgsPtrOutput) Elem() Ec2InstancePatchingArgsOutput {
+	return o.ApplyT(func(v *Ec2InstancePatchingArgs) Ec2InstancePatchingArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstancePatchingArgs
+		return ret
+	}).(Ec2InstancePatchingArgsOutput)
+}
+
+// How the instance is patched.
+func (o Ec2InstancePatchingArgsPtrOutput) Method() Ec2InstancePatchMethodPtrOutput {
+	return o.ApplyT(func(v *Ec2InstancePatchingArgs) *Ec2InstancePatchMethod {
+		if v == nil {
+			return nil
+		}
+		return &v.Method
+	}).(Ec2InstancePatchMethodPtrOutput)
+}
+
+// inPlace only. Default: ifNeeded.
+func (o Ec2InstancePatchingArgsPtrOutput) Reboot() Ec2InstancePatchRebootPtrOutput {
+	return o.ApplyT(func(v *Ec2InstancePatchingArgs) *Ec2InstancePatchReboot {
+		if v == nil {
+			return nil
+		}
+		return v.Reboot
+	}).(Ec2InstancePatchRebootPtrOutput)
+}
+
+// When scan and inPlace run (a maintenance window). Required for them.
+func (o Ec2InstancePatchingArgsPtrOutput) Schedule() Ec2InstanceScheduleArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstancePatchingArgs) *Ec2InstanceScheduleArgs {
+		if v == nil {
+			return nil
+		}
+		return v.Schedule
+	}).(Ec2InstanceScheduleArgsPtrOutput)
+}
+
+type Ec2InstancePermission struct {
+	// IAM actions, e.g. ["s3:GetObject"].
+	Actions []string `pulumi:"actions"`
+	// Default: Allow.
+	Effect *Ec2InstancePermissionEffect `pulumi:"effect"`
+	// Why a wildcard Allow (resource "*" or an action with "*") is needed. Required for those; shown in preview.
+	Justification *string `pulumi:"justification"`
+	// Appended to the resource ARN, e.g. "/uploads/*".
+	Path *string `pulumi:"path"`
+	// ARN the actions apply to. Accepts plain strings and Pulumi outputs.
+	Resource interface{} `pulumi:"resource"`
+}
+
+// Ec2InstancePermissionInput is an input type that accepts Ec2InstancePermissionArgs and Ec2InstancePermissionOutput values.
+// You can construct a concrete instance of `Ec2InstancePermissionInput` via:
+//
+//	Ec2InstancePermissionArgs{...}
+type Ec2InstancePermissionInput interface {
+	pulumi.Input
+
+	ToEc2InstancePermissionOutput() Ec2InstancePermissionOutput
+	ToEc2InstancePermissionOutputWithContext(context.Context) Ec2InstancePermissionOutput
+}
+
+type Ec2InstancePermissionArgs struct {
+	// IAM actions, e.g. ["s3:GetObject"].
+	Actions pulumi.StringArrayInput `pulumi:"actions"`
+	// Default: Allow.
+	Effect Ec2InstancePermissionEffectPtrInput `pulumi:"effect"`
+	// Why a wildcard Allow (resource "*" or an action with "*") is needed. Required for those; shown in preview.
+	Justification pulumi.StringPtrInput `pulumi:"justification"`
+	// Appended to the resource ARN, e.g. "/uploads/*".
+	Path pulumi.StringPtrInput `pulumi:"path"`
+	// ARN the actions apply to. Accepts plain strings and Pulumi outputs.
+	Resource pulumi.Input `pulumi:"resource"`
+}
+
+func (Ec2InstancePermissionArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePermission)(nil)).Elem()
+}
+
+func (i Ec2InstancePermissionArgs) ToEc2InstancePermissionOutput() Ec2InstancePermissionOutput {
+	return i.ToEc2InstancePermissionOutputWithContext(context.Background())
+}
+
+func (i Ec2InstancePermissionArgs) ToEc2InstancePermissionOutputWithContext(ctx context.Context) Ec2InstancePermissionOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstancePermissionOutput)
+}
+
+// Ec2InstancePermissionArrayInput is an input type that accepts Ec2InstancePermissionArray and Ec2InstancePermissionArrayOutput values.
+// You can construct a concrete instance of `Ec2InstancePermissionArrayInput` via:
+//
+//	Ec2InstancePermissionArray{ Ec2InstancePermissionArgs{...} }
+type Ec2InstancePermissionArrayInput interface {
+	pulumi.Input
+
+	ToEc2InstancePermissionArrayOutput() Ec2InstancePermissionArrayOutput
+	ToEc2InstancePermissionArrayOutputWithContext(context.Context) Ec2InstancePermissionArrayOutput
+}
+
+type Ec2InstancePermissionArray []Ec2InstancePermissionInput
+
+func (Ec2InstancePermissionArray) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]Ec2InstancePermission)(nil)).Elem()
+}
+
+func (i Ec2InstancePermissionArray) ToEc2InstancePermissionArrayOutput() Ec2InstancePermissionArrayOutput {
+	return i.ToEc2InstancePermissionArrayOutputWithContext(context.Background())
+}
+
+func (i Ec2InstancePermissionArray) ToEc2InstancePermissionArrayOutputWithContext(ctx context.Context) Ec2InstancePermissionArrayOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstancePermissionArrayOutput)
+}
+
+type Ec2InstancePermissionOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePermissionOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePermission)(nil)).Elem()
+}
+
+func (o Ec2InstancePermissionOutput) ToEc2InstancePermissionOutput() Ec2InstancePermissionOutput {
+	return o
+}
+
+func (o Ec2InstancePermissionOutput) ToEc2InstancePermissionOutputWithContext(ctx context.Context) Ec2InstancePermissionOutput {
+	return o
+}
+
+// IAM actions, e.g. ["s3:GetObject"].
+func (o Ec2InstancePermissionOutput) Actions() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v Ec2InstancePermission) []string { return v.Actions }).(pulumi.StringArrayOutput)
+}
+
+// Default: Allow.
+func (o Ec2InstancePermissionOutput) Effect() Ec2InstancePermissionEffectPtrOutput {
+	return o.ApplyT(func(v Ec2InstancePermission) *Ec2InstancePermissionEffect { return v.Effect }).(Ec2InstancePermissionEffectPtrOutput)
+}
+
+// Why a wildcard Allow (resource "*" or an action with "*") is needed. Required for those; shown in preview.
+func (o Ec2InstancePermissionOutput) Justification() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v Ec2InstancePermission) *string { return v.Justification }).(pulumi.StringPtrOutput)
+}
+
+// Appended to the resource ARN, e.g. "/uploads/*".
+func (o Ec2InstancePermissionOutput) Path() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v Ec2InstancePermission) *string { return v.Path }).(pulumi.StringPtrOutput)
+}
+
+// ARN the actions apply to. Accepts plain strings and Pulumi outputs.
+func (o Ec2InstancePermissionOutput) Resource() pulumi.AnyOutput {
+	return o.ApplyT(func(v Ec2InstancePermission) interface{} { return v.Resource }).(pulumi.AnyOutput)
+}
+
+type Ec2InstancePermissionArrayOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePermissionArrayOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*[]Ec2InstancePermission)(nil)).Elem()
+}
+
+func (o Ec2InstancePermissionArrayOutput) ToEc2InstancePermissionArrayOutput() Ec2InstancePermissionArrayOutput {
+	return o
+}
+
+func (o Ec2InstancePermissionArrayOutput) ToEc2InstancePermissionArrayOutputWithContext(ctx context.Context) Ec2InstancePermissionArrayOutput {
+	return o
+}
+
+func (o Ec2InstancePermissionArrayOutput) Index(i pulumi.IntInput) Ec2InstancePermissionOutput {
+	return pulumi.All(o, i).ApplyT(func(vs []interface{}) Ec2InstancePermission {
+		return vs[0].([]Ec2InstancePermission)[vs[1].(int)]
+	}).(Ec2InstancePermissionOutput)
+}
+
+type Ec2InstanceRootVolumeArgs struct {
+	// Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+	Size *int `pulumi:"size"`
+}
+
+// Ec2InstanceRootVolumeArgsInput is an input type that accepts Ec2InstanceRootVolumeArgsArgs and Ec2InstanceRootVolumeArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceRootVolumeArgsInput` via:
+//
+//	Ec2InstanceRootVolumeArgsArgs{...}
+type Ec2InstanceRootVolumeArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceRootVolumeArgsOutput() Ec2InstanceRootVolumeArgsOutput
+	ToEc2InstanceRootVolumeArgsOutputWithContext(context.Context) Ec2InstanceRootVolumeArgsOutput
+}
+
+type Ec2InstanceRootVolumeArgsArgs struct {
+	// Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+	Size pulumi.IntPtrInput `pulumi:"size"`
+}
+
+func (Ec2InstanceRootVolumeArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceRootVolumeArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceRootVolumeArgsArgs) ToEc2InstanceRootVolumeArgsOutput() Ec2InstanceRootVolumeArgsOutput {
+	return i.ToEc2InstanceRootVolumeArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceRootVolumeArgsArgs) ToEc2InstanceRootVolumeArgsOutputWithContext(ctx context.Context) Ec2InstanceRootVolumeArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceRootVolumeArgsOutput)
+}
+
+func (i Ec2InstanceRootVolumeArgsArgs) ToEc2InstanceRootVolumeArgsPtrOutput() Ec2InstanceRootVolumeArgsPtrOutput {
+	return i.ToEc2InstanceRootVolumeArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceRootVolumeArgsArgs) ToEc2InstanceRootVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceRootVolumeArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceRootVolumeArgsOutput).ToEc2InstanceRootVolumeArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceRootVolumeArgsPtrInput is an input type that accepts Ec2InstanceRootVolumeArgsArgs, Ec2InstanceRootVolumeArgsPtr and Ec2InstanceRootVolumeArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceRootVolumeArgsPtrInput` via:
+//
+//	        Ec2InstanceRootVolumeArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceRootVolumeArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceRootVolumeArgsPtrOutput() Ec2InstanceRootVolumeArgsPtrOutput
+	ToEc2InstanceRootVolumeArgsPtrOutputWithContext(context.Context) Ec2InstanceRootVolumeArgsPtrOutput
+}
+
+type ec2InstanceRootVolumeArgsPtrType Ec2InstanceRootVolumeArgsArgs
+
+func Ec2InstanceRootVolumeArgsPtr(v *Ec2InstanceRootVolumeArgsArgs) Ec2InstanceRootVolumeArgsPtrInput {
+	return (*ec2InstanceRootVolumeArgsPtrType)(v)
+}
+
+func (*ec2InstanceRootVolumeArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceRootVolumeArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceRootVolumeArgsPtrType) ToEc2InstanceRootVolumeArgsPtrOutput() Ec2InstanceRootVolumeArgsPtrOutput {
+	return i.ToEc2InstanceRootVolumeArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceRootVolumeArgsPtrType) ToEc2InstanceRootVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceRootVolumeArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceRootVolumeArgsPtrOutput)
+}
+
+type Ec2InstanceRootVolumeArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceRootVolumeArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceRootVolumeArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceRootVolumeArgsOutput) ToEc2InstanceRootVolumeArgsOutput() Ec2InstanceRootVolumeArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceRootVolumeArgsOutput) ToEc2InstanceRootVolumeArgsOutputWithContext(ctx context.Context) Ec2InstanceRootVolumeArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceRootVolumeArgsOutput) ToEc2InstanceRootVolumeArgsPtrOutput() Ec2InstanceRootVolumeArgsPtrOutput {
+	return o.ToEc2InstanceRootVolumeArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceRootVolumeArgsOutput) ToEc2InstanceRootVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceRootVolumeArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceRootVolumeArgs) *Ec2InstanceRootVolumeArgs {
+		return &v
+	}).(Ec2InstanceRootVolumeArgsPtrOutput)
+}
+
+// Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+func (o Ec2InstanceRootVolumeArgsOutput) Size() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceRootVolumeArgs) *int { return v.Size }).(pulumi.IntPtrOutput)
+}
+
+type Ec2InstanceRootVolumeArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceRootVolumeArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceRootVolumeArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceRootVolumeArgsPtrOutput) ToEc2InstanceRootVolumeArgsPtrOutput() Ec2InstanceRootVolumeArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceRootVolumeArgsPtrOutput) ToEc2InstanceRootVolumeArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceRootVolumeArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceRootVolumeArgsPtrOutput) Elem() Ec2InstanceRootVolumeArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceRootVolumeArgs) Ec2InstanceRootVolumeArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceRootVolumeArgs
+		return ret
+	}).(Ec2InstanceRootVolumeArgsOutput)
+}
+
+// Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+func (o Ec2InstanceRootVolumeArgsPtrOutput) Size() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceRootVolumeArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return v.Size
+	}).(pulumi.IntPtrOutput)
+}
+
+type Ec2InstanceScalingArgs struct {
+	// Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+	CpuTarget *float64 `pulumi:"cpuTarget"`
+	// Give terminating boxes time to finish work.
+	Drain *Ec2InstanceDrainArgs `pulumi:"drain"`
+	// Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+	FallbackTypes []string `pulumi:"fallbackTypes"`
+	// The most boxes running.
+	Max int `pulumi:"max"`
+	// Replace every box at least this often, in days (1-365).
+	MaxLifetime *int `pulumi:"maxLifetime"`
+	// The fewest boxes running.
+	Min int `pulumi:"min"`
+	// Start and stop the whole group on a schedule.
+	Schedules *Ec2InstanceScalingSchedulesArgs `pulumi:"schedules"`
+}
+
+// Ec2InstanceScalingArgsInput is an input type that accepts Ec2InstanceScalingArgsArgs and Ec2InstanceScalingArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceScalingArgsInput` via:
+//
+//	Ec2InstanceScalingArgsArgs{...}
+type Ec2InstanceScalingArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceScalingArgsOutput() Ec2InstanceScalingArgsOutput
+	ToEc2InstanceScalingArgsOutputWithContext(context.Context) Ec2InstanceScalingArgsOutput
+}
+
+type Ec2InstanceScalingArgsArgs struct {
+	// Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+	CpuTarget pulumi.Float64PtrInput `pulumi:"cpuTarget"`
+	// Give terminating boxes time to finish work.
+	Drain Ec2InstanceDrainArgsPtrInput `pulumi:"drain"`
+	// Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+	FallbackTypes pulumi.StringArrayInput `pulumi:"fallbackTypes"`
+	// The most boxes running.
+	Max pulumi.IntInput `pulumi:"max"`
+	// Replace every box at least this often, in days (1-365).
+	MaxLifetime pulumi.IntPtrInput `pulumi:"maxLifetime"`
+	// The fewest boxes running.
+	Min pulumi.IntInput `pulumi:"min"`
+	// Start and stop the whole group on a schedule.
+	Schedules Ec2InstanceScalingSchedulesArgsPtrInput `pulumi:"schedules"`
+}
+
+func (Ec2InstanceScalingArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceScalingArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceScalingArgsArgs) ToEc2InstanceScalingArgsOutput() Ec2InstanceScalingArgsOutput {
+	return i.ToEc2InstanceScalingArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceScalingArgsArgs) ToEc2InstanceScalingArgsOutputWithContext(ctx context.Context) Ec2InstanceScalingArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScalingArgsOutput)
+}
+
+func (i Ec2InstanceScalingArgsArgs) ToEc2InstanceScalingArgsPtrOutput() Ec2InstanceScalingArgsPtrOutput {
+	return i.ToEc2InstanceScalingArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceScalingArgsArgs) ToEc2InstanceScalingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScalingArgsOutput).ToEc2InstanceScalingArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceScalingArgsPtrInput is an input type that accepts Ec2InstanceScalingArgsArgs, Ec2InstanceScalingArgsPtr and Ec2InstanceScalingArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceScalingArgsPtrInput` via:
+//
+//	        Ec2InstanceScalingArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceScalingArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceScalingArgsPtrOutput() Ec2InstanceScalingArgsPtrOutput
+	ToEc2InstanceScalingArgsPtrOutputWithContext(context.Context) Ec2InstanceScalingArgsPtrOutput
+}
+
+type ec2InstanceScalingArgsPtrType Ec2InstanceScalingArgsArgs
+
+func Ec2InstanceScalingArgsPtr(v *Ec2InstanceScalingArgsArgs) Ec2InstanceScalingArgsPtrInput {
+	return (*ec2InstanceScalingArgsPtrType)(v)
+}
+
+func (*ec2InstanceScalingArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceScalingArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceScalingArgsPtrType) ToEc2InstanceScalingArgsPtrOutput() Ec2InstanceScalingArgsPtrOutput {
+	return i.ToEc2InstanceScalingArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceScalingArgsPtrType) ToEc2InstanceScalingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScalingArgsPtrOutput)
+}
+
+type Ec2InstanceScalingArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceScalingArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceScalingArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceScalingArgsOutput) ToEc2InstanceScalingArgsOutput() Ec2InstanceScalingArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingArgsOutput) ToEc2InstanceScalingArgsOutputWithContext(ctx context.Context) Ec2InstanceScalingArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingArgsOutput) ToEc2InstanceScalingArgsPtrOutput() Ec2InstanceScalingArgsPtrOutput {
+	return o.ToEc2InstanceScalingArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceScalingArgsOutput) ToEc2InstanceScalingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceScalingArgs) *Ec2InstanceScalingArgs {
+		return &v
+	}).(Ec2InstanceScalingArgsPtrOutput)
+}
+
+// Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+func (o Ec2InstanceScalingArgsOutput) CpuTarget() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingArgs) *float64 { return v.CpuTarget }).(pulumi.Float64PtrOutput)
+}
+
+// Give terminating boxes time to finish work.
+func (o Ec2InstanceScalingArgsOutput) Drain() Ec2InstanceDrainArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingArgs) *Ec2InstanceDrainArgs { return v.Drain }).(Ec2InstanceDrainArgsPtrOutput)
+}
+
+// Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+func (o Ec2InstanceScalingArgsOutput) FallbackTypes() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingArgs) []string { return v.FallbackTypes }).(pulumi.StringArrayOutput)
+}
+
+// The most boxes running.
+func (o Ec2InstanceScalingArgsOutput) Max() pulumi.IntOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingArgs) int { return v.Max }).(pulumi.IntOutput)
+}
+
+// Replace every box at least this often, in days (1-365).
+func (o Ec2InstanceScalingArgsOutput) MaxLifetime() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingArgs) *int { return v.MaxLifetime }).(pulumi.IntPtrOutput)
+}
+
+// The fewest boxes running.
+func (o Ec2InstanceScalingArgsOutput) Min() pulumi.IntOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingArgs) int { return v.Min }).(pulumi.IntOutput)
+}
+
+// Start and stop the whole group on a schedule.
+func (o Ec2InstanceScalingArgsOutput) Schedules() Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingArgs) *Ec2InstanceScalingSchedulesArgs { return v.Schedules }).(Ec2InstanceScalingSchedulesArgsPtrOutput)
+}
+
+type Ec2InstanceScalingArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceScalingArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceScalingArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceScalingArgsPtrOutput) ToEc2InstanceScalingArgsPtrOutput() Ec2InstanceScalingArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingArgsPtrOutput) ToEc2InstanceScalingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingArgsPtrOutput) Elem() Ec2InstanceScalingArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) Ec2InstanceScalingArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceScalingArgs
+		return ret
+	}).(Ec2InstanceScalingArgsOutput)
+}
+
+// Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+func (o Ec2InstanceScalingArgsPtrOutput) CpuTarget() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.CpuTarget
+	}).(pulumi.Float64PtrOutput)
+}
+
+// Give terminating boxes time to finish work.
+func (o Ec2InstanceScalingArgsPtrOutput) Drain() Ec2InstanceDrainArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) *Ec2InstanceDrainArgs {
+		if v == nil {
+			return nil
+		}
+		return v.Drain
+	}).(Ec2InstanceDrainArgsPtrOutput)
+}
+
+// Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+func (o Ec2InstanceScalingArgsPtrOutput) FallbackTypes() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) []string {
+		if v == nil {
+			return nil
+		}
+		return v.FallbackTypes
+	}).(pulumi.StringArrayOutput)
+}
+
+// The most boxes running.
+func (o Ec2InstanceScalingArgsPtrOutput) Max() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return &v.Max
+	}).(pulumi.IntPtrOutput)
+}
+
+// Replace every box at least this often, in days (1-365).
+func (o Ec2InstanceScalingArgsPtrOutput) MaxLifetime() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return v.MaxLifetime
+	}).(pulumi.IntPtrOutput)
+}
+
+// The fewest boxes running.
+func (o Ec2InstanceScalingArgsPtrOutput) Min() pulumi.IntPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) *int {
+		if v == nil {
+			return nil
+		}
+		return &v.Min
+	}).(pulumi.IntPtrOutput)
+}
+
+// Start and stop the whole group on a schedule.
+func (o Ec2InstanceScalingArgsPtrOutput) Schedules() Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingArgs) *Ec2InstanceScalingSchedulesArgs {
+		if v == nil {
+			return nil
+		}
+		return v.Schedules
+	}).(Ec2InstanceScalingSchedulesArgsPtrOutput)
+}
+
+type Ec2InstanceScalingSchedulesArgs struct {
+	// When the group starts (back to min).
+	Start Ec2InstanceScheduleArgs `pulumi:"start"`
+	// When the group stops (zero boxes; they're terminated, not stopped).
+	Stop Ec2InstanceScheduleArgs `pulumi:"stop"`
+}
+
+// Ec2InstanceScalingSchedulesArgsInput is an input type that accepts Ec2InstanceScalingSchedulesArgsArgs and Ec2InstanceScalingSchedulesArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceScalingSchedulesArgsInput` via:
+//
+//	Ec2InstanceScalingSchedulesArgsArgs{...}
+type Ec2InstanceScalingSchedulesArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceScalingSchedulesArgsOutput() Ec2InstanceScalingSchedulesArgsOutput
+	ToEc2InstanceScalingSchedulesArgsOutputWithContext(context.Context) Ec2InstanceScalingSchedulesArgsOutput
+}
+
+type Ec2InstanceScalingSchedulesArgsArgs struct {
+	// When the group starts (back to min).
+	Start Ec2InstanceScheduleArgsInput `pulumi:"start"`
+	// When the group stops (zero boxes; they're terminated, not stopped).
+	Stop Ec2InstanceScheduleArgsInput `pulumi:"stop"`
+}
+
+func (Ec2InstanceScalingSchedulesArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceScalingSchedulesArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceScalingSchedulesArgsArgs) ToEc2InstanceScalingSchedulesArgsOutput() Ec2InstanceScalingSchedulesArgsOutput {
+	return i.ToEc2InstanceScalingSchedulesArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceScalingSchedulesArgsArgs) ToEc2InstanceScalingSchedulesArgsOutputWithContext(ctx context.Context) Ec2InstanceScalingSchedulesArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScalingSchedulesArgsOutput)
+}
+
+func (i Ec2InstanceScalingSchedulesArgsArgs) ToEc2InstanceScalingSchedulesArgsPtrOutput() Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return i.ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceScalingSchedulesArgsArgs) ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScalingSchedulesArgsOutput).ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceScalingSchedulesArgsPtrInput is an input type that accepts Ec2InstanceScalingSchedulesArgsArgs, Ec2InstanceScalingSchedulesArgsPtr and Ec2InstanceScalingSchedulesArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceScalingSchedulesArgsPtrInput` via:
+//
+//	        Ec2InstanceScalingSchedulesArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceScalingSchedulesArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceScalingSchedulesArgsPtrOutput() Ec2InstanceScalingSchedulesArgsPtrOutput
+	ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(context.Context) Ec2InstanceScalingSchedulesArgsPtrOutput
+}
+
+type ec2InstanceScalingSchedulesArgsPtrType Ec2InstanceScalingSchedulesArgsArgs
+
+func Ec2InstanceScalingSchedulesArgsPtr(v *Ec2InstanceScalingSchedulesArgsArgs) Ec2InstanceScalingSchedulesArgsPtrInput {
+	return (*ec2InstanceScalingSchedulesArgsPtrType)(v)
+}
+
+func (*ec2InstanceScalingSchedulesArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceScalingSchedulesArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceScalingSchedulesArgsPtrType) ToEc2InstanceScalingSchedulesArgsPtrOutput() Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return i.ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceScalingSchedulesArgsPtrType) ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScalingSchedulesArgsPtrOutput)
+}
+
+type Ec2InstanceScalingSchedulesArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceScalingSchedulesArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceScalingSchedulesArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceScalingSchedulesArgsOutput) ToEc2InstanceScalingSchedulesArgsOutput() Ec2InstanceScalingSchedulesArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingSchedulesArgsOutput) ToEc2InstanceScalingSchedulesArgsOutputWithContext(ctx context.Context) Ec2InstanceScalingSchedulesArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingSchedulesArgsOutput) ToEc2InstanceScalingSchedulesArgsPtrOutput() Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return o.ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceScalingSchedulesArgsOutput) ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceScalingSchedulesArgs) *Ec2InstanceScalingSchedulesArgs {
+		return &v
+	}).(Ec2InstanceScalingSchedulesArgsPtrOutput)
+}
+
+// When the group starts (back to min).
+func (o Ec2InstanceScalingSchedulesArgsOutput) Start() Ec2InstanceScheduleArgsOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingSchedulesArgs) Ec2InstanceScheduleArgs { return v.Start }).(Ec2InstanceScheduleArgsOutput)
+}
+
+// When the group stops (zero boxes; they're terminated, not stopped).
+func (o Ec2InstanceScalingSchedulesArgsOutput) Stop() Ec2InstanceScheduleArgsOutput {
+	return o.ApplyT(func(v Ec2InstanceScalingSchedulesArgs) Ec2InstanceScheduleArgs { return v.Stop }).(Ec2InstanceScheduleArgsOutput)
+}
+
+type Ec2InstanceScalingSchedulesArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceScalingSchedulesArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceScalingSchedulesArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceScalingSchedulesArgsPtrOutput) ToEc2InstanceScalingSchedulesArgsPtrOutput() Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingSchedulesArgsPtrOutput) ToEc2InstanceScalingSchedulesArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScalingSchedulesArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceScalingSchedulesArgsPtrOutput) Elem() Ec2InstanceScalingSchedulesArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingSchedulesArgs) Ec2InstanceScalingSchedulesArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceScalingSchedulesArgs
+		return ret
+	}).(Ec2InstanceScalingSchedulesArgsOutput)
+}
+
+// When the group starts (back to min).
+func (o Ec2InstanceScalingSchedulesArgsPtrOutput) Start() Ec2InstanceScheduleArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingSchedulesArgs) *Ec2InstanceScheduleArgs {
+		if v == nil {
+			return nil
+		}
+		return &v.Start
+	}).(Ec2InstanceScheduleArgsPtrOutput)
+}
+
+// When the group stops (zero boxes; they're terminated, not stopped).
+func (o Ec2InstanceScalingSchedulesArgsPtrOutput) Stop() Ec2InstanceScheduleArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScalingSchedulesArgs) *Ec2InstanceScheduleArgs {
+		if v == nil {
+			return nil
+		}
+		return &v.Stop
+	}).(Ec2InstanceScheduleArgsPtrOutput)
+}
+
+type Ec2InstanceScheduleArgs struct {
+	// AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+	Cron string `pulumi:"cron"`
+	// IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+	Timezone *string `pulumi:"timezone"`
+}
+
+// Ec2InstanceScheduleArgsInput is an input type that accepts Ec2InstanceScheduleArgsArgs and Ec2InstanceScheduleArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceScheduleArgsInput` via:
+//
+//	Ec2InstanceScheduleArgsArgs{...}
+type Ec2InstanceScheduleArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceScheduleArgsOutput() Ec2InstanceScheduleArgsOutput
+	ToEc2InstanceScheduleArgsOutputWithContext(context.Context) Ec2InstanceScheduleArgsOutput
+}
+
+type Ec2InstanceScheduleArgsArgs struct {
+	// AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+	Cron pulumi.StringInput `pulumi:"cron"`
+	// IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+	Timezone pulumi.StringPtrInput `pulumi:"timezone"`
+}
+
+func (Ec2InstanceScheduleArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceScheduleArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceScheduleArgsArgs) ToEc2InstanceScheduleArgsOutput() Ec2InstanceScheduleArgsOutput {
+	return i.ToEc2InstanceScheduleArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceScheduleArgsArgs) ToEc2InstanceScheduleArgsOutputWithContext(ctx context.Context) Ec2InstanceScheduleArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScheduleArgsOutput)
+}
+
+func (i Ec2InstanceScheduleArgsArgs) ToEc2InstanceScheduleArgsPtrOutput() Ec2InstanceScheduleArgsPtrOutput {
+	return i.ToEc2InstanceScheduleArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceScheduleArgsArgs) ToEc2InstanceScheduleArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScheduleArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScheduleArgsOutput).ToEc2InstanceScheduleArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceScheduleArgsPtrInput is an input type that accepts Ec2InstanceScheduleArgsArgs, Ec2InstanceScheduleArgsPtr and Ec2InstanceScheduleArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceScheduleArgsPtrInput` via:
+//
+//	        Ec2InstanceScheduleArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceScheduleArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceScheduleArgsPtrOutput() Ec2InstanceScheduleArgsPtrOutput
+	ToEc2InstanceScheduleArgsPtrOutputWithContext(context.Context) Ec2InstanceScheduleArgsPtrOutput
+}
+
+type ec2InstanceScheduleArgsPtrType Ec2InstanceScheduleArgsArgs
+
+func Ec2InstanceScheduleArgsPtr(v *Ec2InstanceScheduleArgsArgs) Ec2InstanceScheduleArgsPtrInput {
+	return (*ec2InstanceScheduleArgsPtrType)(v)
+}
+
+func (*ec2InstanceScheduleArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceScheduleArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceScheduleArgsPtrType) ToEc2InstanceScheduleArgsPtrOutput() Ec2InstanceScheduleArgsPtrOutput {
+	return i.ToEc2InstanceScheduleArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceScheduleArgsPtrType) ToEc2InstanceScheduleArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScheduleArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceScheduleArgsPtrOutput)
+}
+
+type Ec2InstanceScheduleArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceScheduleArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceScheduleArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceScheduleArgsOutput) ToEc2InstanceScheduleArgsOutput() Ec2InstanceScheduleArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceScheduleArgsOutput) ToEc2InstanceScheduleArgsOutputWithContext(ctx context.Context) Ec2InstanceScheduleArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceScheduleArgsOutput) ToEc2InstanceScheduleArgsPtrOutput() Ec2InstanceScheduleArgsPtrOutput {
+	return o.ToEc2InstanceScheduleArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceScheduleArgsOutput) ToEc2InstanceScheduleArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScheduleArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceScheduleArgs) *Ec2InstanceScheduleArgs {
+		return &v
+	}).(Ec2InstanceScheduleArgsPtrOutput)
+}
+
+// AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+func (o Ec2InstanceScheduleArgsOutput) Cron() pulumi.StringOutput {
+	return o.ApplyT(func(v Ec2InstanceScheduleArgs) string { return v.Cron }).(pulumi.StringOutput)
+}
+
+// IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+func (o Ec2InstanceScheduleArgsOutput) Timezone() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceScheduleArgs) *string { return v.Timezone }).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceScheduleArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceScheduleArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceScheduleArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceScheduleArgsPtrOutput) ToEc2InstanceScheduleArgsPtrOutput() Ec2InstanceScheduleArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceScheduleArgsPtrOutput) ToEc2InstanceScheduleArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceScheduleArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceScheduleArgsPtrOutput) Elem() Ec2InstanceScheduleArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceScheduleArgs) Ec2InstanceScheduleArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceScheduleArgs
+		return ret
+	}).(Ec2InstanceScheduleArgsOutput)
+}
+
+// AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+func (o Ec2InstanceScheduleArgsPtrOutput) Cron() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScheduleArgs) *string {
+		if v == nil {
+			return nil
+		}
+		return &v.Cron
+	}).(pulumi.StringPtrOutput)
+}
+
+// IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+func (o Ec2InstanceScheduleArgsPtrOutput) Timezone() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceScheduleArgs) *string {
+		if v == nil {
+			return nil
+		}
+		return v.Timezone
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceSessionLoggingArgs struct {
+	// S3 bucket sessions are logged to.
+	BucketArn *string `pulumi:"bucketArn"`
+	// Key sessions (or their logs) are encrypted with.
+	KmsKeyArn *string `pulumi:"kmsKeyArn"`
+	// CloudWatch Logs group sessions are logged to.
+	LogGroupArn *string `pulumi:"logGroupArn"`
+}
+
+// Ec2InstanceSessionLoggingArgsInput is an input type that accepts Ec2InstanceSessionLoggingArgsArgs and Ec2InstanceSessionLoggingArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceSessionLoggingArgsInput` via:
+//
+//	Ec2InstanceSessionLoggingArgsArgs{...}
+type Ec2InstanceSessionLoggingArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSessionLoggingArgsOutput() Ec2InstanceSessionLoggingArgsOutput
+	ToEc2InstanceSessionLoggingArgsOutputWithContext(context.Context) Ec2InstanceSessionLoggingArgsOutput
+}
+
+type Ec2InstanceSessionLoggingArgsArgs struct {
+	// S3 bucket sessions are logged to.
+	BucketArn pulumi.StringPtrInput `pulumi:"bucketArn"`
+	// Key sessions (or their logs) are encrypted with.
+	KmsKeyArn pulumi.StringPtrInput `pulumi:"kmsKeyArn"`
+	// CloudWatch Logs group sessions are logged to.
+	LogGroupArn pulumi.StringPtrInput `pulumi:"logGroupArn"`
+}
+
+func (Ec2InstanceSessionLoggingArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSessionLoggingArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceSessionLoggingArgsArgs) ToEc2InstanceSessionLoggingArgsOutput() Ec2InstanceSessionLoggingArgsOutput {
+	return i.ToEc2InstanceSessionLoggingArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceSessionLoggingArgsArgs) ToEc2InstanceSessionLoggingArgsOutputWithContext(ctx context.Context) Ec2InstanceSessionLoggingArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSessionLoggingArgsOutput)
+}
+
+func (i Ec2InstanceSessionLoggingArgsArgs) ToEc2InstanceSessionLoggingArgsPtrOutput() Ec2InstanceSessionLoggingArgsPtrOutput {
+	return i.ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceSessionLoggingArgsArgs) ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSessionLoggingArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSessionLoggingArgsOutput).ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceSessionLoggingArgsPtrInput is an input type that accepts Ec2InstanceSessionLoggingArgsArgs, Ec2InstanceSessionLoggingArgsPtr and Ec2InstanceSessionLoggingArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceSessionLoggingArgsPtrInput` via:
+//
+//	        Ec2InstanceSessionLoggingArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceSessionLoggingArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSessionLoggingArgsPtrOutput() Ec2InstanceSessionLoggingArgsPtrOutput
+	ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(context.Context) Ec2InstanceSessionLoggingArgsPtrOutput
+}
+
+type ec2InstanceSessionLoggingArgsPtrType Ec2InstanceSessionLoggingArgsArgs
+
+func Ec2InstanceSessionLoggingArgsPtr(v *Ec2InstanceSessionLoggingArgsArgs) Ec2InstanceSessionLoggingArgsPtrInput {
+	return (*ec2InstanceSessionLoggingArgsPtrType)(v)
+}
+
+func (*ec2InstanceSessionLoggingArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceSessionLoggingArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceSessionLoggingArgsPtrType) ToEc2InstanceSessionLoggingArgsPtrOutput() Ec2InstanceSessionLoggingArgsPtrOutput {
+	return i.ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceSessionLoggingArgsPtrType) ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSessionLoggingArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSessionLoggingArgsPtrOutput)
+}
+
+type Ec2InstanceSessionLoggingArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSessionLoggingArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSessionLoggingArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceSessionLoggingArgsOutput) ToEc2InstanceSessionLoggingArgsOutput() Ec2InstanceSessionLoggingArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceSessionLoggingArgsOutput) ToEc2InstanceSessionLoggingArgsOutputWithContext(ctx context.Context) Ec2InstanceSessionLoggingArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceSessionLoggingArgsOutput) ToEc2InstanceSessionLoggingArgsPtrOutput() Ec2InstanceSessionLoggingArgsPtrOutput {
+	return o.ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceSessionLoggingArgsOutput) ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSessionLoggingArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceSessionLoggingArgs) *Ec2InstanceSessionLoggingArgs {
+		return &v
+	}).(Ec2InstanceSessionLoggingArgsPtrOutput)
+}
+
+// S3 bucket sessions are logged to.
+func (o Ec2InstanceSessionLoggingArgsOutput) BucketArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceSessionLoggingArgs) *string { return v.BucketArn }).(pulumi.StringPtrOutput)
+}
+
+// Key sessions (or their logs) are encrypted with.
+func (o Ec2InstanceSessionLoggingArgsOutput) KmsKeyArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceSessionLoggingArgs) *string { return v.KmsKeyArn }).(pulumi.StringPtrOutput)
+}
+
+// CloudWatch Logs group sessions are logged to.
+func (o Ec2InstanceSessionLoggingArgsOutput) LogGroupArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceSessionLoggingArgs) *string { return v.LogGroupArn }).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceSessionLoggingArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSessionLoggingArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceSessionLoggingArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceSessionLoggingArgsPtrOutput) ToEc2InstanceSessionLoggingArgsPtrOutput() Ec2InstanceSessionLoggingArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSessionLoggingArgsPtrOutput) ToEc2InstanceSessionLoggingArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSessionLoggingArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSessionLoggingArgsPtrOutput) Elem() Ec2InstanceSessionLoggingArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceSessionLoggingArgs) Ec2InstanceSessionLoggingArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceSessionLoggingArgs
+		return ret
+	}).(Ec2InstanceSessionLoggingArgsOutput)
+}
+
+// S3 bucket sessions are logged to.
+func (o Ec2InstanceSessionLoggingArgsPtrOutput) BucketArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSessionLoggingArgs) *string {
+		if v == nil {
+			return nil
+		}
+		return v.BucketArn
+	}).(pulumi.StringPtrOutput)
+}
+
+// Key sessions (or their logs) are encrypted with.
+func (o Ec2InstanceSessionLoggingArgsPtrOutput) KmsKeyArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSessionLoggingArgs) *string {
+		if v == nil {
+			return nil
+		}
+		return v.KmsKeyArn
+	}).(pulumi.StringPtrOutput)
+}
+
+// CloudWatch Logs group sessions are logged to.
+func (o Ec2InstanceSessionLoggingArgsPtrOutput) LogGroupArn() pulumi.StringPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSessionLoggingArgs) *string {
+		if v == nil {
+			return nil
+		}
+		return v.LogGroupArn
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceSpotArgs struct {
+	// Must be true.
+	Enabled bool `pulumi:"enabled"`
+	// Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+	MaxPrice *float64 `pulumi:"maxPrice"`
+	// What happens when AWS takes the capacity back. Single instances only. Default: stop.
+	OnInterruption *Ec2InstanceSpotInterruption `pulumi:"onInterruption"`
+}
+
+// Ec2InstanceSpotArgsInput is an input type that accepts Ec2InstanceSpotArgsArgs and Ec2InstanceSpotArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceSpotArgsInput` via:
+//
+//	Ec2InstanceSpotArgsArgs{...}
+type Ec2InstanceSpotArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSpotArgsOutput() Ec2InstanceSpotArgsOutput
+	ToEc2InstanceSpotArgsOutputWithContext(context.Context) Ec2InstanceSpotArgsOutput
+}
+
+type Ec2InstanceSpotArgsArgs struct {
+	// Must be true.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+	MaxPrice pulumi.Float64PtrInput `pulumi:"maxPrice"`
+	// What happens when AWS takes the capacity back. Single instances only. Default: stop.
+	OnInterruption Ec2InstanceSpotInterruptionPtrInput `pulumi:"onInterruption"`
+}
+
+func (Ec2InstanceSpotArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSpotArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceSpotArgsArgs) ToEc2InstanceSpotArgsOutput() Ec2InstanceSpotArgsOutput {
+	return i.ToEc2InstanceSpotArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceSpotArgsArgs) ToEc2InstanceSpotArgsOutputWithContext(ctx context.Context) Ec2InstanceSpotArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSpotArgsOutput)
+}
+
+func (i Ec2InstanceSpotArgsArgs) ToEc2InstanceSpotArgsPtrOutput() Ec2InstanceSpotArgsPtrOutput {
+	return i.ToEc2InstanceSpotArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceSpotArgsArgs) ToEc2InstanceSpotArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSpotArgsOutput).ToEc2InstanceSpotArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceSpotArgsPtrInput is an input type that accepts Ec2InstanceSpotArgsArgs, Ec2InstanceSpotArgsPtr and Ec2InstanceSpotArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceSpotArgsPtrInput` via:
+//
+//	        Ec2InstanceSpotArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceSpotArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSpotArgsPtrOutput() Ec2InstanceSpotArgsPtrOutput
+	ToEc2InstanceSpotArgsPtrOutputWithContext(context.Context) Ec2InstanceSpotArgsPtrOutput
+}
+
+type ec2InstanceSpotArgsPtrType Ec2InstanceSpotArgsArgs
+
+func Ec2InstanceSpotArgsPtr(v *Ec2InstanceSpotArgsArgs) Ec2InstanceSpotArgsPtrInput {
+	return (*ec2InstanceSpotArgsPtrType)(v)
+}
+
+func (*ec2InstanceSpotArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceSpotArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceSpotArgsPtrType) ToEc2InstanceSpotArgsPtrOutput() Ec2InstanceSpotArgsPtrOutput {
+	return i.ToEc2InstanceSpotArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceSpotArgsPtrType) ToEc2InstanceSpotArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSpotArgsPtrOutput)
+}
+
+type Ec2InstanceSpotArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSpotArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSpotArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceSpotArgsOutput) ToEc2InstanceSpotArgsOutput() Ec2InstanceSpotArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotArgsOutput) ToEc2InstanceSpotArgsOutputWithContext(ctx context.Context) Ec2InstanceSpotArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotArgsOutput) ToEc2InstanceSpotArgsPtrOutput() Ec2InstanceSpotArgsPtrOutput {
+	return o.ToEc2InstanceSpotArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceSpotArgsOutput) ToEc2InstanceSpotArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceSpotArgs) *Ec2InstanceSpotArgs {
+		return &v
+	}).(Ec2InstanceSpotArgsPtrOutput)
+}
+
+// Must be true.
+func (o Ec2InstanceSpotArgsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v Ec2InstanceSpotArgs) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+func (o Ec2InstanceSpotArgsOutput) MaxPrice() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v Ec2InstanceSpotArgs) *float64 { return v.MaxPrice }).(pulumi.Float64PtrOutput)
+}
+
+// What happens when AWS takes the capacity back. Single instances only. Default: stop.
+func (o Ec2InstanceSpotArgsOutput) OnInterruption() Ec2InstanceSpotInterruptionPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceSpotArgs) *Ec2InstanceSpotInterruption { return v.OnInterruption }).(Ec2InstanceSpotInterruptionPtrOutput)
+}
+
+type Ec2InstanceSpotArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSpotArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceSpotArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceSpotArgsPtrOutput) ToEc2InstanceSpotArgsPtrOutput() Ec2InstanceSpotArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotArgsPtrOutput) ToEc2InstanceSpotArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotArgsPtrOutput) Elem() Ec2InstanceSpotArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceSpotArgs) Ec2InstanceSpotArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceSpotArgs
+		return ret
+	}).(Ec2InstanceSpotArgsOutput)
+}
+
+// Must be true.
+func (o Ec2InstanceSpotArgsPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSpotArgs) *bool {
+		if v == nil {
+			return nil
+		}
+		return &v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+func (o Ec2InstanceSpotArgsPtrOutput) MaxPrice() pulumi.Float64PtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSpotArgs) *float64 {
+		if v == nil {
+			return nil
+		}
+		return v.MaxPrice
+	}).(pulumi.Float64PtrOutput)
+}
+
+// What happens when AWS takes the capacity back. Single instances only. Default: stop.
+func (o Ec2InstanceSpotArgsPtrOutput) OnInterruption() Ec2InstanceSpotInterruptionPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSpotArgs) *Ec2InstanceSpotInterruption {
+		if v == nil {
+			return nil
+		}
+		return v.OnInterruption
+	}).(Ec2InstanceSpotInterruptionPtrOutput)
+}
+
+type Ec2InstanceSsmArgs struct {
+	// Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+	Enabled bool `pulumi:"enabled"`
+	// Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+	SessionLogging *Ec2InstanceSessionLoggingArgs `pulumi:"sessionLogging"`
+}
+
+// Ec2InstanceSsmArgsInput is an input type that accepts Ec2InstanceSsmArgsArgs and Ec2InstanceSsmArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceSsmArgsInput` via:
+//
+//	Ec2InstanceSsmArgsArgs{...}
+type Ec2InstanceSsmArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSsmArgsOutput() Ec2InstanceSsmArgsOutput
+	ToEc2InstanceSsmArgsOutputWithContext(context.Context) Ec2InstanceSsmArgsOutput
+}
+
+type Ec2InstanceSsmArgsArgs struct {
+	// Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+	Enabled pulumi.BoolInput `pulumi:"enabled"`
+	// Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+	SessionLogging Ec2InstanceSessionLoggingArgsPtrInput `pulumi:"sessionLogging"`
+}
+
+func (Ec2InstanceSsmArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSsmArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceSsmArgsArgs) ToEc2InstanceSsmArgsOutput() Ec2InstanceSsmArgsOutput {
+	return i.ToEc2InstanceSsmArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceSsmArgsArgs) ToEc2InstanceSsmArgsOutputWithContext(ctx context.Context) Ec2InstanceSsmArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSsmArgsOutput)
+}
+
+func (i Ec2InstanceSsmArgsArgs) ToEc2InstanceSsmArgsPtrOutput() Ec2InstanceSsmArgsPtrOutput {
+	return i.ToEc2InstanceSsmArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceSsmArgsArgs) ToEc2InstanceSsmArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSsmArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSsmArgsOutput).ToEc2InstanceSsmArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceSsmArgsPtrInput is an input type that accepts Ec2InstanceSsmArgsArgs, Ec2InstanceSsmArgsPtr and Ec2InstanceSsmArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceSsmArgsPtrInput` via:
+//
+//	        Ec2InstanceSsmArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceSsmArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSsmArgsPtrOutput() Ec2InstanceSsmArgsPtrOutput
+	ToEc2InstanceSsmArgsPtrOutputWithContext(context.Context) Ec2InstanceSsmArgsPtrOutput
+}
+
+type ec2InstanceSsmArgsPtrType Ec2InstanceSsmArgsArgs
+
+func Ec2InstanceSsmArgsPtr(v *Ec2InstanceSsmArgsArgs) Ec2InstanceSsmArgsPtrInput {
+	return (*ec2InstanceSsmArgsPtrType)(v)
+}
+
+func (*ec2InstanceSsmArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceSsmArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceSsmArgsPtrType) ToEc2InstanceSsmArgsPtrOutput() Ec2InstanceSsmArgsPtrOutput {
+	return i.ToEc2InstanceSsmArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceSsmArgsPtrType) ToEc2InstanceSsmArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSsmArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceSsmArgsPtrOutput)
+}
+
+type Ec2InstanceSsmArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSsmArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSsmArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceSsmArgsOutput) ToEc2InstanceSsmArgsOutput() Ec2InstanceSsmArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceSsmArgsOutput) ToEc2InstanceSsmArgsOutputWithContext(ctx context.Context) Ec2InstanceSsmArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceSsmArgsOutput) ToEc2InstanceSsmArgsPtrOutput() Ec2InstanceSsmArgsPtrOutput {
+	return o.ToEc2InstanceSsmArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceSsmArgsOutput) ToEc2InstanceSsmArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSsmArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceSsmArgs) *Ec2InstanceSsmArgs {
+		return &v
+	}).(Ec2InstanceSsmArgsPtrOutput)
+}
+
+// Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+func (o Ec2InstanceSsmArgsOutput) Enabled() pulumi.BoolOutput {
+	return o.ApplyT(func(v Ec2InstanceSsmArgs) bool { return v.Enabled }).(pulumi.BoolOutput)
+}
+
+// Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+func (o Ec2InstanceSsmArgsOutput) SessionLogging() Ec2InstanceSessionLoggingArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceSsmArgs) *Ec2InstanceSessionLoggingArgs { return v.SessionLogging }).(Ec2InstanceSessionLoggingArgsPtrOutput)
+}
+
+type Ec2InstanceSsmArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSsmArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceSsmArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceSsmArgsPtrOutput) ToEc2InstanceSsmArgsPtrOutput() Ec2InstanceSsmArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSsmArgsPtrOutput) ToEc2InstanceSsmArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceSsmArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSsmArgsPtrOutput) Elem() Ec2InstanceSsmArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceSsmArgs) Ec2InstanceSsmArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceSsmArgs
+		return ret
+	}).(Ec2InstanceSsmArgsOutput)
+}
+
+// Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+func (o Ec2InstanceSsmArgsPtrOutput) Enabled() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSsmArgs) *bool {
+		if v == nil {
+			return nil
+		}
+		return &v.Enabled
+	}).(pulumi.BoolPtrOutput)
+}
+
+// Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+func (o Ec2InstanceSsmArgsPtrOutput) SessionLogging() Ec2InstanceSessionLoggingArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceSsmArgs) *Ec2InstanceSessionLoggingArgs {
+		if v == nil {
+			return nil
+		}
+		return v.SessionLogging
+	}).(Ec2InstanceSessionLoggingArgsPtrOutput)
+}
+
+type Ec2InstanceStorageArgs struct {
+	// Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+	Backup *Ec2InstanceBackupArgs `pulumi:"backup"`
+	// A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+	Data *Ec2InstanceDataVolumeArgs `pulumi:"data"`
+	// The root volume (always encrypted gp3, deleted with the instance).
+	Root *Ec2InstanceRootVolumeArgs `pulumi:"root"`
+}
+
+// Ec2InstanceStorageArgsInput is an input type that accepts Ec2InstanceStorageArgsArgs and Ec2InstanceStorageArgsOutput values.
+// You can construct a concrete instance of `Ec2InstanceStorageArgsInput` via:
+//
+//	Ec2InstanceStorageArgsArgs{...}
+type Ec2InstanceStorageArgsInput interface {
+	pulumi.Input
+
+	ToEc2InstanceStorageArgsOutput() Ec2InstanceStorageArgsOutput
+	ToEc2InstanceStorageArgsOutputWithContext(context.Context) Ec2InstanceStorageArgsOutput
+}
+
+type Ec2InstanceStorageArgsArgs struct {
+	// Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+	Backup Ec2InstanceBackupArgsPtrInput `pulumi:"backup"`
+	// A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+	Data Ec2InstanceDataVolumeArgsPtrInput `pulumi:"data"`
+	// The root volume (always encrypted gp3, deleted with the instance).
+	Root Ec2InstanceRootVolumeArgsPtrInput `pulumi:"root"`
+}
+
+func (Ec2InstanceStorageArgsArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceStorageArgs)(nil)).Elem()
+}
+
+func (i Ec2InstanceStorageArgsArgs) ToEc2InstanceStorageArgsOutput() Ec2InstanceStorageArgsOutput {
+	return i.ToEc2InstanceStorageArgsOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceStorageArgsArgs) ToEc2InstanceStorageArgsOutputWithContext(ctx context.Context) Ec2InstanceStorageArgsOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceStorageArgsOutput)
+}
+
+func (i Ec2InstanceStorageArgsArgs) ToEc2InstanceStorageArgsPtrOutput() Ec2InstanceStorageArgsPtrOutput {
+	return i.ToEc2InstanceStorageArgsPtrOutputWithContext(context.Background())
+}
+
+func (i Ec2InstanceStorageArgsArgs) ToEc2InstanceStorageArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceStorageArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceStorageArgsOutput).ToEc2InstanceStorageArgsPtrOutputWithContext(ctx)
+}
+
+// Ec2InstanceStorageArgsPtrInput is an input type that accepts Ec2InstanceStorageArgsArgs, Ec2InstanceStorageArgsPtr and Ec2InstanceStorageArgsPtrOutput values.
+// You can construct a concrete instance of `Ec2InstanceStorageArgsPtrInput` via:
+//
+//	        Ec2InstanceStorageArgsArgs{...}
+//
+//	or:
+//
+//	        nil
+type Ec2InstanceStorageArgsPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceStorageArgsPtrOutput() Ec2InstanceStorageArgsPtrOutput
+	ToEc2InstanceStorageArgsPtrOutputWithContext(context.Context) Ec2InstanceStorageArgsPtrOutput
+}
+
+type ec2InstanceStorageArgsPtrType Ec2InstanceStorageArgsArgs
+
+func Ec2InstanceStorageArgsPtr(v *Ec2InstanceStorageArgsArgs) Ec2InstanceStorageArgsPtrInput {
+	return (*ec2InstanceStorageArgsPtrType)(v)
+}
+
+func (*ec2InstanceStorageArgsPtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceStorageArgs)(nil)).Elem()
+}
+
+func (i *ec2InstanceStorageArgsPtrType) ToEc2InstanceStorageArgsPtrOutput() Ec2InstanceStorageArgsPtrOutput {
+	return i.ToEc2InstanceStorageArgsPtrOutputWithContext(context.Background())
+}
+
+func (i *ec2InstanceStorageArgsPtrType) ToEc2InstanceStorageArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceStorageArgsPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(Ec2InstanceStorageArgsPtrOutput)
+}
+
+type Ec2InstanceStorageArgsOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceStorageArgsOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceStorageArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceStorageArgsOutput) ToEc2InstanceStorageArgsOutput() Ec2InstanceStorageArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceStorageArgsOutput) ToEc2InstanceStorageArgsOutputWithContext(ctx context.Context) Ec2InstanceStorageArgsOutput {
+	return o
+}
+
+func (o Ec2InstanceStorageArgsOutput) ToEc2InstanceStorageArgsPtrOutput() Ec2InstanceStorageArgsPtrOutput {
+	return o.ToEc2InstanceStorageArgsPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceStorageArgsOutput) ToEc2InstanceStorageArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceStorageArgsPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceStorageArgs) *Ec2InstanceStorageArgs {
+		return &v
+	}).(Ec2InstanceStorageArgsPtrOutput)
+}
+
+// Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+func (o Ec2InstanceStorageArgsOutput) Backup() Ec2InstanceBackupArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceStorageArgs) *Ec2InstanceBackupArgs { return v.Backup }).(Ec2InstanceBackupArgsPtrOutput)
+}
+
+// A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+func (o Ec2InstanceStorageArgsOutput) Data() Ec2InstanceDataVolumeArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceStorageArgs) *Ec2InstanceDataVolumeArgs { return v.Data }).(Ec2InstanceDataVolumeArgsPtrOutput)
+}
+
+// The root volume (always encrypted gp3, deleted with the instance).
+func (o Ec2InstanceStorageArgsOutput) Root() Ec2InstanceRootVolumeArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceStorageArgs) *Ec2InstanceRootVolumeArgs { return v.Root }).(Ec2InstanceRootVolumeArgsPtrOutput)
+}
+
+type Ec2InstanceStorageArgsPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceStorageArgsPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceStorageArgs)(nil)).Elem()
+}
+
+func (o Ec2InstanceStorageArgsPtrOutput) ToEc2InstanceStorageArgsPtrOutput() Ec2InstanceStorageArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceStorageArgsPtrOutput) ToEc2InstanceStorageArgsPtrOutputWithContext(ctx context.Context) Ec2InstanceStorageArgsPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceStorageArgsPtrOutput) Elem() Ec2InstanceStorageArgsOutput {
+	return o.ApplyT(func(v *Ec2InstanceStorageArgs) Ec2InstanceStorageArgs {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceStorageArgs
+		return ret
+	}).(Ec2InstanceStorageArgsOutput)
+}
+
+// Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+func (o Ec2InstanceStorageArgsPtrOutput) Backup() Ec2InstanceBackupArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceStorageArgs) *Ec2InstanceBackupArgs {
+		if v == nil {
+			return nil
+		}
+		return v.Backup
+	}).(Ec2InstanceBackupArgsPtrOutput)
+}
+
+// A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+func (o Ec2InstanceStorageArgsPtrOutput) Data() Ec2InstanceDataVolumeArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceStorageArgs) *Ec2InstanceDataVolumeArgs {
+		if v == nil {
+			return nil
+		}
+		return v.Data
+	}).(Ec2InstanceDataVolumeArgsPtrOutput)
+}
+
+// The root volume (always encrypted gp3, deleted with the instance).
+func (o Ec2InstanceStorageArgsPtrOutput) Root() Ec2InstanceRootVolumeArgsPtrOutput {
+	return o.ApplyT(func(v *Ec2InstanceStorageArgs) *Ec2InstanceRootVolumeArgs {
+		if v == nil {
+			return nil
+		}
+		return v.Root
+	}).(Ec2InstanceRootVolumeArgsPtrOutput)
+}
+
 type Ec2InstanceVpcArgs struct {
-	// Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.
+	// Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.
 	AllowAllOutbound *bool `pulumi:"allowAllOutbound"`
-	// CIDR-scoped egress rules. One SG rule per port per CIDR.
+	// Scoped outbound destinations, one rule per port per range. A public range needs NAT.
 	Cidrs []Ec2InstanceVpcCidrArgs `pulumi:"cidrs"`
-	// Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.
+	// Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.
 	HasNat *bool `pulumi:"hasNat"`
-	// Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output<string[]> - pass vpc.privateSubnetIds directly. Ignored when subnetId is set.
+	// Opens outbound traffic to the internet through the VPC's NAT.
+	Nat *Ec2InstanceNatArgs `pulumi:"nat"`
+	// Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them.
+	NatPublicIps interface{} `pulumi:"natPublicIps"`
+	// The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set.
 	PrivateSubnetIds interface{} `pulumi:"privateSubnetIds"`
-	// Places the instance in this subnet. Use it for a public subnet with publicIp.
+	// Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.
 	SubnetId *string `pulumi:"subnetId"`
-	// The ID of the VPC. Accepts Output<string> - pass vpc.vpcId directly.
+	// The ID of the VPC. Accepts Output<string>; comes from vpc.network.
 	VpcId interface{} `pulumi:"vpcId"`
 }
 
@@ -10670,17 +13495,21 @@ type Ec2InstanceVpcArgsInput interface {
 }
 
 type Ec2InstanceVpcArgsArgs struct {
-	// Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.
+	// Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.
 	AllowAllOutbound pulumi.BoolPtrInput `pulumi:"allowAllOutbound"`
-	// CIDR-scoped egress rules. One SG rule per port per CIDR.
+	// Scoped outbound destinations, one rule per port per range. A public range needs NAT.
 	Cidrs Ec2InstanceVpcCidrArgsArrayInput `pulumi:"cidrs"`
-	// Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.
+	// Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.
 	HasNat pulumi.BoolPtrInput `pulumi:"hasNat"`
-	// Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output<string[]> - pass vpc.privateSubnetIds directly. Ignored when subnetId is set.
+	// Opens outbound traffic to the internet through the VPC's NAT.
+	Nat Ec2InstanceNatArgsPtrInput `pulumi:"nat"`
+	// Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them.
+	NatPublicIps pulumi.Input `pulumi:"natPublicIps"`
+	// The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set.
 	PrivateSubnetIds pulumi.Input `pulumi:"privateSubnetIds"`
-	// Places the instance in this subnet. Use it for a public subnet with publicIp.
+	// Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.
 	SubnetId pulumi.StringPtrInput `pulumi:"subnetId"`
-	// The ID of the VPC. Accepts Output<string> - pass vpc.vpcId directly.
+	// The ID of the VPC. Accepts Output<string>; comes from vpc.network.
 	VpcId pulumi.Input `pulumi:"vpcId"`
 }
 
@@ -10710,32 +13539,42 @@ func (o Ec2InstanceVpcArgsOutput) ToEc2InstanceVpcArgsOutputWithContext(ctx cont
 	return o
 }
 
-// Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.
+// Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.
 func (o Ec2InstanceVpcArgsOutput) AllowAllOutbound() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v Ec2InstanceVpcArgs) *bool { return v.AllowAllOutbound }).(pulumi.BoolPtrOutput)
 }
 
-// CIDR-scoped egress rules. One SG rule per port per CIDR.
+// Scoped outbound destinations, one rule per port per range. A public range needs NAT.
 func (o Ec2InstanceVpcArgsOutput) Cidrs() Ec2InstanceVpcCidrArgsArrayOutput {
 	return o.ApplyT(func(v Ec2InstanceVpcArgs) []Ec2InstanceVpcCidrArgs { return v.Cidrs }).(Ec2InstanceVpcCidrArgsArrayOutput)
 }
 
-// Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.
+// Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.
 func (o Ec2InstanceVpcArgsOutput) HasNat() pulumi.BoolPtrOutput {
 	return o.ApplyT(func(v Ec2InstanceVpcArgs) *bool { return v.HasNat }).(pulumi.BoolPtrOutput)
 }
 
-// Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output<string[]> - pass vpc.privateSubnetIds directly. Ignored when subnetId is set.
+// Opens outbound traffic to the internet through the VPC's NAT.
+func (o Ec2InstanceVpcArgsOutput) Nat() Ec2InstanceNatArgsPtrOutput {
+	return o.ApplyT(func(v Ec2InstanceVpcArgs) *Ec2InstanceNatArgs { return v.Nat }).(Ec2InstanceNatArgsPtrOutput)
+}
+
+// Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them.
+func (o Ec2InstanceVpcArgsOutput) NatPublicIps() pulumi.AnyOutput {
+	return o.ApplyT(func(v Ec2InstanceVpcArgs) interface{} { return v.NatPublicIps }).(pulumi.AnyOutput)
+}
+
+// The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set.
 func (o Ec2InstanceVpcArgsOutput) PrivateSubnetIds() pulumi.AnyOutput {
 	return o.ApplyT(func(v Ec2InstanceVpcArgs) interface{} { return v.PrivateSubnetIds }).(pulumi.AnyOutput)
 }
 
-// Places the instance in this subnet. Use it for a public subnet with publicIp.
+// Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.
 func (o Ec2InstanceVpcArgsOutput) SubnetId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v Ec2InstanceVpcArgs) *string { return v.SubnetId }).(pulumi.StringPtrOutput)
 }
 
-// The ID of the VPC. Accepts Output<string> - pass vpc.vpcId directly.
+// The ID of the VPC. Accepts Output<string>; comes from vpc.network.
 func (o Ec2InstanceVpcArgsOutput) VpcId() pulumi.AnyOutput {
 	return o.ApplyT(func(v Ec2InstanceVpcArgs) interface{} { return v.VpcId }).(pulumi.AnyOutput)
 }
@@ -10844,419 +13683,6 @@ func (o Ec2InstanceVpcCidrArgsArrayOutput) Index(i pulumi.IntInput) Ec2InstanceV
 	return pulumi.All(o, i).ApplyT(func(vs []interface{}) Ec2InstanceVpcCidrArgs {
 		return vs[0].([]Ec2InstanceVpcCidrArgs)[vs[1].(int)]
 	}).(Ec2InstanceVpcCidrArgsOutput)
-}
-
-type EcrRepositoryHatchArgs struct {
-	EcrRepository *EcrRepositoryOverrides `pulumi:"ecrRepository"`
-}
-
-// EcrRepositoryHatchArgsInput is an input type that accepts EcrRepositoryHatchArgsArgs and EcrRepositoryHatchArgsOutput values.
-// You can construct a concrete instance of `EcrRepositoryHatchArgsInput` via:
-//
-//	EcrRepositoryHatchArgsArgs{...}
-type EcrRepositoryHatchArgsInput interface {
-	pulumi.Input
-
-	ToEcrRepositoryHatchArgsOutput() EcrRepositoryHatchArgsOutput
-	ToEcrRepositoryHatchArgsOutputWithContext(context.Context) EcrRepositoryHatchArgsOutput
-}
-
-type EcrRepositoryHatchArgsArgs struct {
-	EcrRepository EcrRepositoryOverridesPtrInput `pulumi:"ecrRepository"`
-}
-
-func (EcrRepositoryHatchArgsArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*EcrRepositoryHatchArgs)(nil)).Elem()
-}
-
-func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsOutput() EcrRepositoryHatchArgsOutput {
-	return i.ToEcrRepositoryHatchArgsOutputWithContext(context.Background())
-}
-
-func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryHatchArgsOutput)
-}
-
-func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
-	return i.ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Background())
-}
-
-func (i EcrRepositoryHatchArgsArgs) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryHatchArgsOutput).ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx)
-}
-
-// EcrRepositoryHatchArgsPtrInput is an input type that accepts EcrRepositoryHatchArgsArgs, EcrRepositoryHatchArgsPtr and EcrRepositoryHatchArgsPtrOutput values.
-// You can construct a concrete instance of `EcrRepositoryHatchArgsPtrInput` via:
-//
-//	        EcrRepositoryHatchArgsArgs{...}
-//
-//	or:
-//
-//	        nil
-type EcrRepositoryHatchArgsPtrInput interface {
-	pulumi.Input
-
-	ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput
-	ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Context) EcrRepositoryHatchArgsPtrOutput
-}
-
-type ecrRepositoryHatchArgsPtrType EcrRepositoryHatchArgsArgs
-
-func EcrRepositoryHatchArgsPtr(v *EcrRepositoryHatchArgsArgs) EcrRepositoryHatchArgsPtrInput {
-	return (*ecrRepositoryHatchArgsPtrType)(v)
-}
-
-func (*ecrRepositoryHatchArgsPtrType) ElementType() reflect.Type {
-	return reflect.TypeOf((**EcrRepositoryHatchArgs)(nil)).Elem()
-}
-
-func (i *ecrRepositoryHatchArgsPtrType) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
-	return i.ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Background())
-}
-
-func (i *ecrRepositoryHatchArgsPtrType) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryHatchArgsPtrOutput)
-}
-
-type EcrRepositoryHatchArgsOutput struct{ *pulumi.OutputState }
-
-func (EcrRepositoryHatchArgsOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*EcrRepositoryHatchArgs)(nil)).Elem()
-}
-
-func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsOutput() EcrRepositoryHatchArgsOutput {
-	return o
-}
-
-func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsOutput {
-	return o
-}
-
-func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
-	return o.ToEcrRepositoryHatchArgsPtrOutputWithContext(context.Background())
-}
-
-func (o EcrRepositoryHatchArgsOutput) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
-	return o.ApplyTWithContext(ctx, func(_ context.Context, v EcrRepositoryHatchArgs) *EcrRepositoryHatchArgs {
-		return &v
-	}).(EcrRepositoryHatchArgsPtrOutput)
-}
-
-func (o EcrRepositoryHatchArgsOutput) EcrRepository() EcrRepositoryOverridesPtrOutput {
-	return o.ApplyT(func(v EcrRepositoryHatchArgs) *EcrRepositoryOverrides { return v.EcrRepository }).(EcrRepositoryOverridesPtrOutput)
-}
-
-type EcrRepositoryHatchArgsPtrOutput struct{ *pulumi.OutputState }
-
-func (EcrRepositoryHatchArgsPtrOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((**EcrRepositoryHatchArgs)(nil)).Elem()
-}
-
-func (o EcrRepositoryHatchArgsPtrOutput) ToEcrRepositoryHatchArgsPtrOutput() EcrRepositoryHatchArgsPtrOutput {
-	return o
-}
-
-func (o EcrRepositoryHatchArgsPtrOutput) ToEcrRepositoryHatchArgsPtrOutputWithContext(ctx context.Context) EcrRepositoryHatchArgsPtrOutput {
-	return o
-}
-
-func (o EcrRepositoryHatchArgsPtrOutput) Elem() EcrRepositoryHatchArgsOutput {
-	return o.ApplyT(func(v *EcrRepositoryHatchArgs) EcrRepositoryHatchArgs {
-		if v != nil {
-			return *v
-		}
-		var ret EcrRepositoryHatchArgs
-		return ret
-	}).(EcrRepositoryHatchArgsOutput)
-}
-
-func (o EcrRepositoryHatchArgsPtrOutput) EcrRepository() EcrRepositoryOverridesPtrOutput {
-	return o.ApplyT(func(v *EcrRepositoryHatchArgs) *EcrRepositoryOverrides {
-		if v == nil {
-			return nil
-		}
-		return v.EcrRepository
-	}).(EcrRepositoryOverridesPtrOutput)
-}
-
-type EcrRepositoryOverrides struct {
-	// Encryption configuration for the repository. See below for schema.
-	EncryptionConfigurations []ecr.RepositoryEncryptionConfiguration `pulumi:"encryptionConfigurations"`
-	// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-	// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-	ForceDelete *bool `pulumi:"forceDelete"`
-	// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-	ImageScanningConfiguration *ecr.RepositoryImageScanningConfiguration `pulumi:"imageScanningConfiguration"`
-	// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-	ImageTagMutability *string `pulumi:"imageTagMutability"`
-	// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-	ImageTagMutabilityExclusionFilters []ecr.RepositoryImageTagMutabilityExclusionFilter `pulumi:"imageTagMutabilityExclusionFilters"`
-	// Name of the repository.
-	Name *string `pulumi:"name"`
-	// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-	Region *string `pulumi:"region"`
-	// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-	Tags map[string]string `pulumi:"tags"`
-}
-
-// EcrRepositoryOverridesInput is an input type that accepts EcrRepositoryOverridesArgs and EcrRepositoryOverridesOutput values.
-// You can construct a concrete instance of `EcrRepositoryOverridesInput` via:
-//
-//	EcrRepositoryOverridesArgs{...}
-type EcrRepositoryOverridesInput interface {
-	pulumi.Input
-
-	ToEcrRepositoryOverridesOutput() EcrRepositoryOverridesOutput
-	ToEcrRepositoryOverridesOutputWithContext(context.Context) EcrRepositoryOverridesOutput
-}
-
-type EcrRepositoryOverridesArgs struct {
-	// Encryption configuration for the repository. See below for schema.
-	EncryptionConfigurations ecr.RepositoryEncryptionConfigurationArrayInput `pulumi:"encryptionConfigurations"`
-	// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-	// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-	ForceDelete pulumi.BoolPtrInput `pulumi:"forceDelete"`
-	// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-	ImageScanningConfiguration ecr.RepositoryImageScanningConfigurationPtrInput `pulumi:"imageScanningConfiguration"`
-	// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-	ImageTagMutability pulumi.StringPtrInput `pulumi:"imageTagMutability"`
-	// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-	ImageTagMutabilityExclusionFilters ecr.RepositoryImageTagMutabilityExclusionFilterArrayInput `pulumi:"imageTagMutabilityExclusionFilters"`
-	// Name of the repository.
-	Name pulumi.StringPtrInput `pulumi:"name"`
-	// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-	Region pulumi.StringPtrInput `pulumi:"region"`
-	// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-	Tags pulumi.StringMapInput `pulumi:"tags"`
-}
-
-func (EcrRepositoryOverridesArgs) ElementType() reflect.Type {
-	return reflect.TypeOf((*EcrRepositoryOverrides)(nil)).Elem()
-}
-
-func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesOutput() EcrRepositoryOverridesOutput {
-	return i.ToEcrRepositoryOverridesOutputWithContext(context.Background())
-}
-
-func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesOutputWithContext(ctx context.Context) EcrRepositoryOverridesOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryOverridesOutput)
-}
-
-func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
-	return i.ToEcrRepositoryOverridesPtrOutputWithContext(context.Background())
-}
-
-func (i EcrRepositoryOverridesArgs) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryOverridesOutput).ToEcrRepositoryOverridesPtrOutputWithContext(ctx)
-}
-
-// EcrRepositoryOverridesPtrInput is an input type that accepts EcrRepositoryOverridesArgs, EcrRepositoryOverridesPtr and EcrRepositoryOverridesPtrOutput values.
-// You can construct a concrete instance of `EcrRepositoryOverridesPtrInput` via:
-//
-//	        EcrRepositoryOverridesArgs{...}
-//
-//	or:
-//
-//	        nil
-type EcrRepositoryOverridesPtrInput interface {
-	pulumi.Input
-
-	ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput
-	ToEcrRepositoryOverridesPtrOutputWithContext(context.Context) EcrRepositoryOverridesPtrOutput
-}
-
-type ecrRepositoryOverridesPtrType EcrRepositoryOverridesArgs
-
-func EcrRepositoryOverridesPtr(v *EcrRepositoryOverridesArgs) EcrRepositoryOverridesPtrInput {
-	return (*ecrRepositoryOverridesPtrType)(v)
-}
-
-func (*ecrRepositoryOverridesPtrType) ElementType() reflect.Type {
-	return reflect.TypeOf((**EcrRepositoryOverrides)(nil)).Elem()
-}
-
-func (i *ecrRepositoryOverridesPtrType) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
-	return i.ToEcrRepositoryOverridesPtrOutputWithContext(context.Background())
-}
-
-func (i *ecrRepositoryOverridesPtrType) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
-	return pulumi.ToOutputWithContext(ctx, i).(EcrRepositoryOverridesPtrOutput)
-}
-
-type EcrRepositoryOverridesOutput struct{ *pulumi.OutputState }
-
-func (EcrRepositoryOverridesOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((*EcrRepositoryOverrides)(nil)).Elem()
-}
-
-func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesOutput() EcrRepositoryOverridesOutput {
-	return o
-}
-
-func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesOutputWithContext(ctx context.Context) EcrRepositoryOverridesOutput {
-	return o
-}
-
-func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
-	return o.ToEcrRepositoryOverridesPtrOutputWithContext(context.Background())
-}
-
-func (o EcrRepositoryOverridesOutput) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
-	return o.ApplyTWithContext(ctx, func(_ context.Context, v EcrRepositoryOverrides) *EcrRepositoryOverrides {
-		return &v
-	}).(EcrRepositoryOverridesPtrOutput)
-}
-
-// Encryption configuration for the repository. See below for schema.
-func (o EcrRepositoryOverridesOutput) EncryptionConfigurations() ecr.RepositoryEncryptionConfigurationArrayOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) []ecr.RepositoryEncryptionConfiguration {
-		return v.EncryptionConfigurations
-	}).(ecr.RepositoryEncryptionConfigurationArrayOutput)
-}
-
-// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-func (o EcrRepositoryOverridesOutput) ForceDelete() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) *bool { return v.ForceDelete }).(pulumi.BoolPtrOutput)
-}
-
-// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-func (o EcrRepositoryOverridesOutput) ImageScanningConfiguration() ecr.RepositoryImageScanningConfigurationPtrOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) *ecr.RepositoryImageScanningConfiguration {
-		return v.ImageScanningConfiguration
-	}).(ecr.RepositoryImageScanningConfigurationPtrOutput)
-}
-
-// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-func (o EcrRepositoryOverridesOutput) ImageTagMutability() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) *string { return v.ImageTagMutability }).(pulumi.StringPtrOutput)
-}
-
-// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-func (o EcrRepositoryOverridesOutput) ImageTagMutabilityExclusionFilters() ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) []ecr.RepositoryImageTagMutabilityExclusionFilter {
-		return v.ImageTagMutabilityExclusionFilters
-	}).(ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput)
-}
-
-// Name of the repository.
-func (o EcrRepositoryOverridesOutput) Name() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) *string { return v.Name }).(pulumi.StringPtrOutput)
-}
-
-// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-func (o EcrRepositoryOverridesOutput) Region() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) *string { return v.Region }).(pulumi.StringPtrOutput)
-}
-
-// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-func (o EcrRepositoryOverridesOutput) Tags() pulumi.StringMapOutput {
-	return o.ApplyT(func(v EcrRepositoryOverrides) map[string]string { return v.Tags }).(pulumi.StringMapOutput)
-}
-
-type EcrRepositoryOverridesPtrOutput struct{ *pulumi.OutputState }
-
-func (EcrRepositoryOverridesPtrOutput) ElementType() reflect.Type {
-	return reflect.TypeOf((**EcrRepositoryOverrides)(nil)).Elem()
-}
-
-func (o EcrRepositoryOverridesPtrOutput) ToEcrRepositoryOverridesPtrOutput() EcrRepositoryOverridesPtrOutput {
-	return o
-}
-
-func (o EcrRepositoryOverridesPtrOutput) ToEcrRepositoryOverridesPtrOutputWithContext(ctx context.Context) EcrRepositoryOverridesPtrOutput {
-	return o
-}
-
-func (o EcrRepositoryOverridesPtrOutput) Elem() EcrRepositoryOverridesOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) EcrRepositoryOverrides {
-		if v != nil {
-			return *v
-		}
-		var ret EcrRepositoryOverrides
-		return ret
-	}).(EcrRepositoryOverridesOutput)
-}
-
-// Encryption configuration for the repository. See below for schema.
-func (o EcrRepositoryOverridesPtrOutput) EncryptionConfigurations() ecr.RepositoryEncryptionConfigurationArrayOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) []ecr.RepositoryEncryptionConfiguration {
-		if v == nil {
-			return nil
-		}
-		return v.EncryptionConfigurations
-	}).(ecr.RepositoryEncryptionConfigurationArrayOutput)
-}
-
-// If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-// Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-func (o EcrRepositoryOverridesPtrOutput) ForceDelete() pulumi.BoolPtrOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) *bool {
-		if v == nil {
-			return nil
-		}
-		return v.ForceDelete
-	}).(pulumi.BoolPtrOutput)
-}
-
-// Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-func (o EcrRepositoryOverridesPtrOutput) ImageScanningConfiguration() ecr.RepositoryImageScanningConfigurationPtrOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) *ecr.RepositoryImageScanningConfiguration {
-		if v == nil {
-			return nil
-		}
-		return v.ImageScanningConfiguration
-	}).(ecr.RepositoryImageScanningConfigurationPtrOutput)
-}
-
-// The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-func (o EcrRepositoryOverridesPtrOutput) ImageTagMutability() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) *string {
-		if v == nil {
-			return nil
-		}
-		return v.ImageTagMutability
-	}).(pulumi.StringPtrOutput)
-}
-
-// Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-func (o EcrRepositoryOverridesPtrOutput) ImageTagMutabilityExclusionFilters() ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) []ecr.RepositoryImageTagMutabilityExclusionFilter {
-		if v == nil {
-			return nil
-		}
-		return v.ImageTagMutabilityExclusionFilters
-	}).(ecr.RepositoryImageTagMutabilityExclusionFilterArrayOutput)
-}
-
-// Name of the repository.
-func (o EcrRepositoryOverridesPtrOutput) Name() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) *string {
-		if v == nil {
-			return nil
-		}
-		return v.Name
-	}).(pulumi.StringPtrOutput)
-}
-
-// Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-func (o EcrRepositoryOverridesPtrOutput) Region() pulumi.StringPtrOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) *string {
-		if v == nil {
-			return nil
-		}
-		return v.Region
-	}).(pulumi.StringPtrOutput)
-}
-
-// A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-func (o EcrRepositoryOverridesPtrOutput) Tags() pulumi.StringMapOutput {
-	return o.ApplyT(func(v *EcrRepositoryOverrides) map[string]string {
-		if v == nil {
-			return nil
-		}
-		return v.Tags
-	}).(pulumi.StringMapOutput)
 }
 
 // Direct overrides for the underlying aws.cloudwatch.EventArchive resource. Use retentionDays to change the default 7 day retention.
@@ -20793,17 +23219,47 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoHatchArgsPtrInput)(nil)).Elem(), DynamoHatchArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoOverridesInput)(nil)).Elem(), DynamoOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoOverridesPtrInput)(nil)).Elem(), DynamoOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceBackupArgsInput)(nil)).Elem(), Ec2InstanceBackupArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceBackupArgsPtrInput)(nil)).Elem(), Ec2InstanceBackupArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDataVolumeArgsInput)(nil)).Elem(), Ec2InstanceDataVolumeArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDataVolumeArgsPtrInput)(nil)).Elem(), Ec2InstanceDataVolumeArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDeploymentArgsInput)(nil)).Elem(), Ec2InstanceDeploymentArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDeploymentArgsPtrInput)(nil)).Elem(), Ec2InstanceDeploymentArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDrainArgsInput)(nil)).Elem(), Ec2InstanceDrainArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDrainArgsPtrInput)(nil)).Elem(), Ec2InstanceDrainArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceEncryptionArgsInput)(nil)).Elem(), Ec2InstanceEncryptionArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceEncryptionArgsPtrInput)(nil)).Elem(), Ec2InstanceEncryptionArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceHatchArgsInput)(nil)).Elem(), Ec2InstanceHatchArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceHatchArgsPtrInput)(nil)).Elem(), Ec2InstanceHatchArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceImdsV1ArgsInput)(nil)).Elem(), Ec2InstanceImdsV1ArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceImdsV1ArgsPtrInput)(nil)).Elem(), Ec2InstanceImdsV1ArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceNatArgsInput)(nil)).Elem(), Ec2InstanceNatArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceNatArgsPtrInput)(nil)).Elem(), Ec2InstanceNatArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceOverridesInput)(nil)).Elem(), Ec2InstanceOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceOverridesPtrInput)(nil)).Elem(), Ec2InstanceOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePatchingArgsInput)(nil)).Elem(), Ec2InstancePatchingArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePatchingArgsPtrInput)(nil)).Elem(), Ec2InstancePatchingArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePermissionInput)(nil)).Elem(), Ec2InstancePermissionArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePermissionArrayInput)(nil)).Elem(), Ec2InstancePermissionArray{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceRootVolumeArgsInput)(nil)).Elem(), Ec2InstanceRootVolumeArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceRootVolumeArgsPtrInput)(nil)).Elem(), Ec2InstanceRootVolumeArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceScalingArgsInput)(nil)).Elem(), Ec2InstanceScalingArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceScalingArgsPtrInput)(nil)).Elem(), Ec2InstanceScalingArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceScalingSchedulesArgsInput)(nil)).Elem(), Ec2InstanceScalingSchedulesArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceScalingSchedulesArgsPtrInput)(nil)).Elem(), Ec2InstanceScalingSchedulesArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceScheduleArgsInput)(nil)).Elem(), Ec2InstanceScheduleArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceScheduleArgsPtrInput)(nil)).Elem(), Ec2InstanceScheduleArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSessionLoggingArgsInput)(nil)).Elem(), Ec2InstanceSessionLoggingArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSessionLoggingArgsPtrInput)(nil)).Elem(), Ec2InstanceSessionLoggingArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSpotArgsInput)(nil)).Elem(), Ec2InstanceSpotArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSpotArgsPtrInput)(nil)).Elem(), Ec2InstanceSpotArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSsmArgsInput)(nil)).Elem(), Ec2InstanceSsmArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSsmArgsPtrInput)(nil)).Elem(), Ec2InstanceSsmArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceStorageArgsInput)(nil)).Elem(), Ec2InstanceStorageArgsArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceStorageArgsPtrInput)(nil)).Elem(), Ec2InstanceStorageArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceVpcArgsInput)(nil)).Elem(), Ec2InstanceVpcArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceVpcCidrArgsInput)(nil)).Elem(), Ec2InstanceVpcCidrArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceVpcCidrArgsArrayInput)(nil)).Elem(), Ec2InstanceVpcCidrArgsArray{})
-	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryHatchArgsInput)(nil)).Elem(), EcrRepositoryHatchArgsArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryHatchArgsPtrInput)(nil)).Elem(), EcrRepositoryHatchArgsArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryOverridesInput)(nil)).Elem(), EcrRepositoryOverridesArgs{})
-	pulumi.RegisterInputType(reflect.TypeOf((*EcrRepositoryOverridesPtrInput)(nil)).Elem(), EcrRepositoryOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*EventBridgeHatchArgsInput)(nil)).Elem(), EventBridgeHatchArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*EventBridgeHatchArgsPtrInput)(nil)).Elem(), EventBridgeHatchArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*EventBridgeOverridesInput)(nil)).Elem(), EventBridgeOverridesArgs{})
@@ -20992,17 +23448,47 @@ func init() {
 	pulumi.RegisterOutputType(DynamoHatchArgsPtrOutput{})
 	pulumi.RegisterOutputType(DynamoOverridesOutput{})
 	pulumi.RegisterOutputType(DynamoOverridesPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceBackupArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceBackupArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDataVolumeArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDataVolumeArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDeploymentArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDeploymentArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDrainArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDrainArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceEncryptionArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceEncryptionArgsPtrOutput{})
 	pulumi.RegisterOutputType(Ec2InstanceHatchArgsOutput{})
 	pulumi.RegisterOutputType(Ec2InstanceHatchArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceImdsV1ArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceImdsV1ArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceNatArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceNatArgsPtrOutput{})
 	pulumi.RegisterOutputType(Ec2InstanceOverridesOutput{})
 	pulumi.RegisterOutputType(Ec2InstanceOverridesPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePatchingArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePatchingArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePermissionOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePermissionArrayOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceRootVolumeArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceRootVolumeArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceScalingArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceScalingArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceScalingSchedulesArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceScalingSchedulesArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceScheduleArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceScheduleArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSessionLoggingArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSessionLoggingArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSpotArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSpotArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSsmArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSsmArgsPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceStorageArgsOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceStorageArgsPtrOutput{})
 	pulumi.RegisterOutputType(Ec2InstanceVpcArgsOutput{})
 	pulumi.RegisterOutputType(Ec2InstanceVpcCidrArgsOutput{})
 	pulumi.RegisterOutputType(Ec2InstanceVpcCidrArgsArrayOutput{})
-	pulumi.RegisterOutputType(EcrRepositoryHatchArgsOutput{})
-	pulumi.RegisterOutputType(EcrRepositoryHatchArgsPtrOutput{})
-	pulumi.RegisterOutputType(EcrRepositoryOverridesOutput{})
-	pulumi.RegisterOutputType(EcrRepositoryOverridesPtrOutput{})
 	pulumi.RegisterOutputType(EventBridgeHatchArgsOutput{})
 	pulumi.RegisterOutputType(EventBridgeHatchArgsPtrOutput{})
 	pulumi.RegisterOutputType(EventBridgeOverridesOutput{})

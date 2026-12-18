@@ -22,6 +22,10 @@ type Vpc struct {
 	BastionSecurityGroupId pulumi.StringPtrOutput `pulumi:"bastionSecurityGroupId"`
 	// The ID of the VPC default security group. All rules removed — not used by Anvil components.
 	DefaultSecurityGroupId pulumi.StringOutput `pulumi:"defaultSecurityGroupId"`
+	// True when private subnets route outbound traffic through NAT. Compute reads it through vpc.network.
+	HasNat pulumi.BoolOutput `pulumi:"hasNat"`
+	// The public IPs NAT traffic leaves from: one Elastic IP per NAT Gateway, or the fck-nat instance's Elastic IP (about $3.60/month). Empty without NAT. Compute uses them to pin its credentials.
+	NatPublicIps pulumi.StringArrayOutput `pulumi:"natPublicIps"`
 	// The IDs of the private subnets, one per AZ. Used by Lambda, ECS tasks, EC2, and RDS.
 	PrivateSubnetIds pulumi.StringArrayOutput `pulumi:"privateSubnetIds"`
 	// The IDs of the public subnets, one per AZ. Used by load balancers, NAT Gateways, and the bastion host.
@@ -178,6 +182,16 @@ func (o VpcOutput) BastionSecurityGroupId() pulumi.StringPtrOutput {
 // The ID of the VPC default security group. All rules removed — not used by Anvil components.
 func (o VpcOutput) DefaultSecurityGroupId() pulumi.StringOutput {
 	return o.ApplyT(func(v *Vpc) pulumi.StringOutput { return v.DefaultSecurityGroupId }).(pulumi.StringOutput)
+}
+
+// True when private subnets route outbound traffic through NAT. Compute reads it through vpc.network.
+func (o VpcOutput) HasNat() pulumi.BoolOutput {
+	return o.ApplyT(func(v *Vpc) pulumi.BoolOutput { return v.HasNat }).(pulumi.BoolOutput)
+}
+
+// The public IPs NAT traffic leaves from: one Elastic IP per NAT Gateway, or the fck-nat instance's Elastic IP (about $3.60/month). Empty without NAT. Compute uses them to pin its credentials.
+func (o VpcOutput) NatPublicIps() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *Vpc) pulumi.StringArrayOutput { return v.NatPublicIps }).(pulumi.StringArrayOutput)
 }
 
 // The IDs of the private subnets, one per AZ. Used by Lambda, ECS tasks, EC2, and RDS.

@@ -12,24 +12,36 @@ import (
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
 
-// An Anvil-managed EC2 instance. IMDSv2 only, an encrypted gp3 root volume, no public IP, a security group with no inbound rules, and its own instance role with no permissions until granted.
+// An Anvil-managed EC2 instance, or an Auto Scaling group of them (scaling). IMDSv2 only, encrypted gp3 volumes, no public IP, a security group with no inbound rules, and its own role with no permissions until granted, whose credentials only work from its VPC.
 type Ec2Instance struct {
 	pulumi.ResourceState
 
-	// The ARN of the instance.
+	// The ARN of the instance. Empty with scaling.
 	Arn pulumi.StringOutput `pulumi:"arn"`
-	// The instance ID, e.g. i-0123456789abcdef0.
+	// The Auto Scaling group's name; empty without scaling.
+	AutoScalingGroupName pulumi.StringOutput `pulumi:"autoScalingGroupName"`
+	// The Availability Zone the instance is in. Empty with scaling.
+	AvailabilityZone pulumi.StringOutput `pulumi:"availabilityZone"`
+	// The ID of the data volume; empty without storage.data.
+	DataVolumeId pulumi.StringOutput `pulumi:"dataVolumeId"`
+	// The instance ID, e.g. i-0123456789abcdef0. Empty with scaling.
 	InstanceId pulumi.StringOutput `pulumi:"instanceId"`
-	// The private IPv4 address.
+	// The KMS key the volumes are encrypted with; empty when aws/ebs is used.
+	KmsKeyArn pulumi.StringOutput `pulumi:"kmsKeyArn"`
+	// The launch template's ID; empty without scaling.
+	LaunchTemplateId pulumi.StringOutput `pulumi:"launchTemplateId"`
+	// The private IPv4 address. Empty with scaling.
 	PrivateIp pulumi.StringOutput `pulumi:"privateIp"`
-	// The public IPv4 address, when publicIp is set; empty otherwise.
+	// The public IPv4 address when the hatch gives one; empty otherwise.
 	PublicIp pulumi.StringOutput `pulumi:"publicIp"`
 	// The ARN of the instance role.
 	RoleArn pulumi.StringOutput `pulumi:"roleArn"`
 	// The name of the instance role.
 	RoleName pulumi.StringOutput `pulumi:"roleName"`
-	// The ID of the instance's security group. Grants that pass a VPC endpoint add egress rules to it.
+	// The ID of the instance's security group. Grants add rules to it.
 	SecurityGroupId pulumi.StringOutput `pulumi:"securityGroupId"`
+	// The subnet the instance is in. Empty with scaling.
+	SubnetId pulumi.StringOutput `pulumi:"subnetId"`
 }
 
 // NewEc2Instance registers a new resource with the given unique name, arguments, and options.
@@ -39,6 +51,9 @@ func NewEc2Instance(ctx *pulumi.Context,
 		return nil, errors.New("missing one or more required arguments")
 	}
 
+	if args.InstanceType == nil {
+		return nil, errors.New("invalid value for required argument 'InstanceType'")
+	}
 	if args.Vpc == nil {
 		return nil, errors.New("invalid value for required argument 'Vpc'")
 	}
@@ -52,47 +67,79 @@ func NewEc2Instance(ctx *pulumi.Context,
 }
 
 type ec2InstanceArgs struct {
-	// AMI ID. Changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture (Graviton types get arm64), read when the instance is created; later AMI releases don't replace it.
+	// Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.
 	Ami *string `pulumi:"ami"`
-	// Send CloudWatch metrics every minute instead of every five. Costs about $2.10 per instance per month. Default: false.
-	DetailedMonitoring *bool                 `pulumi:"detailedMonitoring"`
-	Hatch              *Ec2InstanceHatchArgs `pulumi:"hatch"`
-	// EC2 instance type. Burstable types (t2, t3, t3a, t4g) launch with standard CPU credits, so sustained CPU never adds charges; override with hatch.instance.creditSpecification. Default: t4g.nano.
-	InstanceType *string `pulumi:"instanceType"`
-	// Give the instance a public IPv4 address. Needs a public subnet. AWS charges for public IPv4 addresses (about $3.60/month while the instance runs). Adds outbound 443 to 0.0.0.0/0. Default: false.
-	PublicIp *bool `pulumi:"publicIp"`
-	// Root volume size in GiB. The volume is always encrypted gp3. Default: the AMI's size.
-	RootVolumeSize *int `pulumi:"rootVolumeSize"`
-	// Attach AmazonSSMManagedInstanceCore so you can connect with SSM Session Manager. The agent needs outbound 443 to the ssm, ssmmessages and ec2messages endpoints: set publicIp or vpc.hasNat, or grant those VPC endpoints with grantEndpointAccess. Preview warns when ssm is on and the instance has no outbound access. Default: false.
-	Ssm *bool `pulumi:"ssm"`
-	// Block terminating the instance through the API or console. The component is already protected from pulumi destroy; when this is on, replacing or destroying the instance needs it turned off first. Default: false.
+	// How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling.
+	Deployment *Ec2InstanceDeploymentArgs `pulumi:"deployment"`
+	// Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.
+	DetailedMonitoring *bool `pulumi:"detailedMonitoring"`
+	// KMS key for the volumes. Omit to use the AWS managed key (aws/ebs).
+	Encryption *Ec2InstanceEncryptionArgs `pulumi:"encryption"`
+	Hatch      *Ec2InstanceHatchArgs      `pulumi:"hatch"`
+	// Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged.
+	ImdsV1 *Ec2InstanceImdsV1Args `pulumi:"imdsV1"`
+	// EC2 instance type, e.g. "t4g.small". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.
+	InstanceType string `pulumi:"instanceType"`
+	// Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023.
+	Patching *Ec2InstancePatchingArgs `pulumi:"patching"`
+	// Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.
+	Permissions []Ec2InstancePermission `pulumi:"permissions"`
+	// Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.
+	PinCredentials *bool `pulumi:"pinCredentials"`
+	// TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.
+	Ports []int `pulumi:"ports"`
+	// Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance.
+	Scaling *Ec2InstanceScalingArgs `pulumi:"scaling"`
+	// Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice.
+	Spot *Ec2InstanceSpotArgs `pulumi:"spot"`
+	// SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on).
+	Ssm *Ec2InstanceSsmArgs `pulumi:"ssm"`
+	// Root volume size, a data volume that survives replacement, and AWS Backup.
+	Storage *Ec2InstanceStorageArgs `pulumi:"storage"`
+	// Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.
 	TerminationProtection *bool `pulumi:"terminationProtection"`
-	// Script run on first boot.
+	// Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.
 	UserData *string `pulumi:"userData"`
-	// Places the instance in a VPC. Anvil creates a dedicated security group with no inbound rules; outbound is only what hasNat, publicIp, cidrs, allowAllOutbound and VPC endpoint grants open.
+	// Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess.
 	Vpc Ec2InstanceVpcArgs `pulumi:"vpc"`
 }
 
 // The set of arguments for constructing a Ec2Instance resource.
 type Ec2InstanceArgs struct {
-	// AMI ID. Changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture (Graviton types get arm64), read when the instance is created; later AMI releases don't replace it.
+	// Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.
 	Ami pulumi.StringPtrInput
-	// Send CloudWatch metrics every minute instead of every five. Costs about $2.10 per instance per month. Default: false.
+	// How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling.
+	Deployment Ec2InstanceDeploymentArgsPtrInput
+	// Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.
 	DetailedMonitoring pulumi.BoolPtrInput
-	Hatch              Ec2InstanceHatchArgsPtrInput
-	// EC2 instance type. Burstable types (t2, t3, t3a, t4g) launch with standard CPU credits, so sustained CPU never adds charges; override with hatch.instance.creditSpecification. Default: t4g.nano.
-	InstanceType pulumi.StringPtrInput
-	// Give the instance a public IPv4 address. Needs a public subnet. AWS charges for public IPv4 addresses (about $3.60/month while the instance runs). Adds outbound 443 to 0.0.0.0/0. Default: false.
-	PublicIp pulumi.BoolPtrInput
-	// Root volume size in GiB. The volume is always encrypted gp3. Default: the AMI's size.
-	RootVolumeSize pulumi.IntPtrInput
-	// Attach AmazonSSMManagedInstanceCore so you can connect with SSM Session Manager. The agent needs outbound 443 to the ssm, ssmmessages and ec2messages endpoints: set publicIp or vpc.hasNat, or grant those VPC endpoints with grantEndpointAccess. Preview warns when ssm is on and the instance has no outbound access. Default: false.
-	Ssm pulumi.BoolPtrInput
-	// Block terminating the instance through the API or console. The component is already protected from pulumi destroy; when this is on, replacing or destroying the instance needs it turned off first. Default: false.
+	// KMS key for the volumes. Omit to use the AWS managed key (aws/ebs).
+	Encryption Ec2InstanceEncryptionArgsPtrInput
+	Hatch      Ec2InstanceHatchArgsPtrInput
+	// Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged.
+	ImdsV1 Ec2InstanceImdsV1ArgsPtrInput
+	// EC2 instance type, e.g. "t4g.small". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.
+	InstanceType pulumi.StringInput
+	// Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023.
+	Patching Ec2InstancePatchingArgsPtrInput
+	// Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.
+	Permissions Ec2InstancePermissionArrayInput
+	// Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.
+	PinCredentials pulumi.BoolPtrInput
+	// TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.
+	Ports pulumi.IntArrayInput
+	// Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance.
+	Scaling Ec2InstanceScalingArgsPtrInput
+	// Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice.
+	Spot Ec2InstanceSpotArgsPtrInput
+	// SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on).
+	Ssm Ec2InstanceSsmArgsPtrInput
+	// Root volume size, a data volume that survives replacement, and AWS Backup.
+	Storage Ec2InstanceStorageArgsPtrInput
+	// Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.
 	TerminationProtection pulumi.BoolPtrInput
-	// Script run on first boot.
+	// Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.
 	UserData pulumi.StringPtrInput
-	// Places the instance in a VPC. Anvil creates a dedicated security group with no inbound rules; outbound is only what hasNat, publicIp, cidrs, allowAllOutbound and VPC endpoint grants open.
+	// Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess.
 	Vpc Ec2InstanceVpcArgsInput
 }
 
@@ -183,22 +230,47 @@ func (o Ec2InstanceOutput) ToEc2InstanceOutputWithContext(ctx context.Context) E
 	return o
 }
 
-// The ARN of the instance.
+// The ARN of the instance. Empty with scaling.
 func (o Ec2InstanceOutput) Arn() pulumi.StringOutput {
 	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.Arn }).(pulumi.StringOutput)
 }
 
-// The instance ID, e.g. i-0123456789abcdef0.
+// The Auto Scaling group's name; empty without scaling.
+func (o Ec2InstanceOutput) AutoScalingGroupName() pulumi.StringOutput {
+	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.AutoScalingGroupName }).(pulumi.StringOutput)
+}
+
+// The Availability Zone the instance is in. Empty with scaling.
+func (o Ec2InstanceOutput) AvailabilityZone() pulumi.StringOutput {
+	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.AvailabilityZone }).(pulumi.StringOutput)
+}
+
+// The ID of the data volume; empty without storage.data.
+func (o Ec2InstanceOutput) DataVolumeId() pulumi.StringOutput {
+	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.DataVolumeId }).(pulumi.StringOutput)
+}
+
+// The instance ID, e.g. i-0123456789abcdef0. Empty with scaling.
 func (o Ec2InstanceOutput) InstanceId() pulumi.StringOutput {
 	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.InstanceId }).(pulumi.StringOutput)
 }
 
-// The private IPv4 address.
+// The KMS key the volumes are encrypted with; empty when aws/ebs is used.
+func (o Ec2InstanceOutput) KmsKeyArn() pulumi.StringOutput {
+	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.KmsKeyArn }).(pulumi.StringOutput)
+}
+
+// The launch template's ID; empty without scaling.
+func (o Ec2InstanceOutput) LaunchTemplateId() pulumi.StringOutput {
+	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.LaunchTemplateId }).(pulumi.StringOutput)
+}
+
+// The private IPv4 address. Empty with scaling.
 func (o Ec2InstanceOutput) PrivateIp() pulumi.StringOutput {
 	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.PrivateIp }).(pulumi.StringOutput)
 }
 
-// The public IPv4 address, when publicIp is set; empty otherwise.
+// The public IPv4 address when the hatch gives one; empty otherwise.
 func (o Ec2InstanceOutput) PublicIp() pulumi.StringOutput {
 	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.PublicIp }).(pulumi.StringOutput)
 }
@@ -213,9 +285,14 @@ func (o Ec2InstanceOutput) RoleName() pulumi.StringOutput {
 	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.RoleName }).(pulumi.StringOutput)
 }
 
-// The ID of the instance's security group. Grants that pass a VPC endpoint add egress rules to it.
+// The ID of the instance's security group. Grants add rules to it.
 func (o Ec2InstanceOutput) SecurityGroupId() pulumi.StringOutput {
 	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.SecurityGroupId }).(pulumi.StringOutput)
+}
+
+// The subnet the instance is in. Empty with scaling.
+func (o Ec2InstanceOutput) SubnetId() pulumi.StringOutput {
+	return o.ApplyT(func(v *Ec2Instance) pulumi.StringOutput { return v.SubnetId }).(pulumi.StringOutput)
 }
 
 type Ec2InstanceArrayOutput struct{ *pulumi.OutputState }

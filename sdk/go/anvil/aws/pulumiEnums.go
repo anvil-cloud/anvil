@@ -2291,6 +2291,852 @@ func (in *dynamoDBStreamViewTypePtr) ToDynamoDBStreamViewTypePtrOutputWithContex
 	return pulumi.ToOutputWithContext(ctx, in).(DynamoDBStreamViewTypePtrOutput)
 }
 
+// What happens to the data volume when the component is removed.
+type Ec2InstanceDataOnDestroy string
+
+const (
+	// Take a final snapshot, then delete the volume. Default.
+	Ec2InstanceDataOnDestroySnapshot = Ec2InstanceDataOnDestroy("snapshot")
+	// Keep the volume.
+	Ec2InstanceDataOnDestroyRetain = Ec2InstanceDataOnDestroy("retain")
+	// Delete the volume and its data.
+	Ec2InstanceDataOnDestroyDelete = Ec2InstanceDataOnDestroy("delete")
+)
+
+func (Ec2InstanceDataOnDestroy) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDataOnDestroy)(nil)).Elem()
+}
+
+func (e Ec2InstanceDataOnDestroy) ToEc2InstanceDataOnDestroyOutput() Ec2InstanceDataOnDestroyOutput {
+	return pulumi.ToOutput(e).(Ec2InstanceDataOnDestroyOutput)
+}
+
+func (e Ec2InstanceDataOnDestroy) ToEc2InstanceDataOnDestroyOutputWithContext(ctx context.Context) Ec2InstanceDataOnDestroyOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(Ec2InstanceDataOnDestroyOutput)
+}
+
+func (e Ec2InstanceDataOnDestroy) ToEc2InstanceDataOnDestroyPtrOutput() Ec2InstanceDataOnDestroyPtrOutput {
+	return e.ToEc2InstanceDataOnDestroyPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstanceDataOnDestroy) ToEc2InstanceDataOnDestroyPtrOutputWithContext(ctx context.Context) Ec2InstanceDataOnDestroyPtrOutput {
+	return Ec2InstanceDataOnDestroy(e).ToEc2InstanceDataOnDestroyOutputWithContext(ctx).ToEc2InstanceDataOnDestroyPtrOutputWithContext(ctx)
+}
+
+func (e Ec2InstanceDataOnDestroy) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstanceDataOnDestroy) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstanceDataOnDestroy) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstanceDataOnDestroy) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type Ec2InstanceDataOnDestroyOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDataOnDestroyOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceDataOnDestroy)(nil)).Elem()
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToEc2InstanceDataOnDestroyOutput() Ec2InstanceDataOnDestroyOutput {
+	return o
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToEc2InstanceDataOnDestroyOutputWithContext(ctx context.Context) Ec2InstanceDataOnDestroyOutput {
+	return o
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToEc2InstanceDataOnDestroyPtrOutput() Ec2InstanceDataOnDestroyPtrOutput {
+	return o.ToEc2InstanceDataOnDestroyPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToEc2InstanceDataOnDestroyPtrOutputWithContext(ctx context.Context) Ec2InstanceDataOnDestroyPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceDataOnDestroy) *Ec2InstanceDataOnDestroy {
+		return &v
+	}).(Ec2InstanceDataOnDestroyPtrOutput)
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstanceDataOnDestroy) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceDataOnDestroyOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstanceDataOnDestroy) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceDataOnDestroyPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceDataOnDestroyPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceDataOnDestroy)(nil)).Elem()
+}
+
+func (o Ec2InstanceDataOnDestroyPtrOutput) ToEc2InstanceDataOnDestroyPtrOutput() Ec2InstanceDataOnDestroyPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDataOnDestroyPtrOutput) ToEc2InstanceDataOnDestroyPtrOutputWithContext(ctx context.Context) Ec2InstanceDataOnDestroyPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceDataOnDestroyPtrOutput) Elem() Ec2InstanceDataOnDestroyOutput {
+	return o.ApplyT(func(v *Ec2InstanceDataOnDestroy) Ec2InstanceDataOnDestroy {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceDataOnDestroy
+		return ret
+	}).(Ec2InstanceDataOnDestroyOutput)
+}
+
+func (o Ec2InstanceDataOnDestroyPtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceDataOnDestroyPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *Ec2InstanceDataOnDestroy) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// Ec2InstanceDataOnDestroyInput is an input type that accepts values of the Ec2InstanceDataOnDestroy enum
+// A concrete instance of `Ec2InstanceDataOnDestroyInput` can be one of the following:
+//
+//	Ec2InstanceDataOnDestroySnapshot
+//	Ec2InstanceDataOnDestroyRetain
+//	Ec2InstanceDataOnDestroyDelete
+type Ec2InstanceDataOnDestroyInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDataOnDestroyOutput() Ec2InstanceDataOnDestroyOutput
+	ToEc2InstanceDataOnDestroyOutputWithContext(context.Context) Ec2InstanceDataOnDestroyOutput
+}
+
+var ec2InstanceDataOnDestroyPtrType = reflect.TypeOf((**Ec2InstanceDataOnDestroy)(nil)).Elem()
+
+type Ec2InstanceDataOnDestroyPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceDataOnDestroyPtrOutput() Ec2InstanceDataOnDestroyPtrOutput
+	ToEc2InstanceDataOnDestroyPtrOutputWithContext(context.Context) Ec2InstanceDataOnDestroyPtrOutput
+}
+
+type ec2InstanceDataOnDestroyPtr string
+
+func Ec2InstanceDataOnDestroyPtr(v string) Ec2InstanceDataOnDestroyPtrInput {
+	return (*ec2InstanceDataOnDestroyPtr)(&v)
+}
+
+func (*ec2InstanceDataOnDestroyPtr) ElementType() reflect.Type {
+	return ec2InstanceDataOnDestroyPtrType
+}
+
+func (in *ec2InstanceDataOnDestroyPtr) ToEc2InstanceDataOnDestroyPtrOutput() Ec2InstanceDataOnDestroyPtrOutput {
+	return pulumi.ToOutput(in).(Ec2InstanceDataOnDestroyPtrOutput)
+}
+
+func (in *ec2InstanceDataOnDestroyPtr) ToEc2InstanceDataOnDestroyPtrOutputWithContext(ctx context.Context) Ec2InstanceDataOnDestroyPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(Ec2InstanceDataOnDestroyPtrOutput)
+}
+
+// How the instance is patched.
+type Ec2InstancePatchMethod string
+
+const (
+	// Report only: Patch Manager scan plus an AL2023 release check, recorded as compliance. Installs nothing. Needs ssm.
+	Ec2InstancePatchMethodScan = Ec2InstancePatchMethod("scan")
+	// dnf upgrade --releasever=latest, reboot if needed, then the same scan. Needs ssm.
+	Ec2InstancePatchMethodInPlace = Ec2InstancePatchMethod("inPlace")
+	// Follow the newest AL2023 image: the next deploy after a release replaces the instance. Root volume contents are lost; keep data on storage.data.
+	Ec2InstancePatchMethodReplace = Ec2InstancePatchMethod("replace")
+)
+
+func (Ec2InstancePatchMethod) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePatchMethod)(nil)).Elem()
+}
+
+func (e Ec2InstancePatchMethod) ToEc2InstancePatchMethodOutput() Ec2InstancePatchMethodOutput {
+	return pulumi.ToOutput(e).(Ec2InstancePatchMethodOutput)
+}
+
+func (e Ec2InstancePatchMethod) ToEc2InstancePatchMethodOutputWithContext(ctx context.Context) Ec2InstancePatchMethodOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(Ec2InstancePatchMethodOutput)
+}
+
+func (e Ec2InstancePatchMethod) ToEc2InstancePatchMethodPtrOutput() Ec2InstancePatchMethodPtrOutput {
+	return e.ToEc2InstancePatchMethodPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstancePatchMethod) ToEc2InstancePatchMethodPtrOutputWithContext(ctx context.Context) Ec2InstancePatchMethodPtrOutput {
+	return Ec2InstancePatchMethod(e).ToEc2InstancePatchMethodOutputWithContext(ctx).ToEc2InstancePatchMethodPtrOutputWithContext(ctx)
+}
+
+func (e Ec2InstancePatchMethod) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstancePatchMethod) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstancePatchMethod) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstancePatchMethod) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type Ec2InstancePatchMethodOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePatchMethodOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePatchMethod)(nil)).Elem()
+}
+
+func (o Ec2InstancePatchMethodOutput) ToEc2InstancePatchMethodOutput() Ec2InstancePatchMethodOutput {
+	return o
+}
+
+func (o Ec2InstancePatchMethodOutput) ToEc2InstancePatchMethodOutputWithContext(ctx context.Context) Ec2InstancePatchMethodOutput {
+	return o
+}
+
+func (o Ec2InstancePatchMethodOutput) ToEc2InstancePatchMethodPtrOutput() Ec2InstancePatchMethodPtrOutput {
+	return o.ToEc2InstancePatchMethodPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchMethodOutput) ToEc2InstancePatchMethodPtrOutputWithContext(ctx context.Context) Ec2InstancePatchMethodPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstancePatchMethod) *Ec2InstancePatchMethod {
+		return &v
+	}).(Ec2InstancePatchMethodPtrOutput)
+}
+
+func (o Ec2InstancePatchMethodOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchMethodOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstancePatchMethod) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o Ec2InstancePatchMethodOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchMethodOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstancePatchMethod) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstancePatchMethodPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePatchMethodPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstancePatchMethod)(nil)).Elem()
+}
+
+func (o Ec2InstancePatchMethodPtrOutput) ToEc2InstancePatchMethodPtrOutput() Ec2InstancePatchMethodPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePatchMethodPtrOutput) ToEc2InstancePatchMethodPtrOutputWithContext(ctx context.Context) Ec2InstancePatchMethodPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePatchMethodPtrOutput) Elem() Ec2InstancePatchMethodOutput {
+	return o.ApplyT(func(v *Ec2InstancePatchMethod) Ec2InstancePatchMethod {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstancePatchMethod
+		return ret
+	}).(Ec2InstancePatchMethodOutput)
+}
+
+func (o Ec2InstancePatchMethodPtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchMethodPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *Ec2InstancePatchMethod) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// Ec2InstancePatchMethodInput is an input type that accepts values of the Ec2InstancePatchMethod enum
+// A concrete instance of `Ec2InstancePatchMethodInput` can be one of the following:
+//
+//	Ec2InstancePatchMethodScan
+//	Ec2InstancePatchMethodInPlace
+//	Ec2InstancePatchMethodReplace
+type Ec2InstancePatchMethodInput interface {
+	pulumi.Input
+
+	ToEc2InstancePatchMethodOutput() Ec2InstancePatchMethodOutput
+	ToEc2InstancePatchMethodOutputWithContext(context.Context) Ec2InstancePatchMethodOutput
+}
+
+var ec2InstancePatchMethodPtrType = reflect.TypeOf((**Ec2InstancePatchMethod)(nil)).Elem()
+
+type Ec2InstancePatchMethodPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstancePatchMethodPtrOutput() Ec2InstancePatchMethodPtrOutput
+	ToEc2InstancePatchMethodPtrOutputWithContext(context.Context) Ec2InstancePatchMethodPtrOutput
+}
+
+type ec2InstancePatchMethodPtr string
+
+func Ec2InstancePatchMethodPtr(v string) Ec2InstancePatchMethodPtrInput {
+	return (*ec2InstancePatchMethodPtr)(&v)
+}
+
+func (*ec2InstancePatchMethodPtr) ElementType() reflect.Type {
+	return ec2InstancePatchMethodPtrType
+}
+
+func (in *ec2InstancePatchMethodPtr) ToEc2InstancePatchMethodPtrOutput() Ec2InstancePatchMethodPtrOutput {
+	return pulumi.ToOutput(in).(Ec2InstancePatchMethodPtrOutput)
+}
+
+func (in *ec2InstancePatchMethodPtr) ToEc2InstancePatchMethodPtrOutputWithContext(ctx context.Context) Ec2InstancePatchMethodPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(Ec2InstancePatchMethodPtrOutput)
+}
+
+// Whether inPlace patching reboots.
+type Ec2InstancePatchReboot string
+
+const (
+	// Reboot when AL2023 leaves its reboot hint, e.g. after a kernel update. Default.
+	Ec2InstancePatchRebootIfNeeded = Ec2InstancePatchReboot("ifNeeded")
+	// Never reboot; the hint stays for you.
+	Ec2InstancePatchRebootNever = Ec2InstancePatchReboot("never")
+)
+
+func (Ec2InstancePatchReboot) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePatchReboot)(nil)).Elem()
+}
+
+func (e Ec2InstancePatchReboot) ToEc2InstancePatchRebootOutput() Ec2InstancePatchRebootOutput {
+	return pulumi.ToOutput(e).(Ec2InstancePatchRebootOutput)
+}
+
+func (e Ec2InstancePatchReboot) ToEc2InstancePatchRebootOutputWithContext(ctx context.Context) Ec2InstancePatchRebootOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(Ec2InstancePatchRebootOutput)
+}
+
+func (e Ec2InstancePatchReboot) ToEc2InstancePatchRebootPtrOutput() Ec2InstancePatchRebootPtrOutput {
+	return e.ToEc2InstancePatchRebootPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstancePatchReboot) ToEc2InstancePatchRebootPtrOutputWithContext(ctx context.Context) Ec2InstancePatchRebootPtrOutput {
+	return Ec2InstancePatchReboot(e).ToEc2InstancePatchRebootOutputWithContext(ctx).ToEc2InstancePatchRebootPtrOutputWithContext(ctx)
+}
+
+func (e Ec2InstancePatchReboot) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstancePatchReboot) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstancePatchReboot) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstancePatchReboot) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type Ec2InstancePatchRebootOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePatchRebootOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePatchReboot)(nil)).Elem()
+}
+
+func (o Ec2InstancePatchRebootOutput) ToEc2InstancePatchRebootOutput() Ec2InstancePatchRebootOutput {
+	return o
+}
+
+func (o Ec2InstancePatchRebootOutput) ToEc2InstancePatchRebootOutputWithContext(ctx context.Context) Ec2InstancePatchRebootOutput {
+	return o
+}
+
+func (o Ec2InstancePatchRebootOutput) ToEc2InstancePatchRebootPtrOutput() Ec2InstancePatchRebootPtrOutput {
+	return o.ToEc2InstancePatchRebootPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchRebootOutput) ToEc2InstancePatchRebootPtrOutputWithContext(ctx context.Context) Ec2InstancePatchRebootPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstancePatchReboot) *Ec2InstancePatchReboot {
+		return &v
+	}).(Ec2InstancePatchRebootPtrOutput)
+}
+
+func (o Ec2InstancePatchRebootOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchRebootOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstancePatchReboot) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o Ec2InstancePatchRebootOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchRebootOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstancePatchReboot) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstancePatchRebootPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePatchRebootPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstancePatchReboot)(nil)).Elem()
+}
+
+func (o Ec2InstancePatchRebootPtrOutput) ToEc2InstancePatchRebootPtrOutput() Ec2InstancePatchRebootPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePatchRebootPtrOutput) ToEc2InstancePatchRebootPtrOutputWithContext(ctx context.Context) Ec2InstancePatchRebootPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePatchRebootPtrOutput) Elem() Ec2InstancePatchRebootOutput {
+	return o.ApplyT(func(v *Ec2InstancePatchReboot) Ec2InstancePatchReboot {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstancePatchReboot
+		return ret
+	}).(Ec2InstancePatchRebootOutput)
+}
+
+func (o Ec2InstancePatchRebootPtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePatchRebootPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *Ec2InstancePatchReboot) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// Ec2InstancePatchRebootInput is an input type that accepts values of the Ec2InstancePatchReboot enum
+// A concrete instance of `Ec2InstancePatchRebootInput` can be one of the following:
+//
+//	Ec2InstancePatchRebootIfNeeded
+//	Ec2InstancePatchRebootNever
+type Ec2InstancePatchRebootInput interface {
+	pulumi.Input
+
+	ToEc2InstancePatchRebootOutput() Ec2InstancePatchRebootOutput
+	ToEc2InstancePatchRebootOutputWithContext(context.Context) Ec2InstancePatchRebootOutput
+}
+
+var ec2InstancePatchRebootPtrType = reflect.TypeOf((**Ec2InstancePatchReboot)(nil)).Elem()
+
+type Ec2InstancePatchRebootPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstancePatchRebootPtrOutput() Ec2InstancePatchRebootPtrOutput
+	ToEc2InstancePatchRebootPtrOutputWithContext(context.Context) Ec2InstancePatchRebootPtrOutput
+}
+
+type ec2InstancePatchRebootPtr string
+
+func Ec2InstancePatchRebootPtr(v string) Ec2InstancePatchRebootPtrInput {
+	return (*ec2InstancePatchRebootPtr)(&v)
+}
+
+func (*ec2InstancePatchRebootPtr) ElementType() reflect.Type {
+	return ec2InstancePatchRebootPtrType
+}
+
+func (in *ec2InstancePatchRebootPtr) ToEc2InstancePatchRebootPtrOutput() Ec2InstancePatchRebootPtrOutput {
+	return pulumi.ToOutput(in).(Ec2InstancePatchRebootPtrOutput)
+}
+
+func (in *ec2InstancePatchRebootPtr) ToEc2InstancePatchRebootPtrOutputWithContext(ctx context.Context) Ec2InstancePatchRebootPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(Ec2InstancePatchRebootPtrOutput)
+}
+
+// Whether the statement allows or denies.
+type Ec2InstancePermissionEffect string
+
+const (
+	// Allow the actions. Default.
+	Ec2InstancePermissionEffectAllow = Ec2InstancePermissionEffect("Allow")
+	// Deny the actions, even if a grant allows them.
+	Ec2InstancePermissionEffectDeny = Ec2InstancePermissionEffect("Deny")
+)
+
+func (Ec2InstancePermissionEffect) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePermissionEffect)(nil)).Elem()
+}
+
+func (e Ec2InstancePermissionEffect) ToEc2InstancePermissionEffectOutput() Ec2InstancePermissionEffectOutput {
+	return pulumi.ToOutput(e).(Ec2InstancePermissionEffectOutput)
+}
+
+func (e Ec2InstancePermissionEffect) ToEc2InstancePermissionEffectOutputWithContext(ctx context.Context) Ec2InstancePermissionEffectOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(Ec2InstancePermissionEffectOutput)
+}
+
+func (e Ec2InstancePermissionEffect) ToEc2InstancePermissionEffectPtrOutput() Ec2InstancePermissionEffectPtrOutput {
+	return e.ToEc2InstancePermissionEffectPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstancePermissionEffect) ToEc2InstancePermissionEffectPtrOutputWithContext(ctx context.Context) Ec2InstancePermissionEffectPtrOutput {
+	return Ec2InstancePermissionEffect(e).ToEc2InstancePermissionEffectOutputWithContext(ctx).ToEc2InstancePermissionEffectPtrOutputWithContext(ctx)
+}
+
+func (e Ec2InstancePermissionEffect) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstancePermissionEffect) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstancePermissionEffect) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstancePermissionEffect) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type Ec2InstancePermissionEffectOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePermissionEffectOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstancePermissionEffect)(nil)).Elem()
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToEc2InstancePermissionEffectOutput() Ec2InstancePermissionEffectOutput {
+	return o
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToEc2InstancePermissionEffectOutputWithContext(ctx context.Context) Ec2InstancePermissionEffectOutput {
+	return o
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToEc2InstancePermissionEffectPtrOutput() Ec2InstancePermissionEffectPtrOutput {
+	return o.ToEc2InstancePermissionEffectPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToEc2InstancePermissionEffectPtrOutputWithContext(ctx context.Context) Ec2InstancePermissionEffectPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstancePermissionEffect) *Ec2InstancePermissionEffect {
+		return &v
+	}).(Ec2InstancePermissionEffectPtrOutput)
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstancePermissionEffect) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePermissionEffectOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstancePermissionEffect) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstancePermissionEffectPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstancePermissionEffectPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstancePermissionEffect)(nil)).Elem()
+}
+
+func (o Ec2InstancePermissionEffectPtrOutput) ToEc2InstancePermissionEffectPtrOutput() Ec2InstancePermissionEffectPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePermissionEffectPtrOutput) ToEc2InstancePermissionEffectPtrOutputWithContext(ctx context.Context) Ec2InstancePermissionEffectPtrOutput {
+	return o
+}
+
+func (o Ec2InstancePermissionEffectPtrOutput) Elem() Ec2InstancePermissionEffectOutput {
+	return o.ApplyT(func(v *Ec2InstancePermissionEffect) Ec2InstancePermissionEffect {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstancePermissionEffect
+		return ret
+	}).(Ec2InstancePermissionEffectOutput)
+}
+
+func (o Ec2InstancePermissionEffectPtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstancePermissionEffectPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *Ec2InstancePermissionEffect) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// Ec2InstancePermissionEffectInput is an input type that accepts values of the Ec2InstancePermissionEffect enum
+// A concrete instance of `Ec2InstancePermissionEffectInput` can be one of the following:
+//
+//	Ec2InstancePermissionEffectAllow
+//	Ec2InstancePermissionEffectDeny
+type Ec2InstancePermissionEffectInput interface {
+	pulumi.Input
+
+	ToEc2InstancePermissionEffectOutput() Ec2InstancePermissionEffectOutput
+	ToEc2InstancePermissionEffectOutputWithContext(context.Context) Ec2InstancePermissionEffectOutput
+}
+
+var ec2InstancePermissionEffectPtrType = reflect.TypeOf((**Ec2InstancePermissionEffect)(nil)).Elem()
+
+type Ec2InstancePermissionEffectPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstancePermissionEffectPtrOutput() Ec2InstancePermissionEffectPtrOutput
+	ToEc2InstancePermissionEffectPtrOutputWithContext(context.Context) Ec2InstancePermissionEffectPtrOutput
+}
+
+type ec2InstancePermissionEffectPtr string
+
+func Ec2InstancePermissionEffectPtr(v string) Ec2InstancePermissionEffectPtrInput {
+	return (*ec2InstancePermissionEffectPtr)(&v)
+}
+
+func (*ec2InstancePermissionEffectPtr) ElementType() reflect.Type {
+	return ec2InstancePermissionEffectPtrType
+}
+
+func (in *ec2InstancePermissionEffectPtr) ToEc2InstancePermissionEffectPtrOutput() Ec2InstancePermissionEffectPtrOutput {
+	return pulumi.ToOutput(in).(Ec2InstancePermissionEffectPtrOutput)
+}
+
+func (in *ec2InstancePermissionEffectPtr) ToEc2InstancePermissionEffectPtrOutputWithContext(ctx context.Context) Ec2InstancePermissionEffectPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(Ec2InstancePermissionEffectPtrOutput)
+}
+
+// What happens when AWS takes Spot capacity back.
+type Ec2InstanceSpotInterruption string
+
+const (
+	// Stop: disks kept, memory lost; it starts again when capacity returns. Default.
+	Ec2InstanceSpotInterruptionStop = Ec2InstanceSpotInterruption("stop")
+	// Save memory to the root volume, then stop; processes resume. Needs storage.root.size of at least memory plus the image. Changing it replaces the instance.
+	Ec2InstanceSpotInterruptionHibernate = Ec2InstanceSpotInterruption("hibernate")
+)
+
+func (Ec2InstanceSpotInterruption) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSpotInterruption)(nil)).Elem()
+}
+
+func (e Ec2InstanceSpotInterruption) ToEc2InstanceSpotInterruptionOutput() Ec2InstanceSpotInterruptionOutput {
+	return pulumi.ToOutput(e).(Ec2InstanceSpotInterruptionOutput)
+}
+
+func (e Ec2InstanceSpotInterruption) ToEc2InstanceSpotInterruptionOutputWithContext(ctx context.Context) Ec2InstanceSpotInterruptionOutput {
+	return pulumi.ToOutputWithContext(ctx, e).(Ec2InstanceSpotInterruptionOutput)
+}
+
+func (e Ec2InstanceSpotInterruption) ToEc2InstanceSpotInterruptionPtrOutput() Ec2InstanceSpotInterruptionPtrOutput {
+	return e.ToEc2InstanceSpotInterruptionPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstanceSpotInterruption) ToEc2InstanceSpotInterruptionPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotInterruptionPtrOutput {
+	return Ec2InstanceSpotInterruption(e).ToEc2InstanceSpotInterruptionOutputWithContext(ctx).ToEc2InstanceSpotInterruptionPtrOutputWithContext(ctx)
+}
+
+func (e Ec2InstanceSpotInterruption) ToStringOutput() pulumi.StringOutput {
+	return pulumi.ToOutput(pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstanceSpotInterruption) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return pulumi.ToOutputWithContext(ctx, pulumi.String(e)).(pulumi.StringOutput)
+}
+
+func (e Ec2InstanceSpotInterruption) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringPtrOutputWithContext(context.Background())
+}
+
+func (e Ec2InstanceSpotInterruption) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return pulumi.String(e).ToStringOutputWithContext(ctx).ToStringPtrOutputWithContext(ctx)
+}
+
+type Ec2InstanceSpotInterruptionOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSpotInterruptionOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*Ec2InstanceSpotInterruption)(nil)).Elem()
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToEc2InstanceSpotInterruptionOutput() Ec2InstanceSpotInterruptionOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToEc2InstanceSpotInterruptionOutputWithContext(ctx context.Context) Ec2InstanceSpotInterruptionOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToEc2InstanceSpotInterruptionPtrOutput() Ec2InstanceSpotInterruptionPtrOutput {
+	return o.ToEc2InstanceSpotInterruptionPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToEc2InstanceSpotInterruptionPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotInterruptionPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v Ec2InstanceSpotInterruption) *Ec2InstanceSpotInterruption {
+		return &v
+	}).(Ec2InstanceSpotInterruptionPtrOutput)
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToStringOutput() pulumi.StringOutput {
+	return o.ToStringOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToStringOutputWithContext(ctx context.Context) pulumi.StringOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstanceSpotInterruption) string {
+		return string(e)
+	}).(pulumi.StringOutput)
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceSpotInterruptionOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e Ec2InstanceSpotInterruption) *string {
+		v := string(e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+type Ec2InstanceSpotInterruptionPtrOutput struct{ *pulumi.OutputState }
+
+func (Ec2InstanceSpotInterruptionPtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**Ec2InstanceSpotInterruption)(nil)).Elem()
+}
+
+func (o Ec2InstanceSpotInterruptionPtrOutput) ToEc2InstanceSpotInterruptionPtrOutput() Ec2InstanceSpotInterruptionPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotInterruptionPtrOutput) ToEc2InstanceSpotInterruptionPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotInterruptionPtrOutput {
+	return o
+}
+
+func (o Ec2InstanceSpotInterruptionPtrOutput) Elem() Ec2InstanceSpotInterruptionOutput {
+	return o.ApplyT(func(v *Ec2InstanceSpotInterruption) Ec2InstanceSpotInterruption {
+		if v != nil {
+			return *v
+		}
+		var ret Ec2InstanceSpotInterruption
+		return ret
+	}).(Ec2InstanceSpotInterruptionOutput)
+}
+
+func (o Ec2InstanceSpotInterruptionPtrOutput) ToStringPtrOutput() pulumi.StringPtrOutput {
+	return o.ToStringPtrOutputWithContext(context.Background())
+}
+
+func (o Ec2InstanceSpotInterruptionPtrOutput) ToStringPtrOutputWithContext(ctx context.Context) pulumi.StringPtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, e *Ec2InstanceSpotInterruption) *string {
+		if e == nil {
+			return nil
+		}
+		v := string(*e)
+		return &v
+	}).(pulumi.StringPtrOutput)
+}
+
+// Ec2InstanceSpotInterruptionInput is an input type that accepts values of the Ec2InstanceSpotInterruption enum
+// A concrete instance of `Ec2InstanceSpotInterruptionInput` can be one of the following:
+//
+//	Ec2InstanceSpotInterruptionStop
+//	Ec2InstanceSpotInterruptionHibernate
+type Ec2InstanceSpotInterruptionInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSpotInterruptionOutput() Ec2InstanceSpotInterruptionOutput
+	ToEc2InstanceSpotInterruptionOutputWithContext(context.Context) Ec2InstanceSpotInterruptionOutput
+}
+
+var ec2InstanceSpotInterruptionPtrType = reflect.TypeOf((**Ec2InstanceSpotInterruption)(nil)).Elem()
+
+type Ec2InstanceSpotInterruptionPtrInput interface {
+	pulumi.Input
+
+	ToEc2InstanceSpotInterruptionPtrOutput() Ec2InstanceSpotInterruptionPtrOutput
+	ToEc2InstanceSpotInterruptionPtrOutputWithContext(context.Context) Ec2InstanceSpotInterruptionPtrOutput
+}
+
+type ec2InstanceSpotInterruptionPtr string
+
+func Ec2InstanceSpotInterruptionPtr(v string) Ec2InstanceSpotInterruptionPtrInput {
+	return (*ec2InstanceSpotInterruptionPtr)(&v)
+}
+
+func (*ec2InstanceSpotInterruptionPtr) ElementType() reflect.Type {
+	return ec2InstanceSpotInterruptionPtrType
+}
+
+func (in *ec2InstanceSpotInterruptionPtr) ToEc2InstanceSpotInterruptionPtrOutput() Ec2InstanceSpotInterruptionPtrOutput {
+	return pulumi.ToOutput(in).(Ec2InstanceSpotInterruptionPtrOutput)
+}
+
+func (in *ec2InstanceSpotInterruptionPtr) ToEc2InstanceSpotInterruptionPtrOutputWithContext(ctx context.Context) Ec2InstanceSpotInterruptionPtrOutput {
+	return pulumi.ToOutputWithContext(ctx, in).(Ec2InstanceSpotInterruptionPtrOutput)
+}
+
 // HTTP method for an API route.
 type HttpApiMethod string
 
@@ -4870,6 +5716,16 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoDBStreamStartingPositionPtrInput)(nil)).Elem(), DynamoDBStreamStartingPosition("TRIM_HORIZON"))
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoDBStreamViewTypeInput)(nil)).Elem(), DynamoDBStreamViewType("NEW_IMAGE"))
 	pulumi.RegisterInputType(reflect.TypeOf((*DynamoDBStreamViewTypePtrInput)(nil)).Elem(), DynamoDBStreamViewType("NEW_IMAGE"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDataOnDestroyInput)(nil)).Elem(), Ec2InstanceDataOnDestroy("snapshot"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceDataOnDestroyPtrInput)(nil)).Elem(), Ec2InstanceDataOnDestroy("snapshot"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePatchMethodInput)(nil)).Elem(), Ec2InstancePatchMethod("scan"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePatchMethodPtrInput)(nil)).Elem(), Ec2InstancePatchMethod("scan"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePatchRebootInput)(nil)).Elem(), Ec2InstancePatchReboot("ifNeeded"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePatchRebootPtrInput)(nil)).Elem(), Ec2InstancePatchReboot("ifNeeded"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePermissionEffectInput)(nil)).Elem(), Ec2InstancePermissionEffect("Allow"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstancePermissionEffectPtrInput)(nil)).Elem(), Ec2InstancePermissionEffect("Allow"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSpotInterruptionInput)(nil)).Elem(), Ec2InstanceSpotInterruption("stop"))
+	pulumi.RegisterInputType(reflect.TypeOf((*Ec2InstanceSpotInterruptionPtrInput)(nil)).Elem(), Ec2InstanceSpotInterruption("stop"))
 	pulumi.RegisterInputType(reflect.TypeOf((*HttpApiMethodInput)(nil)).Elem(), HttpApiMethod("GET"))
 	pulumi.RegisterInputType(reflect.TypeOf((*HttpApiMethodPtrInput)(nil)).Elem(), HttpApiMethod("GET"))
 	pulumi.RegisterInputType(reflect.TypeOf((*KinesisConsumerStartingPositionInput)(nil)).Elem(), KinesisConsumerStartingPosition("TRIM_HORIZON"))
@@ -4928,6 +5784,16 @@ func init() {
 	pulumi.RegisterOutputType(DynamoDBStreamStartingPositionPtrOutput{})
 	pulumi.RegisterOutputType(DynamoDBStreamViewTypeOutput{})
 	pulumi.RegisterOutputType(DynamoDBStreamViewTypePtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDataOnDestroyOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceDataOnDestroyPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePatchMethodOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePatchMethodPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePatchRebootOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePatchRebootPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePermissionEffectOutput{})
+	pulumi.RegisterOutputType(Ec2InstancePermissionEffectPtrOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSpotInterruptionOutput{})
+	pulumi.RegisterOutputType(Ec2InstanceSpotInterruptionPtrOutput{})
 	pulumi.RegisterOutputType(HttpApiMethodOutput{})
 	pulumi.RegisterOutputType(HttpApiMethodPtrOutput{})
 	pulumi.RegisterOutputType(KinesisConsumerStartingPositionOutput{})

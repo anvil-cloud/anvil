@@ -107,18 +107,48 @@ __all__ = [
     'DynamoHatchArgsArgsDict',
     'DynamoOverridesArgs',
     'DynamoOverridesArgsDict',
+    'Ec2InstanceBackupArgsArgs',
+    'Ec2InstanceBackupArgsArgsDict',
+    'Ec2InstanceDataVolumeArgsArgs',
+    'Ec2InstanceDataVolumeArgsArgsDict',
+    'Ec2InstanceDeploymentArgsArgs',
+    'Ec2InstanceDeploymentArgsArgsDict',
+    'Ec2InstanceDrainArgsArgs',
+    'Ec2InstanceDrainArgsArgsDict',
+    'Ec2InstanceEncryptionArgsArgs',
+    'Ec2InstanceEncryptionArgsArgsDict',
     'Ec2InstanceHatchArgsArgs',
     'Ec2InstanceHatchArgsArgsDict',
+    'Ec2InstanceImdsV1ArgsArgs',
+    'Ec2InstanceImdsV1ArgsArgsDict',
+    'Ec2InstanceNatArgsArgs',
+    'Ec2InstanceNatArgsArgsDict',
     'Ec2InstanceOverridesArgs',
     'Ec2InstanceOverridesArgsDict',
+    'Ec2InstancePatchingArgsArgs',
+    'Ec2InstancePatchingArgsArgsDict',
+    'Ec2InstancePermissionArgs',
+    'Ec2InstancePermissionArgsDict',
+    'Ec2InstanceRootVolumeArgsArgs',
+    'Ec2InstanceRootVolumeArgsArgsDict',
+    'Ec2InstanceScalingArgsArgs',
+    'Ec2InstanceScalingArgsArgsDict',
+    'Ec2InstanceScalingSchedulesArgsArgs',
+    'Ec2InstanceScalingSchedulesArgsArgsDict',
+    'Ec2InstanceScheduleArgsArgs',
+    'Ec2InstanceScheduleArgsArgsDict',
+    'Ec2InstanceSessionLoggingArgsArgs',
+    'Ec2InstanceSessionLoggingArgsArgsDict',
+    'Ec2InstanceSpotArgsArgs',
+    'Ec2InstanceSpotArgsArgsDict',
+    'Ec2InstanceSsmArgsArgs',
+    'Ec2InstanceSsmArgsArgsDict',
+    'Ec2InstanceStorageArgsArgs',
+    'Ec2InstanceStorageArgsArgsDict',
     'Ec2InstanceVpcArgsArgs',
     'Ec2InstanceVpcArgsArgsDict',
     'Ec2InstanceVpcCidrArgsArgs',
     'Ec2InstanceVpcCidrArgsArgsDict',
-    'EcrRepositoryHatchArgsArgs',
-    'EcrRepositoryHatchArgsArgsDict',
-    'EcrRepositoryOverridesArgs',
-    'EcrRepositoryOverridesArgsDict',
     'EventBridgeHatchArgsArgs',
     'EventBridgeHatchArgsArgsDict',
     'EventBridgeOverridesArgs',
@@ -5436,6 +5466,312 @@ class DynamoOverridesArgs:
         pulumi.set(self, "write_capacity", value)
 
 
+class Ec2InstanceBackupArgsArgsDict(TypedDict):
+    retention: pulumi.Input[_builtins.int]
+    """
+    How many days each backup is kept.
+    """
+    schedule: pulumi.Input['Ec2InstanceScheduleArgsArgsDict']
+    """
+    When backups run.
+    """
+
+@pulumi.input_type
+class Ec2InstanceBackupArgsArgs:
+    def __init__(__self__, *,
+                 retention: pulumi.Input[_builtins.int],
+                 schedule: pulumi.Input['Ec2InstanceScheduleArgsArgs']):
+        """
+        :param pulumi.Input[_builtins.int] retention: How many days each backup is kept.
+        :param pulumi.Input['Ec2InstanceScheduleArgsArgs'] schedule: When backups run.
+        """
+        pulumi.set(__self__, "retention", retention)
+        pulumi.set(__self__, "schedule", schedule)
+
+    @_builtins.property
+    @pulumi.getter
+    def retention(self) -> pulumi.Input[_builtins.int]:
+        """
+        How many days each backup is kept.
+        """
+        return pulumi.get(self, "retention")
+
+    @retention.setter
+    def retention(self, value: pulumi.Input[_builtins.int]):
+        pulumi.set(self, "retention", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def schedule(self) -> pulumi.Input['Ec2InstanceScheduleArgsArgs']:
+        """
+        When backups run.
+        """
+        return pulumi.get(self, "schedule")
+
+    @schedule.setter
+    def schedule(self, value: pulumi.Input['Ec2InstanceScheduleArgsArgs']):
+        pulumi.set(self, "schedule", value)
+
+
+class Ec2InstanceDataVolumeArgsArgsDict(TypedDict):
+    size: pulumi.Input[_builtins.int]
+    """
+    Size in GiB (1-65,536). Can grow, never shrink.
+    """
+    on_destroy: NotRequired[pulumi.Input['Ec2InstanceDataOnDestroy']]
+    """
+    What happens to the volume when the component is removed. Default: snapshot.
+    """
+
+@pulumi.input_type
+class Ec2InstanceDataVolumeArgsArgs:
+    def __init__(__self__, *,
+                 size: pulumi.Input[_builtins.int],
+                 on_destroy: Optional[pulumi.Input['Ec2InstanceDataOnDestroy']] = None):
+        """
+        :param pulumi.Input[_builtins.int] size: Size in GiB (1-65,536). Can grow, never shrink.
+        :param pulumi.Input['Ec2InstanceDataOnDestroy'] on_destroy: What happens to the volume when the component is removed. Default: snapshot.
+        """
+        pulumi.set(__self__, "size", size)
+        if on_destroy is not None:
+            pulumi.set(__self__, "on_destroy", on_destroy)
+
+    @_builtins.property
+    @pulumi.getter
+    def size(self) -> pulumi.Input[_builtins.int]:
+        """
+        Size in GiB (1-65,536). Can grow, never shrink.
+        """
+        return pulumi.get(self, "size")
+
+    @size.setter
+    def size(self, value: pulumi.Input[_builtins.int]):
+        pulumi.set(self, "size", value)
+
+    @_builtins.property
+    @pulumi.getter(name="onDestroy")
+    def on_destroy(self) -> Optional[pulumi.Input['Ec2InstanceDataOnDestroy']]:
+        """
+        What happens to the volume when the component is removed. Default: snapshot.
+        """
+        return pulumi.get(self, "on_destroy")
+
+    @on_destroy.setter
+    def on_destroy(self, value: Optional[pulumi.Input['Ec2InstanceDataOnDestroy']]):
+        pulumi.set(self, "on_destroy", value)
+
+
+class Ec2InstanceDeploymentArgsArgsDict(TypedDict):
+    checkpoint_wait: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+    """
+    checkpoints: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]
+    """
+    Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+    """
+    max_healthy: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+    """
+    min_healthy: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    Share of capacity (%) kept in service during a rollout. Default: 100.
+    """
+    rollback: NotRequired[pulumi.Input[_builtins.bool]]
+    """
+    Return to the previous launch template if the rollout fails. Default: true.
+    """
+    warmup: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    Seconds a new box gets before it counts as healthy. Default: 300.
+    """
+
+@pulumi.input_type
+class Ec2InstanceDeploymentArgsArgs:
+    def __init__(__self__, *,
+                 checkpoint_wait: Optional[pulumi.Input[_builtins.int]] = None,
+                 checkpoints: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]] = None,
+                 max_healthy: Optional[pulumi.Input[_builtins.int]] = None,
+                 min_healthy: Optional[pulumi.Input[_builtins.int]] = None,
+                 rollback: Optional[pulumi.Input[_builtins.bool]] = None,
+                 warmup: Optional[pulumi.Input[_builtins.int]] = None):
+        """
+        :param pulumi.Input[_builtins.int] checkpoint_wait: Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.int]]] checkpoints: Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+        :param pulumi.Input[_builtins.int] max_healthy: How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+        :param pulumi.Input[_builtins.int] min_healthy: Share of capacity (%) kept in service during a rollout. Default: 100.
+        :param pulumi.Input[_builtins.bool] rollback: Return to the previous launch template if the rollout fails. Default: true.
+        :param pulumi.Input[_builtins.int] warmup: Seconds a new box gets before it counts as healthy. Default: 300.
+        """
+        if checkpoint_wait is not None:
+            pulumi.set(__self__, "checkpoint_wait", checkpoint_wait)
+        if checkpoints is not None:
+            pulumi.set(__self__, "checkpoints", checkpoints)
+        if max_healthy is not None:
+            pulumi.set(__self__, "max_healthy", max_healthy)
+        if min_healthy is not None:
+            pulumi.set(__self__, "min_healthy", min_healthy)
+        if rollback is not None:
+            pulumi.set(__self__, "rollback", rollback)
+        if warmup is not None:
+            pulumi.set(__self__, "warmup", warmup)
+
+    @_builtins.property
+    @pulumi.getter(name="checkpointWait")
+    def checkpoint_wait(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+        """
+        return pulumi.get(self, "checkpoint_wait")
+
+    @checkpoint_wait.setter
+    def checkpoint_wait(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "checkpoint_wait", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def checkpoints(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]:
+        """
+        Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+        """
+        return pulumi.get(self, "checkpoints")
+
+    @checkpoints.setter
+    def checkpoints(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]):
+        pulumi.set(self, "checkpoints", value)
+
+    @_builtins.property
+    @pulumi.getter(name="maxHealthy")
+    def max_healthy(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+        """
+        return pulumi.get(self, "max_healthy")
+
+    @max_healthy.setter
+    def max_healthy(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "max_healthy", value)
+
+    @_builtins.property
+    @pulumi.getter(name="minHealthy")
+    def min_healthy(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        Share of capacity (%) kept in service during a rollout. Default: 100.
+        """
+        return pulumi.get(self, "min_healthy")
+
+    @min_healthy.setter
+    def min_healthy(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "min_healthy", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def rollback(self) -> Optional[pulumi.Input[_builtins.bool]]:
+        """
+        Return to the previous launch template if the rollout fails. Default: true.
+        """
+        return pulumi.get(self, "rollback")
+
+    @rollback.setter
+    def rollback(self, value: Optional[pulumi.Input[_builtins.bool]]):
+        pulumi.set(self, "rollback", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def warmup(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        Seconds a new box gets before it counts as healthy. Default: 300.
+        """
+        return pulumi.get(self, "warmup")
+
+    @warmup.setter
+    def warmup(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "warmup", value)
+
+
+class Ec2InstanceDrainArgsArgsDict(TypedDict):
+    timeout: pulumi.Input[_builtins.int]
+    """
+    Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+    """
+
+@pulumi.input_type
+class Ec2InstanceDrainArgsArgs:
+    def __init__(__self__, *,
+                 timeout: pulumi.Input[_builtins.int]):
+        """
+        :param pulumi.Input[_builtins.int] timeout: Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+        """
+        pulumi.set(__self__, "timeout", timeout)
+
+    @_builtins.property
+    @pulumi.getter
+    def timeout(self) -> pulumi.Input[_builtins.int]:
+        """
+        Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+        """
+        return pulumi.get(self, "timeout")
+
+    @timeout.setter
+    def timeout(self, value: pulumi.Input[_builtins.int]):
+        pulumi.set(self, "timeout", value)
+
+
+class Ec2InstanceEncryptionArgsArgsDict(TypedDict):
+    """
+    Exactly one of kmsKeyArn or createKey.
+    """
+    create_key: NotRequired[pulumi.Input[_builtins.bool]]
+    """
+    Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+    """
+    kms_key_arn: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+    """
+
+@pulumi.input_type
+class Ec2InstanceEncryptionArgsArgs:
+    def __init__(__self__, *,
+                 create_key: Optional[pulumi.Input[_builtins.bool]] = None,
+                 kms_key_arn: Optional[pulumi.Input[_builtins.str]] = None):
+        """
+        Exactly one of kmsKeyArn or createKey.
+
+        :param pulumi.Input[_builtins.bool] create_key: Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+        :param pulumi.Input[_builtins.str] kms_key_arn: A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+        """
+        if create_key is not None:
+            pulumi.set(__self__, "create_key", create_key)
+        if kms_key_arn is not None:
+            pulumi.set(__self__, "kms_key_arn", kms_key_arn)
+
+    @_builtins.property
+    @pulumi.getter(name="createKey")
+    def create_key(self) -> Optional[pulumi.Input[_builtins.bool]]:
+        """
+        Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+        """
+        return pulumi.get(self, "create_key")
+
+    @create_key.setter
+    def create_key(self, value: Optional[pulumi.Input[_builtins.bool]]):
+        pulumi.set(self, "create_key", value)
+
+    @_builtins.property
+    @pulumi.getter(name="kmsKeyArn")
+    def kms_key_arn(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+        """
+        return pulumi.get(self, "kms_key_arn")
+
+    @kms_key_arn.setter
+    def kms_key_arn(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "kms_key_arn", value)
+
+
 class Ec2InstanceHatchArgsArgsDict(TypedDict):
     ec2_instance: NotRequired[pulumi.Input['Ec2InstanceOverridesArgsDict']]
 
@@ -5454,6 +5790,82 @@ class Ec2InstanceHatchArgsArgs:
     @ec2_instance.setter
     def ec2_instance(self, value: Optional[pulumi.Input['Ec2InstanceOverridesArgs']]):
         pulumi.set(self, "ec2_instance", value)
+
+
+class Ec2InstanceImdsV1ArgsArgsDict(TypedDict):
+    justification: pulumi.Input[_builtins.str]
+    """
+    Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+    """
+
+@pulumi.input_type
+class Ec2InstanceImdsV1ArgsArgs:
+    def __init__(__self__, *,
+                 justification: pulumi.Input[_builtins.str]):
+        """
+        :param pulumi.Input[_builtins.str] justification: Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+        """
+        pulumi.set(__self__, "justification", justification)
+
+    @_builtins.property
+    @pulumi.getter
+    def justification(self) -> pulumi.Input[_builtins.str]:
+        """
+        Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+        """
+        return pulumi.get(self, "justification")
+
+    @justification.setter
+    def justification(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "justification", value)
+
+
+class Ec2InstanceNatArgsArgsDict(TypedDict):
+    enabled: pulumi.Input[_builtins.bool]
+    """
+    Must be true.
+    """
+    ports: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]
+    """
+    TCP ports allowed out to the internet. Replaces the default. Default: [443].
+    """
+
+@pulumi.input_type
+class Ec2InstanceNatArgsArgs:
+    def __init__(__self__, *,
+                 enabled: pulumi.Input[_builtins.bool],
+                 ports: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]] = None):
+        """
+        :param pulumi.Input[_builtins.bool] enabled: Must be true.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.int]]] ports: TCP ports allowed out to the internet. Replaces the default. Default: [443].
+        """
+        pulumi.set(__self__, "enabled", enabled)
+        if ports is not None:
+            pulumi.set(__self__, "ports", ports)
+
+    @_builtins.property
+    @pulumi.getter
+    def enabled(self) -> pulumi.Input[_builtins.bool]:
+        """
+        Must be true.
+        """
+        return pulumi.get(self, "enabled")
+
+    @enabled.setter
+    def enabled(self, value: pulumi.Input[_builtins.bool]):
+        pulumi.set(self, "enabled", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def ports(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]:
+        """
+        TCP ports allowed out to the internet. Replaces the default. Default: [443].
+        """
+        return pulumi.get(self, "ports")
+
+    @ports.setter
+    def ports(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.int]]]]):
+        pulumi.set(self, "ports", value)
 
 
 class Ec2InstanceOverridesArgsDict(TypedDict):
@@ -6431,30 +6843,738 @@ class Ec2InstanceOverridesArgs:
         pulumi.set(self, "vpc_security_group_ids", value)
 
 
+class Ec2InstancePatchingArgsArgsDict(TypedDict):
+    method: pulumi.Input['Ec2InstancePatchMethod']
+    """
+    How the instance is patched.
+    """
+    reboot: NotRequired[pulumi.Input['Ec2InstancePatchReboot']]
+    """
+    inPlace only. Default: ifNeeded.
+    """
+    schedule: NotRequired[pulumi.Input['Ec2InstanceScheduleArgsArgsDict']]
+    """
+    When scan and inPlace run (a maintenance window). Required for them.
+    """
+
+@pulumi.input_type
+class Ec2InstancePatchingArgsArgs:
+    def __init__(__self__, *,
+                 method: pulumi.Input['Ec2InstancePatchMethod'],
+                 reboot: Optional[pulumi.Input['Ec2InstancePatchReboot']] = None,
+                 schedule: Optional[pulumi.Input['Ec2InstanceScheduleArgsArgs']] = None):
+        """
+        :param pulumi.Input['Ec2InstancePatchMethod'] method: How the instance is patched.
+        :param pulumi.Input['Ec2InstancePatchReboot'] reboot: inPlace only. Default: ifNeeded.
+        :param pulumi.Input['Ec2InstanceScheduleArgsArgs'] schedule: When scan and inPlace run (a maintenance window). Required for them.
+        """
+        pulumi.set(__self__, "method", method)
+        if reboot is not None:
+            pulumi.set(__self__, "reboot", reboot)
+        if schedule is not None:
+            pulumi.set(__self__, "schedule", schedule)
+
+    @_builtins.property
+    @pulumi.getter
+    def method(self) -> pulumi.Input['Ec2InstancePatchMethod']:
+        """
+        How the instance is patched.
+        """
+        return pulumi.get(self, "method")
+
+    @method.setter
+    def method(self, value: pulumi.Input['Ec2InstancePatchMethod']):
+        pulumi.set(self, "method", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def reboot(self) -> Optional[pulumi.Input['Ec2InstancePatchReboot']]:
+        """
+        inPlace only. Default: ifNeeded.
+        """
+        return pulumi.get(self, "reboot")
+
+    @reboot.setter
+    def reboot(self, value: Optional[pulumi.Input['Ec2InstancePatchReboot']]):
+        pulumi.set(self, "reboot", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def schedule(self) -> Optional[pulumi.Input['Ec2InstanceScheduleArgsArgs']]:
+        """
+        When scan and inPlace run (a maintenance window). Required for them.
+        """
+        return pulumi.get(self, "schedule")
+
+    @schedule.setter
+    def schedule(self, value: Optional[pulumi.Input['Ec2InstanceScheduleArgsArgs']]):
+        pulumi.set(self, "schedule", value)
+
+
+class Ec2InstancePermissionArgsDict(TypedDict):
+    actions: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]
+    """
+    IAM actions, e.g. ["s3:GetObject"].
+    """
+    resource: Any
+    """
+    ARN the actions apply to. Accepts plain strings and Pulumi outputs.
+    """
+    effect: NotRequired[pulumi.Input['Ec2InstancePermissionEffect']]
+    """
+    Default: Allow.
+    """
+    justification: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Why a wildcard Allow (resource "*" or an action with "*") is needed. Required for those; shown in preview.
+    """
+    path: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Appended to the resource ARN, e.g. "/uploads/*".
+    """
+
+@pulumi.input_type
+class Ec2InstancePermissionArgs:
+    def __init__(__self__, *,
+                 actions: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]],
+                 resource: Any,
+                 effect: Optional[pulumi.Input['Ec2InstancePermissionEffect']] = None,
+                 justification: Optional[pulumi.Input[_builtins.str]] = None,
+                 path: Optional[pulumi.Input[_builtins.str]] = None):
+        """
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] actions: IAM actions, e.g. ["s3:GetObject"].
+        :param Any resource: ARN the actions apply to. Accepts plain strings and Pulumi outputs.
+        :param pulumi.Input['Ec2InstancePermissionEffect'] effect: Default: Allow.
+        :param pulumi.Input[_builtins.str] justification: Why a wildcard Allow (resource "*" or an action with "*") is needed. Required for those; shown in preview.
+        :param pulumi.Input[_builtins.str] path: Appended to the resource ARN, e.g. "/uploads/*".
+        """
+        pulumi.set(__self__, "actions", actions)
+        pulumi.set(__self__, "resource", resource)
+        if effect is not None:
+            pulumi.set(__self__, "effect", effect)
+        if justification is not None:
+            pulumi.set(__self__, "justification", justification)
+        if path is not None:
+            pulumi.set(__self__, "path", path)
+
+    @_builtins.property
+    @pulumi.getter
+    def actions(self) -> pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]:
+        """
+        IAM actions, e.g. ["s3:GetObject"].
+        """
+        return pulumi.get(self, "actions")
+
+    @actions.setter
+    def actions(self, value: pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]):
+        pulumi.set(self, "actions", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def resource(self) -> Any:
+        """
+        ARN the actions apply to. Accepts plain strings and Pulumi outputs.
+        """
+        return pulumi.get(self, "resource")
+
+    @resource.setter
+    def resource(self, value: Any):
+        pulumi.set(self, "resource", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def effect(self) -> Optional[pulumi.Input['Ec2InstancePermissionEffect']]:
+        """
+        Default: Allow.
+        """
+        return pulumi.get(self, "effect")
+
+    @effect.setter
+    def effect(self, value: Optional[pulumi.Input['Ec2InstancePermissionEffect']]):
+        pulumi.set(self, "effect", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def justification(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Why a wildcard Allow (resource "*" or an action with "*") is needed. Required for those; shown in preview.
+        """
+        return pulumi.get(self, "justification")
+
+    @justification.setter
+    def justification(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "justification", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def path(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Appended to the resource ARN, e.g. "/uploads/*".
+        """
+        return pulumi.get(self, "path")
+
+    @path.setter
+    def path(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "path", value)
+
+
+class Ec2InstanceRootVolumeArgsArgsDict(TypedDict):
+    size: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+    """
+
+@pulumi.input_type
+class Ec2InstanceRootVolumeArgsArgs:
+    def __init__(__self__, *,
+                 size: Optional[pulumi.Input[_builtins.int]] = None):
+        """
+        :param pulumi.Input[_builtins.int] size: Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+        """
+        if size is not None:
+            pulumi.set(__self__, "size", size)
+
+    @_builtins.property
+    @pulumi.getter
+    def size(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+        """
+        return pulumi.get(self, "size")
+
+    @size.setter
+    def size(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "size", value)
+
+
+class Ec2InstanceScalingArgsArgsDict(TypedDict):
+    max: pulumi.Input[_builtins.int]
+    """
+    The most boxes running.
+    """
+    min: pulumi.Input[_builtins.int]
+    """
+    The fewest boxes running.
+    """
+    cpu_target: NotRequired[pulumi.Input[_builtins.float]]
+    """
+    Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+    """
+    drain: NotRequired[pulumi.Input['Ec2InstanceDrainArgsArgsDict']]
+    """
+    Give terminating boxes time to finish work.
+    """
+    fallback_types: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]
+    """
+    Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+    """
+    max_lifetime: NotRequired[pulumi.Input[_builtins.int]]
+    """
+    Replace every box at least this often, in days (1-365).
+    """
+    schedules: NotRequired[pulumi.Input['Ec2InstanceScalingSchedulesArgsArgsDict']]
+    """
+    Start and stop the whole group on a schedule.
+    """
+
+@pulumi.input_type
+class Ec2InstanceScalingArgsArgs:
+    def __init__(__self__, *,
+                 max: pulumi.Input[_builtins.int],
+                 min: pulumi.Input[_builtins.int],
+                 cpu_target: Optional[pulumi.Input[_builtins.float]] = None,
+                 drain: Optional[pulumi.Input['Ec2InstanceDrainArgsArgs']] = None,
+                 fallback_types: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None,
+                 max_lifetime: Optional[pulumi.Input[_builtins.int]] = None,
+                 schedules: Optional[pulumi.Input['Ec2InstanceScalingSchedulesArgsArgs']] = None):
+        """
+        :param pulumi.Input[_builtins.int] max: The most boxes running.
+        :param pulumi.Input[_builtins.int] min: The fewest boxes running.
+        :param pulumi.Input[_builtins.float] cpu_target: Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+        :param pulumi.Input['Ec2InstanceDrainArgsArgs'] drain: Give terminating boxes time to finish work.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] fallback_types: Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+        :param pulumi.Input[_builtins.int] max_lifetime: Replace every box at least this often, in days (1-365).
+        :param pulumi.Input['Ec2InstanceScalingSchedulesArgsArgs'] schedules: Start and stop the whole group on a schedule.
+        """
+        pulumi.set(__self__, "max", max)
+        pulumi.set(__self__, "min", min)
+        if cpu_target is not None:
+            pulumi.set(__self__, "cpu_target", cpu_target)
+        if drain is not None:
+            pulumi.set(__self__, "drain", drain)
+        if fallback_types is not None:
+            pulumi.set(__self__, "fallback_types", fallback_types)
+        if max_lifetime is not None:
+            pulumi.set(__self__, "max_lifetime", max_lifetime)
+        if schedules is not None:
+            pulumi.set(__self__, "schedules", schedules)
+
+    @_builtins.property
+    @pulumi.getter
+    def max(self) -> pulumi.Input[_builtins.int]:
+        """
+        The most boxes running.
+        """
+        return pulumi.get(self, "max")
+
+    @max.setter
+    def max(self, value: pulumi.Input[_builtins.int]):
+        pulumi.set(self, "max", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def min(self) -> pulumi.Input[_builtins.int]:
+        """
+        The fewest boxes running.
+        """
+        return pulumi.get(self, "min")
+
+    @min.setter
+    def min(self, value: pulumi.Input[_builtins.int]):
+        pulumi.set(self, "min", value)
+
+    @_builtins.property
+    @pulumi.getter(name="cpuTarget")
+    def cpu_target(self) -> Optional[pulumi.Input[_builtins.float]]:
+        """
+        Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+        """
+        return pulumi.get(self, "cpu_target")
+
+    @cpu_target.setter
+    def cpu_target(self, value: Optional[pulumi.Input[_builtins.float]]):
+        pulumi.set(self, "cpu_target", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def drain(self) -> Optional[pulumi.Input['Ec2InstanceDrainArgsArgs']]:
+        """
+        Give terminating boxes time to finish work.
+        """
+        return pulumi.get(self, "drain")
+
+    @drain.setter
+    def drain(self, value: Optional[pulumi.Input['Ec2InstanceDrainArgsArgs']]):
+        pulumi.set(self, "drain", value)
+
+    @_builtins.property
+    @pulumi.getter(name="fallbackTypes")
+    def fallback_types(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]:
+        """
+        Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+        """
+        return pulumi.get(self, "fallback_types")
+
+    @fallback_types.setter
+    def fallback_types(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "fallback_types", value)
+
+    @_builtins.property
+    @pulumi.getter(name="maxLifetime")
+    def max_lifetime(self) -> Optional[pulumi.Input[_builtins.int]]:
+        """
+        Replace every box at least this often, in days (1-365).
+        """
+        return pulumi.get(self, "max_lifetime")
+
+    @max_lifetime.setter
+    def max_lifetime(self, value: Optional[pulumi.Input[_builtins.int]]):
+        pulumi.set(self, "max_lifetime", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def schedules(self) -> Optional[pulumi.Input['Ec2InstanceScalingSchedulesArgsArgs']]:
+        """
+        Start and stop the whole group on a schedule.
+        """
+        return pulumi.get(self, "schedules")
+
+    @schedules.setter
+    def schedules(self, value: Optional[pulumi.Input['Ec2InstanceScalingSchedulesArgsArgs']]):
+        pulumi.set(self, "schedules", value)
+
+
+class Ec2InstanceScalingSchedulesArgsArgsDict(TypedDict):
+    start: pulumi.Input['Ec2InstanceScheduleArgsArgsDict']
+    """
+    When the group starts (back to min).
+    """
+    stop: pulumi.Input['Ec2InstanceScheduleArgsArgsDict']
+    """
+    When the group stops (zero boxes; they're terminated, not stopped).
+    """
+
+@pulumi.input_type
+class Ec2InstanceScalingSchedulesArgsArgs:
+    def __init__(__self__, *,
+                 start: pulumi.Input['Ec2InstanceScheduleArgsArgs'],
+                 stop: pulumi.Input['Ec2InstanceScheduleArgsArgs']):
+        """
+        :param pulumi.Input['Ec2InstanceScheduleArgsArgs'] start: When the group starts (back to min).
+        :param pulumi.Input['Ec2InstanceScheduleArgsArgs'] stop: When the group stops (zero boxes; they're terminated, not stopped).
+        """
+        pulumi.set(__self__, "start", start)
+        pulumi.set(__self__, "stop", stop)
+
+    @_builtins.property
+    @pulumi.getter
+    def start(self) -> pulumi.Input['Ec2InstanceScheduleArgsArgs']:
+        """
+        When the group starts (back to min).
+        """
+        return pulumi.get(self, "start")
+
+    @start.setter
+    def start(self, value: pulumi.Input['Ec2InstanceScheduleArgsArgs']):
+        pulumi.set(self, "start", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def stop(self) -> pulumi.Input['Ec2InstanceScheduleArgsArgs']:
+        """
+        When the group stops (zero boxes; they're terminated, not stopped).
+        """
+        return pulumi.get(self, "stop")
+
+    @stop.setter
+    def stop(self, value: pulumi.Input['Ec2InstanceScheduleArgsArgs']):
+        pulumi.set(self, "stop", value)
+
+
+class Ec2InstanceScheduleArgsArgsDict(TypedDict):
+    cron: pulumi.Input[_builtins.str]
+    """
+    AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+    """
+    timezone: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+    """
+
+@pulumi.input_type
+class Ec2InstanceScheduleArgsArgs:
+    def __init__(__self__, *,
+                 cron: pulumi.Input[_builtins.str],
+                 timezone: Optional[pulumi.Input[_builtins.str]] = None):
+        """
+        :param pulumi.Input[_builtins.str] cron: AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+        :param pulumi.Input[_builtins.str] timezone: IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+        """
+        pulumi.set(__self__, "cron", cron)
+        if timezone is not None:
+            pulumi.set(__self__, "timezone", timezone)
+
+    @_builtins.property
+    @pulumi.getter
+    def cron(self) -> pulumi.Input[_builtins.str]:
+        """
+        AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+        """
+        return pulumi.get(self, "cron")
+
+    @cron.setter
+    def cron(self, value: pulumi.Input[_builtins.str]):
+        pulumi.set(self, "cron", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def timezone(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+        """
+        return pulumi.get(self, "timezone")
+
+    @timezone.setter
+    def timezone(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "timezone", value)
+
+
+class Ec2InstanceSessionLoggingArgsArgsDict(TypedDict):
+    bucket_arn: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    S3 bucket sessions are logged to.
+    """
+    kms_key_arn: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    Key sessions (or their logs) are encrypted with.
+    """
+    log_group_arn: NotRequired[pulumi.Input[_builtins.str]]
+    """
+    CloudWatch Logs group sessions are logged to.
+    """
+
+@pulumi.input_type
+class Ec2InstanceSessionLoggingArgsArgs:
+    def __init__(__self__, *,
+                 bucket_arn: Optional[pulumi.Input[_builtins.str]] = None,
+                 kms_key_arn: Optional[pulumi.Input[_builtins.str]] = None,
+                 log_group_arn: Optional[pulumi.Input[_builtins.str]] = None):
+        """
+        :param pulumi.Input[_builtins.str] bucket_arn: S3 bucket sessions are logged to.
+        :param pulumi.Input[_builtins.str] kms_key_arn: Key sessions (or their logs) are encrypted with.
+        :param pulumi.Input[_builtins.str] log_group_arn: CloudWatch Logs group sessions are logged to.
+        """
+        if bucket_arn is not None:
+            pulumi.set(__self__, "bucket_arn", bucket_arn)
+        if kms_key_arn is not None:
+            pulumi.set(__self__, "kms_key_arn", kms_key_arn)
+        if log_group_arn is not None:
+            pulumi.set(__self__, "log_group_arn", log_group_arn)
+
+    @_builtins.property
+    @pulumi.getter(name="bucketArn")
+    def bucket_arn(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        S3 bucket sessions are logged to.
+        """
+        return pulumi.get(self, "bucket_arn")
+
+    @bucket_arn.setter
+    def bucket_arn(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "bucket_arn", value)
+
+    @_builtins.property
+    @pulumi.getter(name="kmsKeyArn")
+    def kms_key_arn(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        Key sessions (or their logs) are encrypted with.
+        """
+        return pulumi.get(self, "kms_key_arn")
+
+    @kms_key_arn.setter
+    def kms_key_arn(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "kms_key_arn", value)
+
+    @_builtins.property
+    @pulumi.getter(name="logGroupArn")
+    def log_group_arn(self) -> Optional[pulumi.Input[_builtins.str]]:
+        """
+        CloudWatch Logs group sessions are logged to.
+        """
+        return pulumi.get(self, "log_group_arn")
+
+    @log_group_arn.setter
+    def log_group_arn(self, value: Optional[pulumi.Input[_builtins.str]]):
+        pulumi.set(self, "log_group_arn", value)
+
+
+class Ec2InstanceSpotArgsArgsDict(TypedDict):
+    enabled: pulumi.Input[_builtins.bool]
+    """
+    Must be true.
+    """
+    max_price: NotRequired[pulumi.Input[_builtins.float]]
+    """
+    Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+    """
+    on_interruption: NotRequired[pulumi.Input['Ec2InstanceSpotInterruption']]
+    """
+    What happens when AWS takes the capacity back. Single instances only. Default: stop.
+    """
+
+@pulumi.input_type
+class Ec2InstanceSpotArgsArgs:
+    def __init__(__self__, *,
+                 enabled: pulumi.Input[_builtins.bool],
+                 max_price: Optional[pulumi.Input[_builtins.float]] = None,
+                 on_interruption: Optional[pulumi.Input['Ec2InstanceSpotInterruption']] = None):
+        """
+        :param pulumi.Input[_builtins.bool] enabled: Must be true.
+        :param pulumi.Input[_builtins.float] max_price: Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+        :param pulumi.Input['Ec2InstanceSpotInterruption'] on_interruption: What happens when AWS takes the capacity back. Single instances only. Default: stop.
+        """
+        pulumi.set(__self__, "enabled", enabled)
+        if max_price is not None:
+            pulumi.set(__self__, "max_price", max_price)
+        if on_interruption is not None:
+            pulumi.set(__self__, "on_interruption", on_interruption)
+
+    @_builtins.property
+    @pulumi.getter
+    def enabled(self) -> pulumi.Input[_builtins.bool]:
+        """
+        Must be true.
+        """
+        return pulumi.get(self, "enabled")
+
+    @enabled.setter
+    def enabled(self, value: pulumi.Input[_builtins.bool]):
+        pulumi.set(self, "enabled", value)
+
+    @_builtins.property
+    @pulumi.getter(name="maxPrice")
+    def max_price(self) -> Optional[pulumi.Input[_builtins.float]]:
+        """
+        Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+        """
+        return pulumi.get(self, "max_price")
+
+    @max_price.setter
+    def max_price(self, value: Optional[pulumi.Input[_builtins.float]]):
+        pulumi.set(self, "max_price", value)
+
+    @_builtins.property
+    @pulumi.getter(name="onInterruption")
+    def on_interruption(self) -> Optional[pulumi.Input['Ec2InstanceSpotInterruption']]:
+        """
+        What happens when AWS takes the capacity back. Single instances only. Default: stop.
+        """
+        return pulumi.get(self, "on_interruption")
+
+    @on_interruption.setter
+    def on_interruption(self, value: Optional[pulumi.Input['Ec2InstanceSpotInterruption']]):
+        pulumi.set(self, "on_interruption", value)
+
+
+class Ec2InstanceSsmArgsArgsDict(TypedDict):
+    enabled: pulumi.Input[_builtins.bool]
+    """
+    Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+    """
+    session_logging: NotRequired[pulumi.Input['Ec2InstanceSessionLoggingArgsArgsDict']]
+    """
+    Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+    """
+
+@pulumi.input_type
+class Ec2InstanceSsmArgsArgs:
+    def __init__(__self__, *,
+                 enabled: pulumi.Input[_builtins.bool],
+                 session_logging: Optional[pulumi.Input['Ec2InstanceSessionLoggingArgsArgs']] = None):
+        """
+        :param pulumi.Input[_builtins.bool] enabled: Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+        :param pulumi.Input['Ec2InstanceSessionLoggingArgsArgs'] session_logging: Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+        """
+        pulumi.set(__self__, "enabled", enabled)
+        if session_logging is not None:
+            pulumi.set(__self__, "session_logging", session_logging)
+
+    @_builtins.property
+    @pulumi.getter
+    def enabled(self) -> pulumi.Input[_builtins.bool]:
+        """
+        Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+        """
+        return pulumi.get(self, "enabled")
+
+    @enabled.setter
+    def enabled(self, value: pulumi.Input[_builtins.bool]):
+        pulumi.set(self, "enabled", value)
+
+    @_builtins.property
+    @pulumi.getter(name="sessionLogging")
+    def session_logging(self) -> Optional[pulumi.Input['Ec2InstanceSessionLoggingArgsArgs']]:
+        """
+        Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+        """
+        return pulumi.get(self, "session_logging")
+
+    @session_logging.setter
+    def session_logging(self, value: Optional[pulumi.Input['Ec2InstanceSessionLoggingArgsArgs']]):
+        pulumi.set(self, "session_logging", value)
+
+
+class Ec2InstanceStorageArgsArgsDict(TypedDict):
+    backup: NotRequired[pulumi.Input['Ec2InstanceBackupArgsArgsDict']]
+    """
+    Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+    """
+    data: NotRequired[pulumi.Input['Ec2InstanceDataVolumeArgsArgsDict']]
+    """
+    A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+    """
+    root: NotRequired[pulumi.Input['Ec2InstanceRootVolumeArgsArgsDict']]
+    """
+    The root volume (always encrypted gp3, deleted with the instance).
+    """
+
+@pulumi.input_type
+class Ec2InstanceStorageArgsArgs:
+    def __init__(__self__, *,
+                 backup: Optional[pulumi.Input['Ec2InstanceBackupArgsArgs']] = None,
+                 data: Optional[pulumi.Input['Ec2InstanceDataVolumeArgsArgs']] = None,
+                 root: Optional[pulumi.Input['Ec2InstanceRootVolumeArgsArgs']] = None):
+        """
+        :param pulumi.Input['Ec2InstanceBackupArgsArgs'] backup: Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+        :param pulumi.Input['Ec2InstanceDataVolumeArgsArgs'] data: A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+        :param pulumi.Input['Ec2InstanceRootVolumeArgsArgs'] root: The root volume (always encrypted gp3, deleted with the instance).
+        """
+        if backup is not None:
+            pulumi.set(__self__, "backup", backup)
+        if data is not None:
+            pulumi.set(__self__, "data", data)
+        if root is not None:
+            pulumi.set(__self__, "root", root)
+
+    @_builtins.property
+    @pulumi.getter
+    def backup(self) -> Optional[pulumi.Input['Ec2InstanceBackupArgsArgs']]:
+        """
+        Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+        """
+        return pulumi.get(self, "backup")
+
+    @backup.setter
+    def backup(self, value: Optional[pulumi.Input['Ec2InstanceBackupArgsArgs']]):
+        pulumi.set(self, "backup", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def data(self) -> Optional[pulumi.Input['Ec2InstanceDataVolumeArgsArgs']]:
+        """
+        A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+        """
+        return pulumi.get(self, "data")
+
+    @data.setter
+    def data(self, value: Optional[pulumi.Input['Ec2InstanceDataVolumeArgsArgs']]):
+        pulumi.set(self, "data", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def root(self) -> Optional[pulumi.Input['Ec2InstanceRootVolumeArgsArgs']]:
+        """
+        The root volume (always encrypted gp3, deleted with the instance).
+        """
+        return pulumi.get(self, "root")
+
+    @root.setter
+    def root(self, value: Optional[pulumi.Input['Ec2InstanceRootVolumeArgsArgs']]):
+        pulumi.set(self, "root", value)
+
+
 class Ec2InstanceVpcArgsArgsDict(TypedDict):
     vpc_id: Any
     """
-    The ID of the VPC. Accepts Output<string> - pass vpc.vpcId directly.
+    The ID of the VPC. Accepts Output<string>; comes from vpc.network.
     """
     allow_all_outbound: NotRequired[pulumi.Input[_builtins.bool]]
     """
-    Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.
+    Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.
     """
     cidrs: NotRequired[pulumi.Input[Sequence[pulumi.Input['Ec2InstanceVpcCidrArgsArgsDict']]]]
     """
-    CIDR-scoped egress rules. One SG rule per port per CIDR.
+    Scoped outbound destinations, one rule per port per range. A public range needs NAT.
     """
     has_nat: NotRequired[pulumi.Input[_builtins.bool]]
     """
-    Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.
+    Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.
+    """
+    nat: NotRequired[pulumi.Input['Ec2InstanceNatArgsArgsDict']]
+    """
+    Opens outbound traffic to the internet through the VPC's NAT.
+    """
+    nat_public_ips: NotRequired[Any]
+    """
+    Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them.
     """
     private_subnet_ids: NotRequired[Any]
     """
-    Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output<string[]> - pass vpc.privateSubnetIds directly. Ignored when subnetId is set.
+    The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set.
     """
     subnet_id: NotRequired[pulumi.Input[_builtins.str]]
     """
-    Places the instance in this subnet. Use it for a public subnet with publicIp.
+    Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.
     """
 
 @pulumi.input_type
@@ -6464,15 +7584,19 @@ class Ec2InstanceVpcArgsArgs:
                  allow_all_outbound: Optional[pulumi.Input[_builtins.bool]] = None,
                  cidrs: Optional[pulumi.Input[Sequence[pulumi.Input['Ec2InstanceVpcCidrArgsArgs']]]] = None,
                  has_nat: Optional[pulumi.Input[_builtins.bool]] = None,
+                 nat: Optional[pulumi.Input['Ec2InstanceNatArgsArgs']] = None,
+                 nat_public_ips: Optional[Any] = None,
                  private_subnet_ids: Optional[Any] = None,
                  subnet_id: Optional[pulumi.Input[_builtins.str]] = None):
         """
-        :param Any vpc_id: The ID of the VPC. Accepts Output<string> - pass vpc.vpcId directly.
-        :param pulumi.Input[_builtins.bool] allow_all_outbound: Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.
-        :param pulumi.Input[Sequence[pulumi.Input['Ec2InstanceVpcCidrArgsArgs']]] cidrs: CIDR-scoped egress rules. One SG rule per port per CIDR.
-        :param pulumi.Input[_builtins.bool] has_nat: Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.
-        :param Any private_subnet_ids: Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output<string[]> - pass vpc.privateSubnetIds directly. Ignored when subnetId is set.
-        :param pulumi.Input[_builtins.str] subnet_id: Places the instance in this subnet. Use it for a public subnet with publicIp.
+        :param Any vpc_id: The ID of the VPC. Accepts Output<string>; comes from vpc.network.
+        :param pulumi.Input[_builtins.bool] allow_all_outbound: Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.
+        :param pulumi.Input[Sequence[pulumi.Input['Ec2InstanceVpcCidrArgsArgs']]] cidrs: Scoped outbound destinations, one rule per port per range. A public range needs NAT.
+        :param pulumi.Input[_builtins.bool] has_nat: Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.
+        :param pulumi.Input['Ec2InstanceNatArgsArgs'] nat: Opens outbound traffic to the internet through the VPC's NAT.
+        :param Any nat_public_ips: Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them.
+        :param Any private_subnet_ids: The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set.
+        :param pulumi.Input[_builtins.str] subnet_id: Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.
         """
         pulumi.set(__self__, "vpc_id", vpc_id)
         if allow_all_outbound is not None:
@@ -6481,6 +7605,10 @@ class Ec2InstanceVpcArgsArgs:
             pulumi.set(__self__, "cidrs", cidrs)
         if has_nat is not None:
             pulumi.set(__self__, "has_nat", has_nat)
+        if nat is not None:
+            pulumi.set(__self__, "nat", nat)
+        if nat_public_ips is not None:
+            pulumi.set(__self__, "nat_public_ips", nat_public_ips)
         if private_subnet_ids is not None:
             pulumi.set(__self__, "private_subnet_ids", private_subnet_ids)
         if subnet_id is not None:
@@ -6490,7 +7618,7 @@ class Ec2InstanceVpcArgsArgs:
     @pulumi.getter(name="vpcId")
     def vpc_id(self) -> Any:
         """
-        The ID of the VPC. Accepts Output<string> - pass vpc.vpcId directly.
+        The ID of the VPC. Accepts Output<string>; comes from vpc.network.
         """
         return pulumi.get(self, "vpc_id")
 
@@ -6502,7 +7630,7 @@ class Ec2InstanceVpcArgsArgs:
     @pulumi.getter(name="allowAllOutbound")
     def allow_all_outbound(self) -> Optional[pulumi.Input[_builtins.bool]]:
         """
-        Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.
+        Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.
         """
         return pulumi.get(self, "allow_all_outbound")
 
@@ -6514,7 +7642,7 @@ class Ec2InstanceVpcArgsArgs:
     @pulumi.getter
     def cidrs(self) -> Optional[pulumi.Input[Sequence[pulumi.Input['Ec2InstanceVpcCidrArgsArgs']]]]:
         """
-        CIDR-scoped egress rules. One SG rule per port per CIDR.
+        Scoped outbound destinations, one rule per port per range. A public range needs NAT.
         """
         return pulumi.get(self, "cidrs")
 
@@ -6526,7 +7654,7 @@ class Ec2InstanceVpcArgsArgs:
     @pulumi.getter(name="hasNat")
     def has_nat(self) -> Optional[pulumi.Input[_builtins.bool]]:
         """
-        Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.
+        Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.
         """
         return pulumi.get(self, "has_nat")
 
@@ -6535,10 +7663,34 @@ class Ec2InstanceVpcArgsArgs:
         pulumi.set(self, "has_nat", value)
 
     @_builtins.property
+    @pulumi.getter
+    def nat(self) -> Optional[pulumi.Input['Ec2InstanceNatArgsArgs']]:
+        """
+        Opens outbound traffic to the internet through the VPC's NAT.
+        """
+        return pulumi.get(self, "nat")
+
+    @nat.setter
+    def nat(self, value: Optional[pulumi.Input['Ec2InstanceNatArgsArgs']]):
+        pulumi.set(self, "nat", value)
+
+    @_builtins.property
+    @pulumi.getter(name="natPublicIps")
+    def nat_public_ips(self) -> Optional[Any]:
+        """
+        Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them.
+        """
+        return pulumi.get(self, "nat_public_ips")
+
+    @nat_public_ips.setter
+    def nat_public_ips(self, value: Optional[Any]):
+        pulumi.set(self, "nat_public_ips", value)
+
+    @_builtins.property
     @pulumi.getter(name="privateSubnetIds")
     def private_subnet_ids(self) -> Optional[Any]:
         """
-        Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output<string[]> - pass vpc.privateSubnetIds directly. Ignored when subnetId is set.
+        The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set.
         """
         return pulumi.get(self, "private_subnet_ids")
 
@@ -6550,7 +7702,7 @@ class Ec2InstanceVpcArgsArgs:
     @pulumi.getter(name="subnetId")
     def subnet_id(self) -> Optional[pulumi.Input[_builtins.str]]:
         """
-        Places the instance in this subnet. Use it for a public subnet with publicIp.
+        Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.
         """
         return pulumi.get(self, "subnet_id")
 
@@ -6604,198 +7756,6 @@ class Ec2InstanceVpcCidrArgsArgs:
     @range.setter
     def range(self, value: pulumi.Input[_builtins.str]):
         pulumi.set(self, "range", value)
-
-
-class EcrRepositoryHatchArgsArgsDict(TypedDict):
-    ecr_repository: NotRequired[pulumi.Input['EcrRepositoryOverridesArgsDict']]
-
-@pulumi.input_type
-class EcrRepositoryHatchArgsArgs:
-    def __init__(__self__, *,
-                 ecr_repository: Optional[pulumi.Input['EcrRepositoryOverridesArgs']] = None):
-        if ecr_repository is not None:
-            pulumi.set(__self__, "ecr_repository", ecr_repository)
-
-    @_builtins.property
-    @pulumi.getter(name="ecrRepository")
-    def ecr_repository(self) -> Optional[pulumi.Input['EcrRepositoryOverridesArgs']]:
-        return pulumi.get(self, "ecr_repository")
-
-    @ecr_repository.setter
-    def ecr_repository(self, value: Optional[pulumi.Input['EcrRepositoryOverridesArgs']]):
-        pulumi.set(self, "ecr_repository", value)
-
-
-class EcrRepositoryOverridesArgsDict(TypedDict):
-    encryption_configurations: NotRequired[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryEncryptionConfigurationArgsDict']]]]
-    """
-    Encryption configuration for the repository. See below for schema.
-    """
-    force_delete: NotRequired[pulumi.Input[_builtins.bool]]
-    """
-    If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-    Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-    """
-    image_scanning_configuration: NotRequired[pulumi.Input['pulumi_aws.ecr.RepositoryImageScanningConfigurationArgsDict']]
-    """
-    Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-    """
-    image_tag_mutability: NotRequired[pulumi.Input[_builtins.str]]
-    """
-    The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-    """
-    image_tag_mutability_exclusion_filters: NotRequired[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryImageTagMutabilityExclusionFilterArgsDict']]]]
-    """
-    Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-    """
-    name: NotRequired[pulumi.Input[_builtins.str]]
-    """
-    Name of the repository.
-    """
-    region: NotRequired[pulumi.Input[_builtins.str]]
-    """
-    Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-    """
-    tags: NotRequired[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]]
-    """
-    A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-    """
-
-@pulumi.input_type
-class EcrRepositoryOverridesArgs:
-    def __init__(__self__, *,
-                 encryption_configurations: Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryEncryptionConfigurationArgs']]]] = None,
-                 force_delete: Optional[pulumi.Input[_builtins.bool]] = None,
-                 image_scanning_configuration: Optional[pulumi.Input['pulumi_aws.ecr.RepositoryImageScanningConfigurationArgs']] = None,
-                 image_tag_mutability: Optional[pulumi.Input[_builtins.str]] = None,
-                 image_tag_mutability_exclusion_filters: Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryImageTagMutabilityExclusionFilterArgs']]]] = None,
-                 name: Optional[pulumi.Input[_builtins.str]] = None,
-                 region: Optional[pulumi.Input[_builtins.str]] = None,
-                 tags: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]] = None):
-        """
-        :param pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryEncryptionConfigurationArgs']]] encryption_configurations: Encryption configuration for the repository. See below for schema.
-        :param pulumi.Input[_builtins.bool] force_delete: If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-               Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-        :param pulumi.Input['pulumi_aws.ecr.RepositoryImageScanningConfigurationArgs'] image_scanning_configuration: Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-        :param pulumi.Input[_builtins.str] image_tag_mutability: The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-        :param pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryImageTagMutabilityExclusionFilterArgs']]] image_tag_mutability_exclusion_filters: Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-        :param pulumi.Input[_builtins.str] name: Name of the repository.
-        :param pulumi.Input[_builtins.str] region: Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-        :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] tags: A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-        """
-        if encryption_configurations is not None:
-            pulumi.set(__self__, "encryption_configurations", encryption_configurations)
-        if force_delete is not None:
-            pulumi.set(__self__, "force_delete", force_delete)
-        if image_scanning_configuration is not None:
-            pulumi.set(__self__, "image_scanning_configuration", image_scanning_configuration)
-        if image_tag_mutability is not None:
-            pulumi.set(__self__, "image_tag_mutability", image_tag_mutability)
-        if image_tag_mutability_exclusion_filters is not None:
-            pulumi.set(__self__, "image_tag_mutability_exclusion_filters", image_tag_mutability_exclusion_filters)
-        if name is not None:
-            pulumi.set(__self__, "name", name)
-        if region is not None:
-            pulumi.set(__self__, "region", region)
-        if tags is not None:
-            pulumi.set(__self__, "tags", tags)
-
-    @_builtins.property
-    @pulumi.getter(name="encryptionConfigurations")
-    def encryption_configurations(self) -> Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryEncryptionConfigurationArgs']]]]:
-        """
-        Encryption configuration for the repository. See below for schema.
-        """
-        return pulumi.get(self, "encryption_configurations")
-
-    @encryption_configurations.setter
-    def encryption_configurations(self, value: Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryEncryptionConfigurationArgs']]]]):
-        pulumi.set(self, "encryption_configurations", value)
-
-    @_builtins.property
-    @pulumi.getter(name="forceDelete")
-    def force_delete(self) -> Optional[pulumi.Input[_builtins.bool]]:
-        """
-        If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-        Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-        """
-        return pulumi.get(self, "force_delete")
-
-    @force_delete.setter
-    def force_delete(self, value: Optional[pulumi.Input[_builtins.bool]]):
-        pulumi.set(self, "force_delete", value)
-
-    @_builtins.property
-    @pulumi.getter(name="imageScanningConfiguration")
-    def image_scanning_configuration(self) -> Optional[pulumi.Input['pulumi_aws.ecr.RepositoryImageScanningConfigurationArgs']]:
-        """
-        Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-        """
-        return pulumi.get(self, "image_scanning_configuration")
-
-    @image_scanning_configuration.setter
-    def image_scanning_configuration(self, value: Optional[pulumi.Input['pulumi_aws.ecr.RepositoryImageScanningConfigurationArgs']]):
-        pulumi.set(self, "image_scanning_configuration", value)
-
-    @_builtins.property
-    @pulumi.getter(name="imageTagMutability")
-    def image_tag_mutability(self) -> Optional[pulumi.Input[_builtins.str]]:
-        """
-        The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-        """
-        return pulumi.get(self, "image_tag_mutability")
-
-    @image_tag_mutability.setter
-    def image_tag_mutability(self, value: Optional[pulumi.Input[_builtins.str]]):
-        pulumi.set(self, "image_tag_mutability", value)
-
-    @_builtins.property
-    @pulumi.getter(name="imageTagMutabilityExclusionFilters")
-    def image_tag_mutability_exclusion_filters(self) -> Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryImageTagMutabilityExclusionFilterArgs']]]]:
-        """
-        Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-        """
-        return pulumi.get(self, "image_tag_mutability_exclusion_filters")
-
-    @image_tag_mutability_exclusion_filters.setter
-    def image_tag_mutability_exclusion_filters(self, value: Optional[pulumi.Input[Sequence[pulumi.Input['pulumi_aws.ecr.RepositoryImageTagMutabilityExclusionFilterArgs']]]]):
-        pulumi.set(self, "image_tag_mutability_exclusion_filters", value)
-
-    @_builtins.property
-    @pulumi.getter
-    def name(self) -> Optional[pulumi.Input[_builtins.str]]:
-        """
-        Name of the repository.
-        """
-        return pulumi.get(self, "name")
-
-    @name.setter
-    def name(self, value: Optional[pulumi.Input[_builtins.str]]):
-        pulumi.set(self, "name", value)
-
-    @_builtins.property
-    @pulumi.getter
-    def region(self) -> Optional[pulumi.Input[_builtins.str]]:
-        """
-        Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-        """
-        return pulumi.get(self, "region")
-
-    @region.setter
-    def region(self, value: Optional[pulumi.Input[_builtins.str]]):
-        pulumi.set(self, "region", value)
-
-    @_builtins.property
-    @pulumi.getter
-    def tags(self) -> Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]]:
-        """
-        A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-        """
-        return pulumi.get(self, "tags")
-
-    @tags.setter
-    def tags(self, value: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]]):
-        pulumi.set(self, "tags", value)
 
 
 class EventBridgeHatchArgsArgsDict(TypedDict):

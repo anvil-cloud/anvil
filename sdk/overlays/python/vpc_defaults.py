@@ -53,7 +53,7 @@ def register_vpc_defaults(vpc: Optional[VpcDefaultsConfig]) -> None:
             return pulumi.ResourceTransformationResult(
                 props={**props, "allow_all_outbound": True}, opts=args.opts
             )
-        if args.type_ in ("anvil:aws:Lambda", "anvil:aws:DSQL", "anvil:aws:Ec2Instance"):
+        if args.type_ in ("anvil:aws:Lambda", "anvil:aws:DSQL", "anvil:aws:Ec2Instance", "anvil:aws:AutoScalingGroup"):
             if props.get("vpc") is None:
                 return None
             return pulumi.ResourceTransformationResult(

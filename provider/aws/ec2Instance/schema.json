@@ -1,64 +1,122 @@
 {
   "resources": {
     "anvil:aws:Ec2Instance": {
-      "description": "An Anvil-managed EC2 instance. IMDSv2 only, an encrypted gp3 root volume, no public IP, a security group with no inbound rules, and its own instance role with no permissions until granted.",
+      "description": "An Anvil-managed EC2 instance, or an Auto Scaling group of them (scaling). IMDSv2 only, encrypted gp3 volumes, no public IP, a security group with no inbound rules, and its own role with no permissions until granted, whose credentials only work from its VPC.",
       "inputProperties": {
         "ami": {
-          "description": "AMI ID. Changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture (Graviton types get arm64), read when the instance is created; later AMI releases don't replace it.",
+          "description": "Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.",
           "type": "string"
         },
+        "deployment": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDeploymentArgs",
+          "description": "How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling."
+        },
         "detailedMonitoring": {
-          "description": "Send CloudWatch metrics every minute instead of every five. Costs about $2.10 per instance per month. Default: false.",
+          "description": "Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.",
           "type": "boolean"
+        },
+        "encryption": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceEncryptionArgs",
+          "description": "KMS key for the volumes. Omit to use the AWS managed key (aws/ebs)."
         },
         "hatch": {
           "$ref": "#/types/anvil:aws:Ec2InstanceHatchArgs"
         },
+        "imdsV1": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceImdsV1Args",
+          "description": "Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged."
+        },
         "instanceType": {
-          "description": "EC2 instance type. Burstable types (t2, t3, t3a, t4g) launch with standard CPU credits, so sustained CPU never adds charges; override with hatch.instance.creditSpecification. Default: t4g.nano.",
+          "description": "EC2 instance type, e.g. \"t4g.small\". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.",
           "type": "string"
         },
-        "publicIp": {
-          "description": "Give the instance a public IPv4 address. Needs a public subnet. AWS charges for public IPv4 addresses (about $3.60/month while the instance runs). Adds outbound 443 to 0.0.0.0/0. Default: false.",
+        "patching": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchingArgs",
+          "description": "Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023."
+        },
+        "permissions": {
+          "description": "Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.",
+          "items": {
+            "$ref": "#/types/anvil:aws:Ec2InstancePermission"
+          },
+          "type": "array"
+        },
+        "pinCredentials": {
+          "description": "Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.",
           "type": "boolean"
         },
-        "rootVolumeSize": {
-          "description": "Root volume size in GiB. The volume is always encrypted gp3. Default: the AMI's size.",
-          "type": "integer"
+        "ports": {
+          "description": "TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "scaling": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScalingArgs",
+          "description": "Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance."
+        },
+        "spot": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSpotArgs",
+          "description": "Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice."
         },
         "ssm": {
-          "description": "Attach AmazonSSMManagedInstanceCore so you can connect with SSM Session Manager. The agent needs outbound 443 to the ssm, ssmmessages and ec2messages endpoints: set publicIp or vpc.hasNat, or grant those VPC endpoints with grantEndpointAccess. Preview warns when ssm is on and the instance has no outbound access. Default: false.",
-          "type": "boolean"
+          "$ref": "#/types/anvil:aws:Ec2InstanceSsmArgs",
+          "description": "SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on)."
+        },
+        "storage": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceStorageArgs",
+          "description": "Root volume size, a data volume that survives replacement, and AWS Backup."
         },
         "terminationProtection": {
-          "description": "Block terminating the instance through the API or console. The component is already protected from pulumi destroy; when this is on, replacing or destroying the instance needs it turned off first. Default: false.",
+          "description": "Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.",
           "type": "boolean"
         },
         "userData": {
-          "description": "Script run on first boot.",
+          "description": "Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.",
           "type": "string"
         },
         "vpc": {
           "$ref": "#/types/anvil:aws:Ec2InstanceVpcArgs",
-          "description": "Places the instance in a VPC. Anvil creates a dedicated security group with no inbound rules; outbound is only what hasNat, publicIp, cidrs, allowAllOutbound and VPC endpoint grants open."
+          "description": "Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess."
         }
       },
       "isComponent": true,
       "properties": {
         "arn": {
-          "description": "The ARN of the instance.",
+          "description": "The ARN of the instance. Empty with scaling.",
+          "type": "string"
+        },
+        "autoScalingGroupName": {
+          "description": "The Auto Scaling group's name; empty without scaling.",
+          "type": "string"
+        },
+        "availabilityZone": {
+          "description": "The Availability Zone the instance is in. Empty with scaling.",
+          "type": "string"
+        },
+        "dataVolumeId": {
+          "description": "The ID of the data volume; empty without storage.data.",
           "type": "string"
         },
         "instanceId": {
-          "description": "The instance ID, e.g. i-0123456789abcdef0.",
+          "description": "The instance ID, e.g. i-0123456789abcdef0. Empty with scaling.",
+          "type": "string"
+        },
+        "kmsKeyArn": {
+          "description": "The KMS key the volumes are encrypted with; empty when aws/ebs is used.",
+          "type": "string"
+        },
+        "launchTemplateId": {
+          "description": "The launch template's ID; empty without scaling.",
           "type": "string"
         },
         "privateIp": {
-          "description": "The private IPv4 address.",
+          "description": "The private IPv4 address. Empty with scaling.",
           "type": "string"
         },
         "publicIp": {
-          "description": "The public IPv4 address, when publicIp is set; empty otherwise.",
+          "description": "The public IPv4 address when the hatch gives one; empty otherwise.",
           "type": "string"
         },
         "roleArn": {
@@ -70,7 +128,11 @@
           "type": "string"
         },
         "securityGroupId": {
-          "description": "The ID of the instance's security group. Grants that pass a VPC endpoint add egress rules to it.",
+          "description": "The ID of the instance's security group. Grants add rules to it.",
+          "type": "string"
+        },
+        "subnetId": {
+          "description": "The subnet the instance is in. Empty with scaling.",
           "type": "string"
         }
       },
@@ -79,22 +141,169 @@
         "arn",
         "privateIp",
         "publicIp",
+        "subnetId",
+        "availabilityZone",
+        "dataVolumeId",
+        "kmsKeyArn",
+        "autoScalingGroupName",
+        "launchTemplateId",
         "roleArn",
         "roleName",
         "securityGroupId"
       ],
       "requiredInputs": [
-        "vpc"
+        "vpc",
+        "instanceType"
       ]
     }
   },
   "types": {
+    "anvil:aws:Ec2InstanceBackupArgs": {
+      "properties": {
+        "retention": {
+          "description": "How many days each backup is kept.",
+          "type": "integer"
+        },
+        "schedule": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When backups run."
+        }
+      },
+      "required": [
+        "schedule",
+        "retention"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceDataOnDestroy": {
+      "description": "What happens to the data volume when the component is removed.",
+      "enum": [
+        {
+          "description": "Take a final snapshot, then delete the volume. Default.",
+          "value": "snapshot"
+        },
+        {
+          "description": "Keep the volume.",
+          "value": "retain"
+        },
+        {
+          "description": "Delete the volume and its data.",
+          "value": "delete"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstanceDataVolumeArgs": {
+      "properties": {
+        "onDestroy": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDataOnDestroy",
+          "description": "What happens to the volume when the component is removed. Default: snapshot."
+        },
+        "size": {
+          "description": "Size in GiB (1-65,536). Can grow, never shrink.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "size"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceDeploymentArgs": {
+      "properties": {
+        "checkpointWait": {
+          "description": "Seconds to pause at each checkpoint. Default: 3600 with checkpoints.",
+          "type": "integer"
+        },
+        "checkpoints": {
+          "description": "Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "maxHealthy": {
+          "description": "How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.",
+          "type": "integer"
+        },
+        "minHealthy": {
+          "description": "Share of capacity (%) kept in service during a rollout. Default: 100.",
+          "type": "integer"
+        },
+        "rollback": {
+          "description": "Return to the previous launch template if the rollout fails. Default: true.",
+          "type": "boolean"
+        },
+        "warmup": {
+          "description": "Seconds a new box gets before it counts as healthy. Default: 300.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceDrainArgs": {
+      "properties": {
+        "timeout": {
+          "description": "Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "timeout"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceEncryptionArgs": {
+      "description": "Exactly one of kmsKeyArn or createKey.",
+      "properties": {
+        "createKey": {
+          "description": "Create a customer managed key: rotation on, alias alias/anvil/\u003cstage\u003e/\u003cname\u003e-\u003cstageId\u003e, usable only by this account, 30-day deletion window. About $1/month.",
+          "type": "boolean"
+        },
+        "kmsKeyArn": {
+          "description": "A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "anvil:aws:Ec2InstanceHatchArgs": {
       "properties": {
         "ec2Instance": {
           "$ref": "#/types/anvil:aws:Ec2InstanceOverrides"
         }
       },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceImdsV1Args": {
+      "properties": {
+        "justification": {
+          "description": "Why IMDSv1 is needed, e.g. \"vendor agent v3 only supports IMDSv1; removal tracked in OPS-412\".",
+          "type": "string"
+        }
+      },
+      "required": [
+        "justification"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceNatArgs": {
+      "properties": {
+        "enabled": {
+          "description": "Must be true.",
+          "type": "boolean"
+        },
+        "ports": {
+          "description": "TCP ports allowed out to the internet. Replaces the default. Default: [443].",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
       "type": "object"
     },
     "anvil:aws:Ec2InstanceOverrides": {
@@ -353,34 +562,306 @@
       },
       "type": "object"
     },
+    "anvil:aws:Ec2InstancePatchMethod": {
+      "description": "How the instance is patched.",
+      "enum": [
+        {
+          "description": "Report only: Patch Manager scan plus an AL2023 release check, recorded as compliance. Installs nothing. Needs ssm.",
+          "value": "scan"
+        },
+        {
+          "description": "dnf upgrade --releasever=latest, reboot if needed, then the same scan. Needs ssm.",
+          "value": "inPlace"
+        },
+        {
+          "description": "Follow the newest AL2023 image: the next deploy after a release replaces the instance. Root volume contents are lost; keep data on storage.data.",
+          "value": "replace"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstancePatchReboot": {
+      "description": "Whether inPlace patching reboots.",
+      "enum": [
+        {
+          "description": "Reboot when AL2023 leaves its reboot hint, e.g. after a kernel update. Default.",
+          "value": "ifNeeded"
+        },
+        {
+          "description": "Never reboot; the hint stays for you.",
+          "value": "never"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstancePatchingArgs": {
+      "properties": {
+        "method": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchMethod",
+          "description": "How the instance is patched."
+        },
+        "reboot": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchReboot",
+          "description": "inPlace only. Default: ifNeeded."
+        },
+        "schedule": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When scan and inPlace run (a maintenance window). Required for them."
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstancePermission": {
+      "properties": {
+        "actions": {
+          "description": "IAM actions, e.g. [\"s3:GetObject\"].",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "effect": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePermissionEffect",
+          "description": "Default: Allow."
+        },
+        "justification": {
+          "description": "Why a wildcard Allow (resource \"*\" or an action with \"*\") is needed. Required for those; shown in preview.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Appended to the resource ARN, e.g. \"/uploads/*\".",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "pulumi.json#/Any",
+          "description": "ARN the actions apply to. Accepts plain strings and Pulumi outputs."
+        }
+      },
+      "required": [
+        "actions",
+        "resource"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstancePermissionEffect": {
+      "description": "Whether the statement allows or denies.",
+      "enum": [
+        {
+          "description": "Allow the actions. Default.",
+          "value": "Allow"
+        },
+        {
+          "description": "Deny the actions, even if a grant allows them.",
+          "value": "Deny"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstanceRootVolumeArgs": {
+      "properties": {
+        "size": {
+          "description": "Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceScalingArgs": {
+      "properties": {
+        "cpuTarget": {
+          "description": "Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.",
+          "type": "number"
+        },
+        "drain": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDrainArgs",
+          "description": "Give terminating boxes time to finish work."
+        },
+        "fallbackTypes": {
+          "description": "Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max": {
+          "description": "The most boxes running.",
+          "type": "integer"
+        },
+        "maxLifetime": {
+          "description": "Replace every box at least this often, in days (1-365).",
+          "type": "integer"
+        },
+        "min": {
+          "description": "The fewest boxes running.",
+          "type": "integer"
+        },
+        "schedules": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScalingSchedulesArgs",
+          "description": "Start and stop the whole group on a schedule."
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceScalingSchedulesArgs": {
+      "properties": {
+        "start": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When the group starts (back to min)."
+        },
+        "stop": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When the group stops (zero boxes; they're terminated, not stopped)."
+        }
+      },
+      "required": [
+        "start",
+        "stop"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceScheduleArgs": {
+      "properties": {
+        "cron": {
+          "description": "AWS cron expression with six fields, e.g. \"0 3 ? * SUN *\".",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "IANA timezone, e.g. \"Australia/Sydney\". Default: UTC.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cron"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceSessionLoggingArgs": {
+      "properties": {
+        "bucketArn": {
+          "description": "S3 bucket sessions are logged to.",
+          "type": "string"
+        },
+        "kmsKeyArn": {
+          "description": "Key sessions (or their logs) are encrypted with.",
+          "type": "string"
+        },
+        "logGroupArn": {
+          "description": "CloudWatch Logs group sessions are logged to.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceSpotArgs": {
+      "properties": {
+        "enabled": {
+          "description": "Must be true.",
+          "type": "boolean"
+        },
+        "maxPrice": {
+          "description": "Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.",
+          "type": "number"
+        },
+        "onInterruption": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSpotInterruption",
+          "description": "What happens when AWS takes the capacity back. Single instances only. Default: stop."
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceSpotInterruption": {
+      "description": "What happens when AWS takes Spot capacity back.",
+      "enum": [
+        {
+          "description": "Stop: disks kept, memory lost; it starts again when capacity returns. Default.",
+          "value": "stop"
+        },
+        {
+          "description": "Save memory to the root volume, then stop; processes resume. Needs storage.root.size of at least memory plus the image. Changing it replaces the instance.",
+          "value": "hibernate"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstanceSsmArgs": {
+      "properties": {
+        "enabled": {
+          "description": "Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.",
+          "type": "boolean"
+        },
+        "sessionLogging": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSessionLoggingArgs",
+          "description": "Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing."
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceStorageArgs": {
+      "properties": {
+        "backup": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceBackupArgs",
+          "description": "Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling."
+        },
+        "data": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDataVolumeArgs",
+          "description": "A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling."
+        },
+        "root": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceRootVolumeArgs",
+          "description": "The root volume (always encrypted gp3, deleted with the instance)."
+        }
+      },
+      "type": "object"
+    },
     "anvil:aws:Ec2InstanceVpcArgs": {
       "properties": {
         "allowAllOutbound": {
-          "description": "Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.",
+          "description": "Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.",
           "type": "boolean"
         },
         "cidrs": {
-          "description": "CIDR-scoped egress rules. One SG rule per port per CIDR.",
+          "description": "Scoped outbound destinations, one rule per port per range. A public range needs NAT.",
           "items": {
             "$ref": "#/types/anvil:aws:Ec2InstanceVpcCidrArgs"
           },
           "type": "array"
         },
         "hasNat": {
-          "description": "Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.",
+          "description": "Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.",
           "type": "boolean"
+        },
+        "nat": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceNatArgs",
+          "description": "Opens outbound traffic to the internet through the VPC's NAT."
+        },
+        "natPublicIps": {
+          "$ref": "pulumi.json#/Any",
+          "description": "Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them."
         },
         "privateSubnetIds": {
           "$ref": "pulumi.json#/Any",
-          "description": "Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output\u003cstring[]\u003e - pass vpc.privateSubnetIds directly. Ignored when subnetId is set."
+          "description": "The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set."
         },
         "subnetId": {
-          "description": "Places the instance in this subnet. Use it for a public subnet with publicIp.",
+          "description": "Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.",
           "type": "string"
         },
         "vpcId": {
           "$ref": "pulumi.json#/Any",
-          "description": "The ID of the VPC. Accepts Output\u003cstring\u003e - pass vpc.vpcId directly."
+          "description": "The ID of the VPC. Accepts Output\u003cstring\u003e; comes from vpc.network."
         }
       },
       "required": [

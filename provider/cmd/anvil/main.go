@@ -8,6 +8,7 @@ import (
 
 	"github.com/anvil-cloud/anvil/provider/internal/cfrule"
 	"github.com/pulumi/pulumi-go-provider/infer"
+	awsautoScalingGroup "github.com/anvil-cloud/anvil/provider/aws/autoScalingGroup"
 	awsbucket "github.com/anvil-cloud/anvil/provider/aws/bucket"
 	awscognitoAuth "github.com/anvil-cloud/anvil/provider/aws/cognitoAuth"
 	awscognitoUserPool "github.com/anvil-cloud/anvil/provider/aws/cognitoUserPool"
@@ -16,7 +17,6 @@ import (
 	awsdsqlgrant "github.com/anvil-cloud/anvil/provider/aws/dsqlgrant"
 	awsdynamo "github.com/anvil-cloud/anvil/provider/aws/dynamo"
 	awsec2Instance "github.com/anvil-cloud/anvil/provider/aws/ec2Instance"
-	awsecrRepository "github.com/anvil-cloud/anvil/provider/aws/ecrRepository"
 	awseventBridge "github.com/anvil-cloud/anvil/provider/aws/eventBridge"
 	awshttpapi "github.com/anvil-cloud/anvil/provider/aws/httpapi"
 	awskinesis "github.com/anvil-cloud/anvil/provider/aws/kinesis"
@@ -37,6 +37,7 @@ import (
 func main() {
 	p, err := infer.NewProviderBuilder().
 		WithComponents(
+			infer.ComponentF(awsautoScalingGroup.NewAutoScalingGroup),
 			infer.ComponentF(awsbucket.NewBucket),
 			infer.ComponentF(awscognitoAuth.NewCognitoAuth),
 			infer.ComponentF(awscognitoUserPool.NewCognitoUserPool),
@@ -45,7 +46,6 @@ func main() {
 			infer.ComponentF(awsdsqlgrant.NewDSQLConnect),
 			infer.ComponentF(awsdynamo.NewDynamoDB),
 			infer.ComponentF(awsec2Instance.NewEc2Instance),
-			infer.ComponentF(awsecrRepository.NewEcrRepository),
 			infer.ComponentF(awseventBridge.NewEventBus),
 			infer.ComponentF(awshttpapi.NewHttpApi),
 			infer.ComponentF(awskinesis.NewKinesisStream),

@@ -5,6 +5,11 @@ import * as pulumi from "@pulumi/pulumi";
 import * as utilities from "../utilities";
 
 // Export members:
+export { AutoScalingGroupArgs } from "./autoScalingGroup";
+export type AutoScalingGroup = import("./autoScalingGroup").AutoScalingGroup;
+export const AutoScalingGroup: typeof import("./autoScalingGroup").AutoScalingGroup = null as any;
+utilities.lazyLoad(exports, ["AutoScalingGroup"], () => require("./autoScalingGroup"));
+
 export { BucketArgs } from "./bucket";
 export type Bucket = import("./bucket").Bucket;
 export const Bucket: typeof import("./bucket").Bucket = null as any;
@@ -44,11 +49,6 @@ export { Ec2InstanceArgs } from "./ec2Instance";
 export type Ec2Instance = import("./ec2Instance").Ec2Instance;
 export const Ec2Instance: typeof import("./ec2Instance").Ec2Instance = null as any;
 utilities.lazyLoad(exports, ["Ec2Instance"], () => require("./ec2Instance"));
-
-export { EcrRepositoryArgs } from "./ecrRepository";
-export type EcrRepository = import("./ecrRepository").EcrRepository;
-export const EcrRepository: typeof import("./ecrRepository").EcrRepository = null as any;
-utilities.lazyLoad(exports, ["EcrRepository"], () => require("./ecrRepository"));
 
 export { EventBusArgs } from "./eventBus";
 export type EventBus = import("./eventBus").EventBus;
@@ -123,6 +123,8 @@ const _module = {
     version: utilities.getVersion(),
     construct: (name: string, type: string, urn: string): pulumi.Resource => {
         switch (type) {
+            case "anvil:aws:AutoScalingGroup":
+                return new AutoScalingGroup(name, <any>undefined, { urn })
             case "anvil:aws:Bucket":
                 return new Bucket(name, <any>undefined, { urn })
             case "anvil:aws:CognitoAuth":
@@ -139,8 +141,6 @@ const _module = {
                 return new DynamoDB(name, <any>undefined, { urn })
             case "anvil:aws:Ec2Instance":
                 return new Ec2Instance(name, <any>undefined, { urn })
-            case "anvil:aws:EcrRepository":
-                return new EcrRepository(name, <any>undefined, { urn })
             case "anvil:aws:EventBus":
                 return new EventBus(name, <any>undefined, { urn })
             case "anvil:aws:HttpApi":

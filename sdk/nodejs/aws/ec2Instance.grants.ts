@@ -11,6 +11,18 @@ declare module "./ec2Instance" {
         grantName(): string;
         grantRoleArn(): pulumi.Output<string>;
         grantSecurityGroupId(): pulumi.Output<string | undefined>;
+        /**
+         * Lets the target reach this resource's boxes on the given TCP ports: ingress on
+         * this resource's security group from the target's, and egress on the
+         * target's to this resource's. Network only: no IAM.
+         *
+         * Every port must be in this resource's `ports`.
+         *
+         * @example
+         *   const api = new anvil.aws.Ec2Instance('api', { ..., ports: [8080] });
+         *   api.grantNetworkAccess(worker, { ports: [8080] });
+         */
+        grantNetworkAccess(target: grants.GrantTarget, opts: { ports: number[] }): void;
     }
 }
 
@@ -18,8 +30,6 @@ Ec2Instance.prototype.grantStartStop = function (this: Ec2Instance, target: gran
     const name = `${grants.grantResourceName(this)}-${target.grantName()}-startstop`;
     const arns = grants.buildResourceArns(this.arn, null);
     grants.createGrant(this, name, target, ["ec2:StartInstances", "ec2:StopInstances"], arns, opts, "ec2");
-    // ec2:DescribeInstances has no resource-level permissions, so AWS only accepts Resource "*". It is read-only and lets the caller see the instance state and IP.
-    grants.createGrant(this, `${name}-unscoped`, target, ["ec2:DescribeInstances"], [pulumi.output("*")], opts, "ec2");
 };
 
 Ec2Instance.prototype.grantName = function (this: Ec2Instance): string {
@@ -33,3 +43,37 @@ Ec2Instance.prototype.grantRoleArn = function (this: Ec2Instance): pulumi.Output
 Ec2Instance.prototype.grantSecurityGroupId = function (this: Ec2Instance): pulumi.Output<string | undefined> {
     return this.securityGroupId;
 };
+
+
+    /**
+     * Lets the target reach this resource's boxes on the given TCP ports: ingress on
+     * this resource's security group from the target's, and egress on the
+     * target's to this resource's. Network only: no IAM.
+     *
+     * Every port must be in this resource's `ports`.
+     *
+     * @example
+     *   const api = new anvil.aws.Ec2Instance('api', { ..., ports: [8080] });
+     *   api.grantNetworkAccess(worker, { ports: [8080] });
+     */
+    Ec2Instance.prototype.grantNetworkAccess = function (target: grants.GrantTarget, opts: { ports: number[] }): void {
+        const name = grants.grantResourceName(this);
+        const ports = opts?.ports ?? [];
+        if (ports.length === 0) {
+            throw new Error(`Anvil grant: ${name}.grantNetworkAccess(${target.grantName()}) needs ports, e.g. { ports: [8080] }.`);
+        }
+        const declared = grants.grantResourceArgs(this)?.ports;
+        if (pulumi.Output.isInstance(declared)) {
+            throw new Error(`Anvil grant: ${name}.grantNetworkAccess needs ports on ${name} as a plain list.`);
+        }
+        const open: number[] = declared ?? [];
+        const missing = ports.filter((p) => !open.includes(p));
+        if (missing.length > 0) {
+            throw new Error(
+                `Anvil grant: ${name} doesn't listen on ${missing.join(', ')}. Add them to ${name}'s ports (now [${open.join(', ')}]).`
+            );
+        }
+        for (const port of new Set(ports)) {
+            grants.connectToEndpoint(name, this.securityGroupId, target, port);
+        }
+    };

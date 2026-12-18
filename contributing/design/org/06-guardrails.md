@@ -771,6 +771,68 @@ guardrails: {
 | `vpcBlockPublicAccess` | Blocks every public load balancer and public-subnet server unless excluded. Docs: a good fit when all traffic enters through CloudFront/API Gateway, as Anvil's components do |
 | `allowedImages` | Needs the org's own list of AMI providers; has an `audit` mode to try first |
 | VPC encryption controls | Later: AWS says monitor before enforce; possible per-VPC cost to verify |
+| `pinInstanceCredentials` | Later, see below. Blocks a common NAT setup unless the org lists its egress IPs |
+
+#### Later: `restrictInstanceSessions` (from the Ec2Instance review)
+
+Baseline SCP at Root, plus a statement in Org's permission sets. Would back
+a future `Ec2Instance` `ssm.orgPermissionSets` (not built yet) (`contributing/design/ec2-instance/design.md`,
+item 3), which tags an instance `anvil:session:restricted = true` and
+`anvil:session:<set> = true` for each listed permission set.
+
+- **Permission sets** (presets and custom ones that opt in) get an Allow for
+  `ssm:StartSession` on instances tagged for that set, with
+  `ssm:SessionDocumentAccessCheck`, plus terminate/resume on their own
+  sessions (`session/${aws:userid}-*`).
+- **SCP:** deny `ssm:StartSession` and `ssm:SendCommand` on instances tagged
+  `anvil:session:restricted = true` unless the instance is also tagged for the
+  caller's permission set (one statement per managed set, matched on the
+  `AWSReservedSSO_<set>_*` role path), and for every other principal except
+  break glass. `admin` is included: listing it is how an instance keeps admin
+  access.
+- **SCP:** only `anvil-*` deploy roles may add or remove `anvil:session:*`
+  tags.
+- Only instances that opt in are affected, so it can be baseline-on.
+- To check: SCP size per managed permission set, and how the tag condition
+  applies to the document ARN in the Allow statement.
+
+#### Later: `pinInstanceCredentials` (from the Ec2Instance review)
+
+**Problem.** Code running on an EC2 instance can read the instance role's
+credentials from IMDS. IMDSv2 (`imdsV2` above) stops most SSRF, not code
+execution. Stolen credentials then work from anywhere until they expire.
+
+**What AWS recommends.** "Only from expected networks" in the
+[data perimeter](https://docs.aws.amazon.com/whitepapers/latest/building-a-data-perimeter-on-aws/perimeter-overview.html)
+guidance, using the instance-only condition keys from
+[this AWS post](https://aws.amazon.com/blogs/security/how-to-use-policies-to-restrict-where-ec2-instance-credentials-can-be-used-from):
+an SCP at Root that denies requests made with EC2 instance credentials
+(`ec2:SourceInstanceARN` present) unless `aws:SourceVpc` equals
+`aws:EC2InstanceSourceVPC`, with AWS services acting on the caller's behalf
+exempt (`aws:ViaAWSService`).
+
+**Relation to Ec2Instance.** `anvil.aws.Ec2Instance` already adds the same
+Deny to its own role, on by default, and also allows the Vpc's NAT IPs
+(`contributing/design/ec2-instance/design.md`, item 1). This guardrail is the
+org-wide layer on top: it also covers instances Anvil didn't create
+(console, other tools, Auto Scaling groups).
+
+**Why opt-in, and what has to be designed first.**
+- Requests that leave through NAT carry no `aws:SourceVpc`, only the NAT's
+  public IP. An SCP that only checks the VPC blocks every instance that
+  reaches AWS through NAT. The org-wide version needs either a list of the
+  org's egress IPs (`aws:SourceIp`), which Org doesn't know, or to be limited
+  to accounts whose workloads reach AWS only through VPC endpoints.
+- AWS's example also uses an exception tag for instances that legitimately
+  can't comply; the tag key must be protected (only `anvil-org-automation`
+  can set it) or it becomes the bypass.
+- Should start in a report-only mode (CloudTrail query for instance
+  credentials used from outside their VPC) before enforcing, like
+  `allowedImages`' `audit` mode.
+- Pairs with GuardDuty's credential-exfiltration findings
+  (`InstanceCredentialExfiltration.OutsideAWS` / `.InsideAWS`) as the
+  detective control, when `security.guardduty` is enabled
+  (`07-security-services.md`; opt-in).
 
 **Cost:** all five baseline switches, SCPs and declarative policies are
 free. Knock-on cost: cross-account sharing of encrypted AMIs/snapshots needs a

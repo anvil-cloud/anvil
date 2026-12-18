@@ -8,7 +8,6 @@ import (
 	"testing"
 
 	"github.com/anvil-cloud/anvil/provider/aws/ec2Instance"
-	"github.com/anvil-cloud/anvil/provider/aws/ecrRepository"
 	"github.com/pulumi/pulumi/sdk/v3/go/common/resource"
 	"github.com/pulumi/pulumi/sdk/v3/go/pulumi"
 )
@@ -39,7 +38,6 @@ func (fakeTarget) RoleARN() pulumi.StringOutput {
 }
 
 const (
-	repoArn     = "arn:aws:ecr:us-east-1:123456789012:repository/app"
 	instanceArn = "arn:aws:ec2:us-east-1:123456789012:instance/i-0abc"
 )
 
@@ -56,38 +54,6 @@ func TestGrantsScopeEverythingButUnscopableActions(t *testing.T) {
 		want  map[string]statement
 	}{
 		{
-			"repository pull",
-			func(ctx *pulumi.Context) error {
-				r := &ecrrepository.EcrRepository{}
-				if err := ctx.RegisterComponentResource("anvil:aws:EcrRepository", "app", r); err != nil {
-					return err
-				}
-				// Set after registering: registration resets output fields.
-				r.Arn = pulumi.String(repoArn).ToStringOutput()
-				return r.GrantPull(ctx, fakeTarget{})
-			},
-			map[string]statement{
-				"-worker-pull":          {[]string{"ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:GetDownloadUrlForLayer"}, []string{repoArn}},
-				"-worker-pull-unscoped": {[]string{"ecr:GetAuthorizationToken"}, []string{"*"}},
-			},
-		},
-		{
-			"repository push",
-			func(ctx *pulumi.Context) error {
-				r := &ecrrepository.EcrRepository{}
-				if err := ctx.RegisterComponentResource("anvil:aws:EcrRepository", "app", r); err != nil {
-					return err
-				}
-				// Set after registering: registration resets output fields.
-				r.Arn = pulumi.String(repoArn).ToStringOutput()
-				return r.GrantPush(ctx, fakeTarget{})
-			},
-			map[string]statement{
-				"-worker-push":          {[]string{"ecr:BatchCheckLayerAvailability", "ecr:BatchGetImage", "ecr:CompleteLayerUpload", "ecr:InitiateLayerUpload", "ecr:PutImage", "ecr:UploadLayerPart"}, []string{repoArn}},
-				"-worker-push-unscoped": {[]string{"ecr:GetAuthorizationToken"}, []string{"*"}},
-			},
-		},
-		{
 			"instance start/stop",
 			func(ctx *pulumi.Context) error {
 				i := &ec2instance.Ec2Instance{}
@@ -98,9 +64,10 @@ func TestGrantsScopeEverythingButUnscopableActions(t *testing.T) {
 				i.Arn = pulumi.String(instanceArn).ToStringOutput()
 				return i.GrantStartStop(ctx, fakeTarget{})
 			},
+			// Start and stop only: no ec2:DescribeInstances, which AWS only
+			// grants on "*" (every instance in the account).
 			map[string]statement{
-				"-worker-startstop":          {[]string{"ec2:StartInstances", "ec2:StopInstances"}, []string{instanceArn}},
-				"-worker-startstop-unscoped": {[]string{"ec2:DescribeInstances"}, []string{"*"}},
+				"-worker-startstop": {[]string{"ec2:StartInstances", "ec2:StopInstances"}, []string{instanceArn}},
 			},
 		},
 	}

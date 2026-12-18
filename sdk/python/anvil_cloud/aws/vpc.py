@@ -178,6 +178,8 @@ class Vpc(pulumi.ComponentResource):
             __props__.__dict__["bastion_instance_id"] = None
             __props__.__dict__["bastion_security_group_id"] = None
             __props__.__dict__["default_security_group_id"] = None
+            __props__.__dict__["has_nat"] = None
+            __props__.__dict__["nat_public_ips"] = None
             __props__.__dict__["private_subnet_ids"] = None
             __props__.__dict__["public_subnet_ids"] = None
             __props__.__dict__["vpc_id"] = None
@@ -219,6 +221,22 @@ class Vpc(pulumi.ComponentResource):
         The ID of the VPC default security group. All rules removed — not used by Anvil components.
         """
         return pulumi.get(self, "default_security_group_id")
+
+    @_builtins.property
+    @pulumi.getter(name="hasNat")
+    def has_nat(self) -> pulumi.Output[_builtins.bool]:
+        """
+        True when private subnets route outbound traffic through NAT. Compute reads it through vpc.network.
+        """
+        return pulumi.get(self, "has_nat")
+
+    @_builtins.property
+    @pulumi.getter(name="natPublicIps")
+    def nat_public_ips(self) -> pulumi.Output[Sequence[_builtins.str]]:
+        """
+        The public IPs NAT traffic leaves from: one Elastic IP per NAT Gateway, or the fck-nat instance's Elastic IP (about $3.60/month). Empty without NAT. Compute uses them to pin its credentials.
+        """
+        return pulumi.get(self, "nat_public_ips")
 
     @_builtins.property
     @pulumi.getter(name="privateSubnetIds")

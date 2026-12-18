@@ -21,6 +21,8 @@ func (m *module) Version() semver.Version {
 
 func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi.Resource, err error) {
 	switch typ {
+	case "anvil:aws:AutoScalingGroup":
+		r = &AutoScalingGroup{}
 	case "anvil:aws:Bucket":
 		r = &Bucket{}
 	case "anvil:aws:CognitoAuth":
@@ -37,8 +39,6 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &DynamoDB{}
 	case "anvil:aws:Ec2Instance":
 		r = &Ec2Instance{}
-	case "anvil:aws:EcrRepository":
-		r = &EcrRepository{}
 	case "anvil:aws:EventBus":
 		r = &EventBus{}
 	case "anvil:aws:HttpApi":

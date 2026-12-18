@@ -17,6 +17,7 @@ from .types import (
     ComplianceCron,
 )
 from .vpc_defaults import VpcDefaultsConfig
+from . import vpc_network  # noqa: F401  adds Vpc.network
 from .grants import GrantTarget, GrantOptions, create_grant, build_resource_arns, grant_endpoint_access
 
 # Re-export core Pulumi functions so users never need to import pulumi directly.

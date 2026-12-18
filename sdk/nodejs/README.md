@@ -137,17 +137,6 @@ anvil.grantEndpointAccess(fn, secretsEndpoint, {
 
 It opens the same security group rules as a resource grant. With `actions` and `resources`, it also adds an IAM statement limited to the endpoint with `aws:SourceVpce`. Every action must belong to the endpoint's service. Leave both out to open the network only, when the IAM permissions come from elsewhere.
 
-### Container images
-
-`EcrRepository` is a private image repository with immutable tags, scan on push and expiry of untagged images after 14 days:
-
-```typescript
-const images = new anvil.aws.EcrRepository('images', {});
-images.grantPull(fn);
-```
-
-`grantPull` and `grantPush` scope every action to the repository, except `ecr:GetAuthorizationToken`, which AWS only accepts on `"*"`; it goes in a separate `-unscoped` policy.
-
 ### EC2 instances
 
 `Ec2Instance` runs in your VPC with IMDSv2 only, an encrypted root volume, no public IP and a security group with no inbound rules. Connect with SSM Session Manager instead of SSH:
@@ -216,7 +205,7 @@ Anvil creates the certificate validation and site records itself, and never over
 | `cloudflare: {}` | Creates the records in the Cloudflare zone, proxied by default (`cloudflare.proxied`). Reads `CLOUDFLARE_API_TOKEN` from the shell (on destroy too); the token needs Zone > Zone > Read and Zone > DNS > Edit on that zone, plus Zone > Transform Rules > Edit with `originProtection`. |
 | `manual: true` | Creates nothing. The `dnsRecords` output lists the records to add. Used automatically when no Route53 zone is found. |
 
-With Cloudflare, set the zone's SSL/TLS mode to "Full (strict)". Proxied names two levels deep (`www.damien.myapp.com`) need Cloudflare's Advanced Certificate Manager, or `cloudflare: { proxied: false }`. Proxied sites can still be reached at their CloudFront URL unless `originProtection` is on; with it, Anvil adds one Cloudflare Transform Rule per site (Free plans allow 10 per zone). The deploy warns about each of these. See [docs/design/site-domains.md](https://github.com/anvil-cloud/anvil/blob/master/docs/design/site-domains.md) for the details.
+With Cloudflare, set the zone's SSL/TLS mode to "Full (strict)". Proxied names two levels deep (`www.damien.myapp.com`) need Cloudflare's Advanced Certificate Manager, or `cloudflare: { proxied: false }`. Proxied sites can still be reached at their CloudFront URL unless `originProtection` is on; with it, Anvil adds one Cloudflare Transform Rule per site (Free plans allow 10 per zone). The deploy warns about each of these. See [contributing/design/site-domains/design.md](https://github.com/anvil-cloud/anvil/blob/master/contributing/design/site-domains/design.md) for the details.
 
 ## Escape hatch
 

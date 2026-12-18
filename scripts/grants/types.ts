@@ -79,6 +79,8 @@ export interface GrantTargetConfig {
 export interface CustomGrantConfig {
   tsFile: string;
   pyFile: string;
+  // Generated class the method is added to, e.g. 'DSQL'.
+  className: string;
   detectMethod: string;
   // Declaration-merged method signature, e.g. `grantX(target: grants.GrantTarget, opts: {...}): void;`.
   // Must match tsMethod's parameters — this is what callers are type-checked against.

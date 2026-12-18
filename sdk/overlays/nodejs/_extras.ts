@@ -48,6 +48,11 @@ export { Block, BlockArgs } from "./block";
 // Grant helpers
 export * from "./grants";
 
+// Adds vpc.network to the generated Vpc class. The bare import runs the file:
+// a type-only export alone is dropped from the compiled JS.
+import "./vpc_network";
+export { VpcNetwork } from "./vpc_network";
+
 // Re-exported Pulumi primitives
 // Users can import anvil.Output, anvil.ComponentResource, etc. without @pulumi/pulumi
 export {

@@ -1152,8 +1152,96 @@ export namespace aws {
         writeCapacity?: pulumi.Input<number>;
     }
 
+    export interface Ec2InstanceBackupArgsArgs {
+        /**
+         * How many days each backup is kept.
+         */
+        retention: pulumi.Input<number>;
+        /**
+         * When backups run.
+         */
+        schedule: pulumi.Input<inputs.aws.Ec2InstanceScheduleArgsArgs>;
+    }
+
+    export interface Ec2InstanceDataVolumeArgsArgs {
+        /**
+         * What happens to the volume when the component is removed. Default: snapshot.
+         */
+        onDestroy?: pulumi.Input<enums.aws.Ec2InstanceDataOnDestroy>;
+        /**
+         * Size in GiB (1-65,536). Can grow, never shrink.
+         */
+        size: pulumi.Input<number>;
+    }
+
+    export interface Ec2InstanceDeploymentArgsArgs {
+        /**
+         * Seconds to pause at each checkpoint. Default: 3600 with checkpoints.
+         */
+        checkpointWait?: pulumi.Input<number>;
+        /**
+         * Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].
+         */
+        checkpoints?: pulumi.Input<pulumi.Input<number>[]>;
+        /**
+         * How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.
+         */
+        maxHealthy?: pulumi.Input<number>;
+        /**
+         * Share of capacity (%) kept in service during a rollout. Default: 100.
+         */
+        minHealthy?: pulumi.Input<number>;
+        /**
+         * Return to the previous launch template if the rollout fails. Default: true.
+         */
+        rollback?: pulumi.Input<boolean>;
+        /**
+         * Seconds a new box gets before it counts as healthy. Default: 300.
+         */
+        warmup?: pulumi.Input<number>;
+    }
+
+    export interface Ec2InstanceDrainArgsArgs {
+        /**
+         * Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.
+         */
+        timeout: pulumi.Input<number>;
+    }
+
+    /**
+     * Exactly one of kmsKeyArn or createKey.
+     */
+    export interface Ec2InstanceEncryptionArgsArgs {
+        /**
+         * Create a customer managed key: rotation on, alias alias/anvil/<stage>/<name>-<stageId>, usable only by this account, 30-day deletion window. About $1/month.
+         */
+        createKey?: pulumi.Input<boolean>;
+        /**
+         * A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.
+         */
+        kmsKeyArn?: pulumi.Input<string>;
+    }
+
     export interface Ec2InstanceHatchArgsArgs {
         ec2Instance?: pulumi.Input<inputs.aws.Ec2InstanceOverridesArgs>;
+    }
+
+    export interface Ec2InstanceImdsV1ArgsArgs {
+        /**
+         * Why IMDSv1 is needed, e.g. "vendor agent v3 only supports IMDSv1; removal tracked in OPS-412".
+         */
+        justification: pulumi.Input<string>;
+    }
+
+    export interface Ec2InstanceNatArgsArgs {
+        /**
+         * Must be true.
+         */
+        enabled: pulumi.Input<boolean>;
+        /**
+         * TCP ports allowed out to the internet. Replaces the default. Default: [443].
+         */
+        ports?: pulumi.Input<pulumi.Input<number>[]>;
     }
 
     export interface Ec2InstanceOverridesArgs {
@@ -1353,29 +1441,191 @@ export namespace aws {
         vpcSecurityGroupIds?: pulumi.Input<pulumi.Input<string>[]>;
     }
 
+    export interface Ec2InstancePatchingArgsArgs {
+        /**
+         * How the instance is patched.
+         */
+        method: pulumi.Input<enums.aws.Ec2InstancePatchMethod>;
+        /**
+         * inPlace only. Default: ifNeeded.
+         */
+        reboot?: pulumi.Input<enums.aws.Ec2InstancePatchReboot>;
+        /**
+         * When scan and inPlace run (a maintenance window). Required for them.
+         */
+        schedule?: pulumi.Input<inputs.aws.Ec2InstanceScheduleArgsArgs>;
+    }
+
+    export interface Ec2InstancePermissionArgs {
+        /**
+         * IAM actions, e.g. ["s3:GetObject"].
+         */
+        actions: pulumi.Input<pulumi.Input<string>[]>;
+        /**
+         * Default: Allow.
+         */
+        effect?: pulumi.Input<enums.aws.Ec2InstancePermissionEffect>;
+        /**
+         * Why a wildcard Allow (resource "*" or an action with "*") is needed. Required for those; shown in preview.
+         */
+        justification?: pulumi.Input<string>;
+        /**
+         * Appended to the resource ARN, e.g. "/uploads/*".
+         */
+        path?: pulumi.Input<string>;
+        /**
+         * ARN the actions apply to. Accepts plain strings and Pulumi outputs.
+         */
+        resource: any;
+    }
+
+    export interface Ec2InstanceRootVolumeArgsArgs {
+        /**
+         * Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.
+         */
+        size?: pulumi.Input<number>;
+    }
+
+    export interface Ec2InstanceScalingArgsArgs {
+        /**
+         * Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.
+         */
+        cpuTarget?: pulumi.Input<number>;
+        /**
+         * Give terminating boxes time to finish work.
+         */
+        drain?: pulumi.Input<inputs.aws.Ec2InstanceDrainArgsArgs>;
+        /**
+         * Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.
+         */
+        fallbackTypes?: pulumi.Input<pulumi.Input<string>[]>;
+        /**
+         * The most boxes running.
+         */
+        max: pulumi.Input<number>;
+        /**
+         * Replace every box at least this often, in days (1-365).
+         */
+        maxLifetime?: pulumi.Input<number>;
+        /**
+         * The fewest boxes running.
+         */
+        min: pulumi.Input<number>;
+        /**
+         * Start and stop the whole group on a schedule.
+         */
+        schedules?: pulumi.Input<inputs.aws.Ec2InstanceScalingSchedulesArgsArgs>;
+    }
+
+    export interface Ec2InstanceScalingSchedulesArgsArgs {
+        /**
+         * When the group starts (back to min).
+         */
+        start: pulumi.Input<inputs.aws.Ec2InstanceScheduleArgsArgs>;
+        /**
+         * When the group stops (zero boxes; they're terminated, not stopped).
+         */
+        stop: pulumi.Input<inputs.aws.Ec2InstanceScheduleArgsArgs>;
+    }
+
+    export interface Ec2InstanceScheduleArgsArgs {
+        /**
+         * AWS cron expression with six fields, e.g. "0 3 ? * SUN *".
+         */
+        cron: pulumi.Input<string>;
+        /**
+         * IANA timezone, e.g. "Australia/Sydney". Default: UTC.
+         */
+        timezone?: pulumi.Input<string>;
+    }
+
+    export interface Ec2InstanceSessionLoggingArgsArgs {
+        /**
+         * S3 bucket sessions are logged to.
+         */
+        bucketArn?: pulumi.Input<string>;
+        /**
+         * Key sessions (or their logs) are encrypted with.
+         */
+        kmsKeyArn?: pulumi.Input<string>;
+        /**
+         * CloudWatch Logs group sessions are logged to.
+         */
+        logGroupArn?: pulumi.Input<string>;
+    }
+
+    export interface Ec2InstanceSpotArgsArgs {
+        /**
+         * Must be true.
+         */
+        enabled: pulumi.Input<boolean>;
+        /**
+         * Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.
+         */
+        maxPrice?: pulumi.Input<number>;
+        /**
+         * What happens when AWS takes the capacity back. Single instances only. Default: stop.
+         */
+        onInterruption?: pulumi.Input<enums.aws.Ec2InstanceSpotInterruption>;
+    }
+
+    export interface Ec2InstanceSsmArgsArgs {
+        /**
+         * Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.
+         */
+        enabled: pulumi.Input<boolean>;
+        /**
+         * Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing.
+         */
+        sessionLogging?: pulumi.Input<inputs.aws.Ec2InstanceSessionLoggingArgsArgs>;
+    }
+
+    export interface Ec2InstanceStorageArgsArgs {
+        /**
+         * Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling.
+         */
+        backup?: pulumi.Input<inputs.aws.Ec2InstanceBackupArgsArgs>;
+        /**
+         * A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling.
+         */
+        data?: pulumi.Input<inputs.aws.Ec2InstanceDataVolumeArgsArgs>;
+        /**
+         * The root volume (always encrypted gp3, deleted with the instance).
+         */
+        root?: pulumi.Input<inputs.aws.Ec2InstanceRootVolumeArgsArgs>;
+    }
+
     export interface Ec2InstanceVpcArgsArgs {
         /**
-         * Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default. Logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group in the app; an explicit value here wins.
+         * Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.
          */
         allowAllOutbound?: pulumi.Input<boolean>;
         /**
-         * CIDR-scoped egress rules. One SG rule per port per CIDR.
+         * Scoped outbound destinations, one rule per port per range. A public range needs NAT.
          */
         cidrs?: pulumi.Input<pulumi.Input<inputs.aws.Ec2InstanceVpcCidrArgsArgs>[]>;
         /**
-         * Set when the subnet routes outbound traffic through a NAT gateway or instance. Adds outbound 443 to 0.0.0.0/0.
+         * Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.
          */
         hasNat?: pulumi.Input<boolean>;
         /**
-         * Places the instance in the first of these subnets only (an instance lives in one subnet). Accepts Output<string[]> - pass vpc.privateSubnetIds directly. Ignored when subnetId is set.
+         * Opens outbound traffic to the internet through the VPC's NAT.
+         */
+        nat?: pulumi.Input<inputs.aws.Ec2InstanceNatArgsArgs>;
+        /**
+         * Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them.
+         */
+        natPublicIps?: any;
+        /**
+         * The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set.
          */
         privateSubnetIds?: any;
         /**
-         * Places the instance in this subnet. Use it for a public subnet with publicIp.
+         * Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.
          */
         subnetId?: pulumi.Input<string>;
         /**
-         * The ID of the VPC. Accepts Output<string> - pass vpc.vpcId directly.
+         * The ID of the VPC. Accepts Output<string>; comes from vpc.network.
          */
         vpcId: any;
     }
@@ -1389,46 +1639,6 @@ export namespace aws {
          * IPv4 CIDR block, e.g. 10.0.0.0/8
          */
         range: pulumi.Input<string>;
-    }
-
-    export interface EcrRepositoryHatchArgsArgs {
-        ecrRepository?: pulumi.Input<inputs.aws.EcrRepositoryOverridesArgs>;
-    }
-
-    export interface EcrRepositoryOverridesArgs {
-        /**
-         * Encryption configuration for the repository. See below for schema.
-         */
-        encryptionConfigurations?: pulumi.Input<pulumi.Input<pulumiAws.types.input.ecr.RepositoryEncryptionConfiguration>[]>;
-        /**
-         * If <span pulumi-lang-nodejs="`true`" pulumi-lang-dotnet="`True`" pulumi-lang-go="`true`" pulumi-lang-python="`true`" pulumi-lang-yaml="`true`" pulumi-lang-java="`true`">`true`</span>, will delete the repository even if it contains images.
-         * Defaults to <span pulumi-lang-nodejs="`false`" pulumi-lang-dotnet="`False`" pulumi-lang-go="`false`" pulumi-lang-python="`false`" pulumi-lang-yaml="`false`" pulumi-lang-java="`false`">`false`</span>.
-         */
-        forceDelete?: pulumi.Input<boolean>;
-        /**
-         * Configuration block that defines image scanning configuration for the repository. By default, image scanning must be manually triggered. See the [ECR User Guide](https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning.html) for more information about image scanning.
-         */
-        imageScanningConfiguration?: pulumi.Input<pulumiAws.types.input.ecr.RepositoryImageScanningConfiguration>;
-        /**
-         * The tag mutability setting for the repository. Must be one of: `MUTABLE`, `IMMUTABLE`, `IMMUTABLE_WITH_EXCLUSION`, or `MUTABLE_WITH_EXCLUSION`. Defaults to `MUTABLE`.
-         */
-        imageTagMutability?: pulumi.Input<string>;
-        /**
-         * Configuration block that defines filters to specify which image tags can override the default tag mutability setting. Only applicable when <span pulumi-lang-nodejs="`imageTagMutability`" pulumi-lang-dotnet="`ImageTagMutability`" pulumi-lang-go="`imageTagMutability`" pulumi-lang-python="`image_tag_mutability`" pulumi-lang-yaml="`imageTagMutability`" pulumi-lang-java="`imageTagMutability`">`image_tag_mutability`</span> is set to `IMMUTABLE_WITH_EXCLUSION` or `MUTABLE_WITH_EXCLUSION`. See below for schema.
-         */
-        imageTagMutabilityExclusionFilters?: pulumi.Input<pulumi.Input<pulumiAws.types.input.ecr.RepositoryImageTagMutabilityExclusionFilter>[]>;
-        /**
-         * Name of the repository.
-         */
-        name?: pulumi.Input<string>;
-        /**
-         * Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.
-         */
-        region?: pulumi.Input<string>;
-        /**
-         * A map of tags to assign to the resource. If configured with a provider <span pulumi-lang-nodejs="`defaultTags`" pulumi-lang-dotnet="`DefaultTags`" pulumi-lang-go="`defaultTags`" pulumi-lang-python="`default_tags`" pulumi-lang-yaml="`defaultTags`" pulumi-lang-java="`defaultTags`">`default_tags`</span> configuration block present, tags with matching keys will overwrite those defined at the provider-level.
-         */
-        tags?: pulumi.Input<{[key: string]: pulumi.Input<string>}>;
     }
 
     export interface EventBridgeHatchArgsArgs {

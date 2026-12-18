@@ -112,6 +112,25 @@ func Ec2InstanceTarget(name string, inst *anvilaws.Ec2Instance) NetworkGrantTarg
 	return &ec2InstanceTarget{name: name, inst: inst}
 }
 
+type autoScalingGroupTarget struct {
+	name  string
+	group *anvilaws.AutoScalingGroup
+}
+
+func (t *autoScalingGroupTarget) GrantName() string                 { return t.name }
+func (t *autoScalingGroupTarget) GrantRoleArn() pulumi.StringOutput { return t.group.RoleArn }
+func (t *autoScalingGroupTarget) GrantSecurityGroupId() pulumi.StringOutput {
+	return t.group.SecurityGroupId
+}
+
+// AutoScalingGroupTarget makes an Anvil AutoScalingGroup a grant target: the
+// grant attaches to its boxes' role. Pass the same name you constructed it
+// with. A group is always in a VPC, so it can take grants through a VPC
+// endpoint.
+func AutoScalingGroupTarget(name string, group *anvilaws.AutoScalingGroup) NetworkGrantTarget {
+	return &autoScalingGroupTarget{name: name, group: group}
+}
+
 // GrantEndpoint is a VPC endpoint a grant routes through. Build it with Endpoint.
 type GrantEndpoint struct {
 	// Name is the endpoint's logical name; it names the SG rules.
@@ -278,6 +297,40 @@ func ConnectToDSQL(ctx *pulumi.Context, name string, cluster *anvilaws.DSQL, tar
 		return "", nil
 	}).(pulumi.StringOutput)
 	return ConnectToEndpoint(ctx, name+"-vpce", endpointSgID, target, 5432, opts...)
+}
+
+// GrantNetworkAccess lets target reach dest (an Ec2Instance or
+// AutoScalingGroup, wrapped with Ec2InstanceTarget or AutoScalingGroupTarget)
+// on the given TCP ports: ingress on dest's security group from target's, and
+// egress on target's to dest's. Network only: no IAM. opts should carry the
+// provider dest was created with.
+//
+// Every port must be in dest's Ports. The TS and Python SDKs check that; Go
+// programs can't read a component's inputs back, so keep the ports in one
+// variable and pass it to both.
+//
+//	apiPorts := []int{8080}
+//	api, _ := anvilaws.NewEc2Instance(ctx, "api", &anvilaws.Ec2InstanceArgs{..., Ports: pulumi.ToIntArray(apiPorts)})
+//	anvil.GrantNetworkAccess(ctx, anvil.Ec2InstanceTarget("api", api), anvil.LambdaTarget("worker", worker), apiPorts)
+func GrantNetworkAccess(ctx *pulumi.Context, dest NetworkGrantTarget, target GrantTarget, ports []int, opts ...pulumi.ResourceOption) error {
+	name := dest.GrantName()
+	if len(ports) == 0 {
+		return fmt.Errorf("GrantNetworkAccess(%s, %s) needs ports, e.g. []int{8080}", name, target.GrantName())
+	}
+	seen := map[int]bool{}
+	for _, port := range ports {
+		if port < 1 || port > 65535 {
+			return fmt.Errorf("GrantNetworkAccess(%s, %s): %d is not a TCP port", name, target.GrantName(), port)
+		}
+		if seen[port] {
+			continue
+		}
+		seen[port] = true
+		if err := ConnectToEndpoint(ctx, name, dest.GrantSecurityGroupId(), target, port, opts...); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // EndpointAccessOptions are the optional IAM half of GrantEndpointAccess.
