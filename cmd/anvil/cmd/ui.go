@@ -279,8 +279,10 @@ func opIcon(op string, failed bool, preview bool) string {
 // ── Event handler ──
 
 type EventHandler struct {
-	verbose   bool
-	command   string
+	verbose bool
+	command string
+	// stage is set for destroy, whose rerun hint needs --stage.
+	stage     string
 	resources map[string]*trackedResource
 	errors    []diagError
 	spinner   *spinner
@@ -394,7 +396,10 @@ func (h *EventHandler) rerunCmd() string {
 	case "preview":
 		return "anvil preview"
 	case "destroy":
-		return "anvil destroy --yes"
+		if h.stage == "" {
+			return "anvil destroy --stage <stage>"
+		}
+		return "anvil destroy --stage " + h.stage
 	default:
 		return "anvil deploy"
 	}

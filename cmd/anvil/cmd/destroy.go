@@ -16,6 +16,8 @@ var (
 	destroyStage   string
 	destroyVerbose bool
 	destroyForce   bool
+	// destroyDeleteBackups answers yes to "delete backups as well?".
+	destroyDeleteBackups bool
 )
 
 var destroyCmd = &cobra.Command{
@@ -26,7 +28,10 @@ var destroyCmd = &cobra.Command{
 Requires --stage to be set explicitly. The active stage is ignored for safety.
 
 Protected resources (DSQL clusters, DynamoDB tables, Cognito user pools) are
-kept by default. Pass --force to remove their protection and delete them too.`,
+kept by default. Pass --force to remove their protection and delete them too.
+
+Backups (AWS Backup vaults, e.g. from storage.backup) are kept unless you
+answer yes when asked, or pass --delete-backups.`,
 	RunE: runDestroy,
 }
 
@@ -34,6 +39,7 @@ func init() {
 	destroyCmd.Flags().StringVar(&destroyStage, "stage", "", "Stage name to destroy (required)")
 	destroyCmd.Flags().BoolVar(&destroyVerbose, "verbose", false, "Show underlying cloud resources")
 	destroyCmd.Flags().BoolVar(&destroyForce, "force", false, "Also delete protected resources (databases, tables, user pools) and their data")
+	destroyCmd.Flags().BoolVar(&destroyDeleteBackups, "delete-backups", false, "Also delete backups in the stage's backup vaults, without asking")
 	rootCmd.AddCommand(destroyCmd)
 }
 
@@ -86,10 +92,17 @@ func runDestroy(cmd *cobra.Command, args []string) error {
 		}
 	}
 
+	// ── 0b. Backups: ask whether to delete them too ──
+	vaults, err := checkBackups(ctx, s, resolveRegionForStage(destroyStage))
+	if err != nil {
+		return err
+	}
+
 	fmt.Printf("  Destroying %s...\n\n", destroyStage)
 
 	// ── 1. Destroy app resources via Pulumi ──
 	handler := NewEventHandler(destroyVerbose, "destroy")
+	handler.stage = destroyStage
 	eventCh := make(chan events.EngineEvent)
 
 	go func() {
@@ -116,6 +129,8 @@ func runDestroy(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("destroy failed")
 	}
+
+	removeVaults(ctx, vaults)
 
 	// ── Remove stage from anvil.yaml ──
 	config, configErr := loadAnvilConfig()
