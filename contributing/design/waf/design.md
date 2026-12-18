@@ -26,7 +26,7 @@ new anvil.aws.CognitoUserPool('users', { waf: { arn: authWaf.arn } });
 | Default mode | **`count`** | Matches are logged, not blocked, until the user switches to `block` — AWS's recommended rollout, so a new WAF can't break live traffic with false positives |
 | Proxies | **`clientIpHeader`** (e.g. `CF-Connecting-IP`) | Behind a proxy the WAF sees the proxy's IPs. Rate limit, IP lists and geo rules read the header instead |
 | Logging | **On by default, blocked/counted only** | A WAF can't be tuned without logs; dropping allowed requests keeps cost low |
-| Origin protection | **Not in the WAF** | It lives on the site as a CloudFront Function (`originProtection: true`) — see [site-protection.md](site-protection.md) |
+| Origin protection | **Not in the WAF** | It lives on the site as a CloudFront Function (`originProtection: true`) — see [site-protection.md](../site-protection/design.md) |
 | HttpApi | **Not supported** | AWS WAF can't attach to API Gateway v2 HTTP APIs |
 
 ## Defaults (`new Waf('x', {})`)

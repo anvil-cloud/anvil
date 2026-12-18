@@ -21,7 +21,7 @@ there's no shared label to delegate.
 
 ## What exists without Org
 
-See [Site domains and DNS](../site-domains.md) for the full behaviour.
+See [Site domains and DNS](../site-domains/design.md) for the full behaviour.
 
 `dns.route53.roleArn` on the site component: the deploy assumes that role (in the
 account that owns the zone) for the zone lookup and record changes only. The
@@ -85,6 +85,6 @@ dns: { route53: { roleArn: 'arn:aws:iam::111111111111:role/anvil-dns' } }
 - Cloudflare zones: Org could hold the API token in the Network account
   behind the same per-environment split (a Lambda that checks record names,
   since Cloudflare tokens can't be limited by name). See
-  [Site domains and DNS](../site-domains.md).
+  [Site domains and DNS](../site-domains/design.md).
 - Exact prod-name list for the condition keys: derived from declared
   workloads, or listed in the zone config.

@@ -2,7 +2,7 @@
 
 Runs inside the pinned Prowler image (CodeBuild in production, Docker locally)
 and scans one app — the resources tagged ManagedBy=anvil + project + stage.
-See docs/design/compliance-scanning.md.
+See contributing/design/compliance-scanning/design.md.
 
 Steps:
   1. Validate inputs (environment variables) against strict patterns.

@@ -1,7 +1,7 @@
 # `Org` (TypeScript SDK)
 
 `new anvil.Org({...})` manages an AWS Organization. The design lives in
-[`docs/design/org/`](../../../../docs/design/org/README.md); this folder is the
+[`contributing/design/org/`](../../../../contributing/design/org/README.md); this folder is the
 implementation, one folder per feature so each is easy to find.
 
 ## Layout

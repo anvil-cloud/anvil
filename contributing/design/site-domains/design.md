@@ -5,7 +5,7 @@ create their DNS records in Route53 or Cloudflare without manual steps.
 
 **Status:** implemented on `sg-endpoint-grants`; not yet deployed against a
 real Route53 or Cloudflare zone. Multi-account automation through the Org
-component is parked in [org/later-dns.md](org/later-dns.md).
+component is parked in [org/later-dns.md](../org/later-dns.md).
 
 ## API
 
@@ -140,7 +140,7 @@ can't touch prod's records:
 
 Adjust the patterns to exclude the prod names in the non-prod role. Org
 creating these roles automatically is parked in
-[org/later-dns.md](org/later-dns.md).
+[org/later-dns.md](../org/later-dns.md).
 
 ### Cloudflare
 
@@ -227,7 +227,7 @@ through Cloudflare, Anvil adds the header itself:
   it, so the app never sees the secret.
 
 The rule is an internal Anvil resource (`anvil:cloudflare:OriginSecretRule`,
-[internal/cfrule](../../provider/internal/cfrule/cfrule.go)), registered with
+[internal/cfrule](../../../provider/internal/cfrule/cfrule.go)), registered with
 the provider but not exposed in the SDKs.
 
 Each protected site uses one Transform Rule. Cloudflare's limits per zone

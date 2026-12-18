@@ -1,7 +1,7 @@
 // Package complianceScanner is the per-app half of compliance scanning: one
 // EventBridge Scheduler schedule that starts the shared Prowler CodeBuild
 // project for this app. The shared half (bucket, roles, project, schedule
-// group) is managed by the CLI. See docs/design/compliance-scanning.md.
+// group) is managed by the CLI. See contributing/design/compliance-scanning/design.md.
 //
 // Internal: App creates this when `compliance` is set. Not meant to be
 // constructed directly.

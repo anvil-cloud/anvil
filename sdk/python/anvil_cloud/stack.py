@@ -14,7 +14,7 @@ resource's *real* Output, Pulumi's dependency tracking, ordering, and cycle
 detection all work unchanged. After ``run()`` returns, the App calls ``validate()``
 to turn any never-declared reference into a clean error instead of a silent miss.
 
-See docs/design/forward-references.md for the full design.
+See contributing/design/forward-references/design.md for the full design.
 """
 
 from __future__ import annotations

@@ -4,7 +4,7 @@ package cmd
 // name, so renaming a key without renamedFrom would release an account and
 // import it again (or delete an OU and create a new one). These checks compare
 // what discovery planned with what's in state, before Pulumi runs, and say
-// exactly what to add. Design: docs/design/org/05-accounts.md (Renames).
+// exactly what to add. Design: contributing/design/org/05-accounts.md (Renames).
 
 import (
 	"context"

@@ -15,7 +15,7 @@ import (
 // front of it (Cloudflare, Fastly, Akamai, nginx, ...). The proxy adds the
 // x-origin-secret header to every request; a CloudFront Function rejects
 // requests without it and strips the header before the origin sees it.
-// See docs/design/site-protection.md.
+// See contributing/design/site-protection/design.md.
 
 //go:embed edge/viewer-request.js
 var viewerRequestCode string

@@ -6,7 +6,7 @@
 // It is a custom resource, not a component: Pulumi's own Account resource
 // removes the account from the organization when deleted. This one never
 // moves, removes or closes an account on delete; it only releases it (removes
-// Anvil's tags). Design: docs/design/org/05-accounts.md.
+// Anvil's tags). Design: contributing/design/org/05-accounts.md.
 package orgImportedAccount
 
 import (

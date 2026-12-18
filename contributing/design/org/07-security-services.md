@@ -591,7 +591,7 @@ compliance: {
 
 - Same scanner as App `compliance` (CodeBuild, upstream Prowler image pinned
   by digest, no VPC), same framework names, schedule presets and retention,
-  same results-bucket hardening. See docs/design/compliance-scanning.md.
+  same results-bucket hardening. See contributing/design/compliance-scanning/design.md.
 - Each member account gets only `anvil-compliance-scan`: `SecurityAudit` +
   `ViewOnlyAccess`, explicitly denied data reads (object contents, logs,
   function code, secrets), trusting only Audit's scanner role. Protected by

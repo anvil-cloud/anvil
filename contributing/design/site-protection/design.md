@@ -4,7 +4,7 @@
 `originProtection` inputs). `edge-oac` **verified end-to-end on AWS** (see
 *Verification*); origin protection verified locally only (against a mocked
 KeyValueStore). The `Waf` component that `waf.arn` attaches is documented in
-[waf.md](waf.md).
+[waf.md](../waf/design.md).
 
 ## The problem
 
@@ -159,8 +159,8 @@ What Anvil creates:
 | Resource | Purpose |
 |---|---|
 | CloudFront KeyValueStore + key `origin-secret` | Holds the secret (64 hex chars, 256 bits). Generated on first deploy; the key ignores later value changes, so it is **stable across deploys** |
-| CloudFront Function (`cloudfront-js-2.0`, viewer-request) | Reads the secret from the store, compares in constant time, **strips the header** on success, returns 403 otherwise. Shared with the apex/www redirect when that's on ([edge/viewer-request.js](../../provider/internal/awssite/edge/viewer-request.js)): the guard runs first, then the redirect, because CloudFront allows one viewer-request function per behavior |
-| Cloudflare Transform Rule (only with `dns.cloudflare`, proxied) | Anvil adds the header itself: one rule per site, managed through Cloudflare's per-rule API so hand-made rules are untouched. Uses one of the zone's Transform Rules (Free 10). See [Site domains and DNS](site-domains.md#origin-protection) |
+| CloudFront Function (`cloudfront-js-2.0`, viewer-request) | Reads the secret from the store, compares in constant time, **strips the header** on success, returns 403 otherwise. Shared with the apex/www redirect when that's on ([edge/viewer-request.js](../../../provider/internal/awssite/edge/viewer-request.js)): the guard runs first, then the redirect, because CloudFront allows one viewer-request function per behavior |
+| Cloudflare Transform Rule (only with `dns.cloudflare`, proxied) | Anvil adds the header itself: one rule per site, managed through Cloudflare's per-rule API so hand-made rules are untouched. Uses one of the zone's Transform Rules (Free 10). See [Site domains and DNS](../site-domains/design.md#origin-protection) |
 | Function association on **every** cache behavior | Static asset paths can't bypass the check |
 
 Design choices:
@@ -265,7 +265,7 @@ hosting.GrantAccess(lambdaFn, distribution.Arn)                                /
 - **Static SPA (no server):** no Lambda, so `protection` doesn't apply; WAF,
   origin protection and security headers still attach to CloudFront.
 
-Security headers are documented in [security-headers.md](security-headers.md).
+Security headers are documented in [security-headers.md](../security-headers/design.md).
 
 ## Verification
 

@@ -139,7 +139,7 @@ scripts/generate-site-schemas/       WebFunction entry and its two enums
 scripts/grants/configs/              webfunction-config.ts (GrantTargetConfig; no security group
                                      method, so that property is now optional in the generator)
 sdk/overlays/go/endpoint_grants.go   WebFunctionTarget for Go grants
-docs/design/web-function.md          this doc
+contributing/design/web-function/design.md          this doc
 ```
 
 Generated SDKs as usual. Component docs in anvil-fe. The owner deploys the test app themselves.
@@ -482,7 +482,7 @@ Cases: an Express site with `public/`, or a single-page app plus an API in one.
 
 v1 ships the server only. When `assets` comes back, these decisions stand:
 - **A1 (approved): upload mechanism is the `SiteAssets` sync resource**, built in this plan
-  ([site-asset-sync.md](site-asset-sync.md)). One custom resource per asset folder compares a
+  ([site-asset-sync.md](../site-asset-sync/design.md)). One custom resource per asset folder compares a
   manifest of file hashes, uploads only added or changed files (16 in parallel) with one state
   save, and issues one targeted CloudFront invalidation for changed non-hashed files.
   `WebFunction` starts on it, so there's no migration. `SvelteKitSite` adopts it when it moves to

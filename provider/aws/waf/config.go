@@ -9,7 +9,7 @@ import (
 
 // Defaults. Researched baseline: AWS WAF managed rule group docs, AWS Security
 // Services Best Practices (WAF), and CloudFront's one-click protection.
-// See docs/design/waf.md.
+// See contributing/design/waf/design.md.
 const (
 	ScopeCloudFront = "cloudfront"
 	ScopeRegional   = "regional"

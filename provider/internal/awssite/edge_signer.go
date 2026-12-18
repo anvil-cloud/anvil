@@ -12,7 +12,7 @@ import (
 // The edge signer used by ProtectionEdgeOAC: a Lambda@Edge origin-request
 // function that adds x-amz-content-sha256 to requests with a body, following
 // AWS's guidance for POST/PUT to an IAM-protected Function URL behind
-// CloudFront. See docs/design/site-protection.md.
+// CloudFront. See contributing/design/site-protection/design.md.
 
 //go:embed edge/edge-signer.js
 var edgeSignerCode string

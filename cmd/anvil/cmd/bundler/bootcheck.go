@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-// Boot check for WebFunction (docs/design/web-function.md, D8).
+// Boot check for WebFunction (contributing/design/web-function/design.md, D8).
 //
 // Lambda doesn't health-check a revision before routing to it: a server that
 // crashes on startup takes all traffic and every request gets a 502. So the

@@ -3,7 +3,7 @@ package cmd
 // Preview lines for opt-in guardrails (guardrails.allowedRegions, …): what
 // each one allows and exempts, printed before Pulumi's preview. The SDK
 // builds the lines (guardrails/rules/*.ts) and passes them through discovery.
-// Design: docs/design/org/06-guardrails.md.
+// Design: contributing/design/org/06-guardrails.md.
 
 import (
 	"fmt"

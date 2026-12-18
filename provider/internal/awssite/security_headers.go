@@ -11,7 +11,7 @@ import (
 
 // Security headers added to every response by a CloudFront response headers
 // policy. Why each one, and what it changes for visitors and developers, is
-// recorded in docs/design/security-headers.md.
+// recorded in contributing/design/security-headers/design.md.
 //
 // Every header uses override: false — a header the app sets itself always
 // wins, so an app with its own policy is never overruled.
