@@ -30,6 +30,7 @@ _utilities.register(
   "mod": "aws",
   "fqn": "anvil_cloud.aws",
   "classes": {
+   "anvil:aws:AutoScalingGroup": "AutoScalingGroup",
    "anvil:aws:Bucket": "Bucket",
    "anvil:aws:CognitoAuth": "CognitoAuth",
    "anvil:aws:CognitoUserPool": "CognitoUserPool",
@@ -37,6 +38,7 @@ _utilities.register(
    "anvil:aws:DSQL": "DSQL",
    "anvil:aws:DSQLConnect": "DSQLConnect",
    "anvil:aws:DynamoDB": "DynamoDB",
+   "anvil:aws:Ec2Instance": "Ec2Instance",
    "anvil:aws:EventBus": "EventBus",
    "anvil:aws:HttpApi": "HttpApi",
    "anvil:aws:KinesisStream": "KinesisStream",
@@ -85,6 +87,8 @@ from .aws import queue_grants  # noqa: F401
 from .aws import event_bus_grants  # noqa: F401
 from .aws import dynamo_db_grants  # noqa: F401
 from .aws import kinesis_stream_grants  # noqa: F401
+from .aws import ec2_instance_grants  # noqa: F401
 from .aws import web_function_grants  # noqa: F401
 from .aws import svelte_kit_site_grants  # noqa: F401
+from .aws import auto_scaling_group_grants  # noqa: F401
 from .aws import dsql_grants  # noqa: F401

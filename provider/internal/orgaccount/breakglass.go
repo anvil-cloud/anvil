@@ -3,7 +3,7 @@ package orgaccount
 // Break glass: OrganizationAccountAccessRole in every member account,
 // trusting only the emergency account's break-glass-* users signed in with
 // MFA. Org creates it; people never use it day to day.
-// Design: docs/design/org/02-break-glass.md.
+// Design: contributing/design/org/02-break-glass.md.
 
 import (
 	"context"

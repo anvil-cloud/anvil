@@ -14,7 +14,7 @@ import (
 	"strings"
 )
 
-// Input-keyed build cache for WebFunction (docs/design/web-function.md, D4f).
+// Input-keyed build cache for WebFunction (contributing/design/web-function/design.md, D4f).
 //
 // The cache records every file the last build read (esbuild's metafile
 // inputs), the lockfile, the files copied by `files` globs, and the build

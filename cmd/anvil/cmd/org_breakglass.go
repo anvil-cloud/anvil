@@ -4,7 +4,7 @@ package cmd
 // OrganizationAccountAccessRole everywhere, but the break-glass-* users in the
 // emergency account are made by hand (Org never holds their credentials), so
 // until one exists with MFA, break glass can't be used. Design:
-// docs/design/org/02-break-glass.md (One-time setup).
+// contributing/design/org/02-break-glass.md (One-time setup).
 
 import (
 	"context"

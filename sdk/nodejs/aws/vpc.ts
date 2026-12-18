@@ -39,6 +39,14 @@ export class Vpc extends pulumi.ComponentResource {
      */
     declare public /*out*/ readonly defaultSecurityGroupId: pulumi.Output<string>;
     /**
+     * True when private subnets route outbound traffic through NAT. Compute reads it through vpc.network.
+     */
+    declare public /*out*/ readonly hasNat: pulumi.Output<boolean>;
+    /**
+     * The public IPs NAT traffic leaves from: one Elastic IP per NAT Gateway, or the fck-nat instance's Elastic IP (about $3.60/month). Empty without NAT. Compute uses them to pin its credentials.
+     */
+    declare public /*out*/ readonly natPublicIps: pulumi.Output<string[]>;
+    /**
      * The IDs of the private subnets, one per AZ. Used by Lambda, ECS tasks, EC2, and RDS.
      */
     declare public /*out*/ readonly privateSubnetIds: pulumi.Output<string[]>;
@@ -70,6 +78,8 @@ export class Vpc extends pulumi.ComponentResource {
             resourceInputs["bastionInstanceId"] = undefined /*out*/;
             resourceInputs["bastionSecurityGroupId"] = undefined /*out*/;
             resourceInputs["defaultSecurityGroupId"] = undefined /*out*/;
+            resourceInputs["hasNat"] = undefined /*out*/;
+            resourceInputs["natPublicIps"] = undefined /*out*/;
             resourceInputs["privateSubnetIds"] = undefined /*out*/;
             resourceInputs["publicSubnetIds"] = undefined /*out*/;
             resourceInputs["vpcId"] = undefined /*out*/;
@@ -78,6 +88,8 @@ export class Vpc extends pulumi.ComponentResource {
             resourceInputs["bastionInstanceId"] = undefined /*out*/;
             resourceInputs["bastionSecurityGroupId"] = undefined /*out*/;
             resourceInputs["defaultSecurityGroupId"] = undefined /*out*/;
+            resourceInputs["hasNat"] = undefined /*out*/;
+            resourceInputs["natPublicIps"] = undefined /*out*/;
             resourceInputs["privateSubnetIds"] = undefined /*out*/;
             resourceInputs["publicSubnetIds"] = undefined /*out*/;
             resourceInputs["vpcId"] = undefined /*out*/;

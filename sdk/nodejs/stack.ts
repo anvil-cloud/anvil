@@ -12,7 +12,7 @@
 // returns, the App calls `validate()` to turn any never-declared reference into a
 // clean static error instead of a hanging promise.
 //
-// See docs/design/forward-references.md for the full design.
+// See contributing/design/forward-references/design.md for the full design.
 
 import * as pulumi from '@pulumi/pulumi';
 

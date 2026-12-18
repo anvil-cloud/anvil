@@ -31,6 +31,11 @@ import {
   DYNAMODB_GRANT_CONFIG,
   KINESIS_GRANT_CONFIG,
   DSQL_CUSTOM_GRANT_CONFIG,
+  EC2_INSTANCE_GRANT_CONFIG,
+  EC2_INSTANCE_GRANT_TARGET_CONFIG,
+  EC2_INSTANCE_CUSTOM_GRANT_CONFIG,
+  AUTOSCALING_GROUP_GRANT_TARGET_CONFIG,
+  AUTOSCALING_GROUP_CUSTOM_GRANT_CONFIG,
 } from './configs';
 
 const cliArgs = process.argv.slice(2);
@@ -49,16 +54,46 @@ const GRANT_CONFIGS: GrantConfig[] = [
   EVENTBUS_GRANT_CONFIG,
   DYNAMODB_GRANT_CONFIG,
   KINESIS_GRANT_CONFIG,
+  EC2_INSTANCE_GRANT_CONFIG,
 ];
 const GRANT_TARGET_CONFIGS: GrantTargetConfig[] = [
   LAMBDA_GRANT_TARGET_CONFIG,
   WEBFUNCTION_GRANT_TARGET_CONFIG,
   SVELTEKITSITE_GRANT_TARGET_CONFIG,
+  EC2_INSTANCE_GRANT_TARGET_CONFIG,
+  AUTOSCALING_GROUP_GRANT_TARGET_CONFIG,
 ];
-const CUSTOM_GRANT_CONFIGS: CustomGrantConfig[] = [DSQL_CUSTOM_GRANT_CONFIG];
+const CUSTOM_GRANT_CONFIGS: CustomGrantConfig[] = [
+  DSQL_CUSTOM_GRANT_CONFIG,
+  EC2_INSTANCE_CUSTOM_GRANT_CONFIG,
+  AUTOSCALING_GROUP_CUSTOM_GRANT_CONFIG,
+];
 
 const actionsLiteral = (actions: string[]) =>
   actions.map((a) => `"${a}"`).join(', ');
+
+/** The endpoint service argument: a string literal, or no endpoint support. */
+const serviceLiteral = (config: GrantConfig, none: string) =>
+  config.endpointService ? `"${config.endpointService}"` : none;
+
+/**
+ * Checks the scoping options a grant uses are supported together, so a config
+ * mistake fails the build instead of silently dropping a statement.
+ */
+function checkGrant(config: GrantConfig, grant: GrantConfig['grants'][number]): void {
+  const where = `${config.className}.${grant.method}`;
+  if (grant.unscopedActions?.length) {
+    if (!grant.unscopedReason) {
+      throw new Error(`${where}: unscopedActions needs an unscopedReason`);
+    }
+    if (grant.isFullAccess || config.supportsPaths || config.supportsIndexes) {
+      throw new Error(`${where}: unscopedActions only works on plain grants`);
+    }
+  }
+  if (config.baseArnOnly && (config.supportsPaths || config.supportsIndexes)) {
+    throw new Error(`${where}: baseArnOnly can't be combined with paths or indexes`);
+  }
+}
 
 // ════════════════════════════════════════════════════════════
 // TypeScript
@@ -73,12 +108,13 @@ function tsGrantMethod(
   config: GrantConfig,
   grant: GrantConfig['grants'][number]
 ): TsMethod {
-  const { className, arnProperty, supportsPaths, supportsIndexes, endpointService } =
+  const { className, arnProperty, supportsPaths, supportsIndexes } =
     config;
   const { method, actions, isFullAccess } = grant;
+  checkGrant(config, grant);
   const suffix = grantSuffix(method);
   const acts = actionsLiteral(actions);
-  const svc = `"${endpointService}"`;
+  const svc = serviceLiteral(config, 'undefined');
   const nameExpr =
     '`${grants.grantResourceName(this)}-${target.grantName()}-' + suffix + '`';
 
@@ -125,12 +161,18 @@ function tsGrantMethod(
 };`,
     };
   }
+  const paths = config.baseArnOnly ? 'null' : 'undefined';
+  const unscoped = grant.unscopedActions?.length
+    ? `
+    // ${grant.unscopedReason}
+    grants.createGrant(this, \`\${name}-unscoped\`, target, [${actionsLiteral(grant.unscopedActions)}], [pulumi.output("*")], opts, ${svc});`
+    : '';
   return {
     signature: `${method}(target: grants.GrantTarget, opts?: grants.GrantOptions): void;`,
     impl: `${className}.prototype.${method} = function (this: ${className}, target: grants.GrantTarget, opts?: grants.GrantOptions): void {
     const name = ${nameExpr};
-    const arns = grants.buildResourceArns(this.${arnProperty}, undefined);
-    grants.createGrant(this, name, target, [${acts}], arns, opts, ${svc});
+    const arns = grants.buildResourceArns(this.${arnProperty}, ${paths});
+    grants.createGrant(this, name, target, [${acts}], arns, opts, ${svc});${unscoped}
 };`,
   };
 }
@@ -232,9 +274,9 @@ function generateTypeScript(): void {
     }
   }
   for (const cfg of CUSTOM_GRANT_CONFIGS) {
-    const c = get(cfg.tsFile, 'DSQL');
+    const c = get(cfg.tsFile, cfg.className);
     (cfg.tsImports ?? []).forEach((i) => c.extraImports.push(i));
-    const m = tsCustomMethod(cfg, 'DSQL');
+    const m = tsCustomMethod(cfg, cfg.className);
     c.signatures.push(m.signature);
     c.impls.push(m.impl);
   }
@@ -297,13 +339,14 @@ function pyGrantMethod(
   config: GrantConfig,
   grant: GrantConfig['grants'][number]
 ): string {
-  const { arnProperty, supportsPaths, supportsIndexes, endpointService } = config;
+  const { arnProperty, supportsPaths, supportsIndexes } = config;
   const { method, actions, isFullAccess } = grant;
+  checkGrant(config, grant);
   const m = toSnakeCase(method);
   const arn = toSnakeCase(arnProperty);
   const suffix = grantSuffix(method);
   const acts = actionsLiteral(actions);
-  const svc = `"${endpointService}"`;
+  const svc = serviceLiteral(config, 'None');
 
   if (isFullAccess) {
     return `def ${m}(self, target, opts=None, endpoint=None) -> None:
@@ -328,6 +371,20 @@ function pyGrantMethod(
     name = f"{grants.grant_resource_name(self)}-{target.grant_name()}-${suffix}"
     arns = grants.build_resource_arns(self.${arn}, paths)
     grants.create_grant(self, name, target, [${acts}], arns, grants.merge_options(opts, endpoint=endpoint), service=${svc})`;
+  }
+  if (config.baseArnOnly || grant.unscopedActions?.length) {
+    const unscoped = grant.unscopedActions?.length
+      ? `
+    # ${grant.unscopedReason}
+    grants.create_grant(self, f"{name}-unscoped", target, [${actionsLiteral(grant.unscopedActions)}], [pulumi.Output.from_input("*")], opts, service=${svc})`
+      : '';
+    const arns = config.baseArnOnly
+      ? `[self.${arn}]`
+      : `grants.build_resource_arns(self.${arn}, None)`;
+    return `def ${m}(self, target, opts=None, endpoint=None) -> None:
+    name = f"{grants.grant_resource_name(self)}-{target.grant_name()}-${suffix}"
+    opts = grants.merge_options(opts, endpoint=endpoint)
+    grants.create_grant(self, name, target, [${acts}], ${arns}, opts, service=${svc})${unscoped}`;
   }
   return `def ${m}(self, target, opts=None, endpoint=None) -> None:
     name = f"{grants.grant_resource_name(self)}-{target.grant_name()}-${suffix}"
@@ -411,10 +468,10 @@ function generatePython(): void {
     }
   }
   for (const cfg of CUSTOM_GRANT_CONFIGS) {
-    const c = get(cfg.pyFile, 'DSQL');
+    const c = get(cfg.pyFile, cfg.className);
     const m = toSnakeCase(cfg.detectMethod);
     c.defs.push(pyCustomMethod(cfg));
-    c.assigns.push(`DSQL.${m} = ${m}`);
+    c.assigns.push(`${cfg.className}.${m} = ${m}`);
   }
 
   const inits: string[] = [];

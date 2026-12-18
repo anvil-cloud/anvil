@@ -439,9 +439,8 @@ func NewLambda(ctx *pulumi.Context, name string, args LambdaArgs, opts ...pulumi
 	}
 
 	// ── 3. Basic execution policy ──────────────────────
-	// Captured as a variable so the Lambda function can DependsOn it,
-	// ensuring IAM has fully propagated before the function is created.
-	// This prevents InsufficientRolePermissions on VPC-attached Lambdas.
+	// Captured as a variable: the function waits for it through
+	// settledRoleArn (iamwait.go), which also gives IAM time to propagate.
 	var basicExecPolicyArn string
 	if args.Vpc != nil {
 		basicExecPolicyArn = "arn:aws:iam::aws:policy/service-role/AWSLambdaVPCAccessExecutionRole"
@@ -569,7 +568,7 @@ func NewLambda(ctx *pulumi.Context, name string, args LambdaArgs, opts ...pulumi
 		"name":          pulumi.String(physicalName),
 		"runtime":       pulumi.String(runtime),
 		"handler":       pulumi.String(handler),
-		"role":          role.Arn,
+		"role":          settledRoleArn(ctx, role, basicExec, args.Vpc != nil),
 		"memorySize":    pulumi.Int(memory),
 		"timeout":       pulumi.Int(timeout),
 		"architectures": pulumi.StringArray{pulumi.String(architecture)},
@@ -606,10 +605,8 @@ func NewLambda(ctx *pulumi.Context, name string, args LambdaArgs, opts ...pulumi
 
 	lambdaProps := hatch.Merge(args.Hatch["lambda"], lambdaMap)
 
-	// DependsOn basicExec ensures IAM has fully propagated before Lambda is
-	// created. Without this, AWS may reject the function with
-	// InsufficientRolePermissions, especially for VPC-attached Lambdas which
-	// need ENI management permissions from AWSLambdaVPCAccessExecutionRole.
+	// DependsOn only orders the calls: it doesn't wait for IAM to reach
+	// Lambda. The role ARN above comes through settledRoleArn, which does.
 	res := &lambda.Function{}
 	err = ctx.RegisterResource("aws:lambda/function:Function", name, lambdaProps, res,
 		pulumi.Parent(l),

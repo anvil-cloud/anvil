@@ -9,7 +9,7 @@ import (
 
 // WebFunction runs a plain Node HTTP server (Express, Hono, Fastify,
 // node:http) on a Lambda Web Function behind CloudFront. Design:
-// docs/design/web-function.md.
+// contributing/design/web-function/design.md.
 
 // Compile-time check: WebFunction is a grant target.
 var _ provider.GrantTarget = (*WebFunction)(nil)

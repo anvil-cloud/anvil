@@ -1,6 +1,6 @@
 // Config for `guardrails` in new Org({...}): opt-in rules and their
 // parameters. Config only makes guardrails stricter; the baseline is always
-// on. Design: docs/design/org/06-guardrails.md.
+// on. Design: contributing/design/org/06-guardrails.md.
 
 /** us-east-1 exemptions Anvil features need, whatever the org's regions. */
 export interface AllowedRegionsUsEast1 {

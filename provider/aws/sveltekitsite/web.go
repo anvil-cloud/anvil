@@ -12,7 +12,7 @@ import (
 	"github.com/anvil-cloud/anvil/provider/internal/awssite"
 )
 
-// Server compute for a SvelteKitSite (docs/design/web-function.md, §7).
+// Server compute for a SvelteKitSite (contributing/design/web-function/design.md, §7).
 const (
 	// ComputeEvent runs adapter-node behind a Lambda Function URL with the
 	// Lambda Web Adapter layer. The default.
@@ -74,7 +74,7 @@ func resolveCompute(compute, protection string) (string, error) {
 //
 // Like the event package, node_modules isn't included: adapter-node bundles
 // devDependencies into build/, and packages under dependencies stay runtime
-// imports (docs/design/adding-a-site-framework.md).
+// imports (contributing/adding-a-site-framework.md).
 func packageWebServer(projectRoot, name, serverDir string) (string, error) {
 	buildDir := filepath.Dir(serverDir)
 

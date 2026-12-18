@@ -55,6 +55,15 @@
         "bastionSecurityGroupId": {
           "description": "The security group ID of the bastion host. Use to grant the bastion access to private resources, e.g. db.grant(network.bastion, { access: 'readWrite' }). Only populated when bastion is enabled.",
           "type": "string"
+        },
+        "hasNat": {
+          "description": "True when private subnets route outbound traffic through NAT. Compute reads it through vpc.network.",
+          "type": "boolean"
+        },
+        "natPublicIps": {
+          "description": "The public IPs NAT traffic leaves from: one Elastic IP per NAT Gateway, or the fck-nat instance's Elastic IP (about $3.60/month). Empty without NAT. Compute uses them to pin its credentials.",
+          "items": { "type": "string" },
+          "type": "array"
         }
       },
       "required": [
@@ -62,7 +71,9 @@
         "privateSubnetIds",
         "publicSubnetIds",
         "availabilityZones",
-        "defaultSecurityGroupId"
+        "defaultSecurityGroupId",
+        "hasNat",
+        "natPublicIps"
       ],
       "requiredInputs": []
     }

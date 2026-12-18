@@ -119,6 +119,28 @@ err = anvil.GrantEndpointAccess(pctx,
 
 It opens the same security group rules as a resource grant. With `Actions` and `Resources`, it also adds an IAM statement limited to the endpoint with `aws:SourceVpce`. Every action must belong to the endpoint's service. Pass `nil` options to open the network only, when the IAM permissions come from elsewhere.
 
+### EC2 instances
+
+`Ec2Instance` runs in your VPC with IMDSv2 only, an encrypted root volume, no public IP and a security group with no inbound rules. Connect with SSM Session Manager instead of SSH. Wrap it with `anvil.Ec2InstanceTarget` to grant it access:
+
+```go
+worker, err := anvilaws.NewEc2Instance(pctx, "worker", &anvilaws.Ec2InstanceArgs{
+    Vpc: anvilaws.Ec2InstanceVpcArgsArgs{
+        VpcId:            vpc.VpcId,
+        PrivateSubnetIds: vpc.PrivateSubnetIds,
+        HasNat:           pulumi.Bool(true),
+    },
+    Ssm: pulumi.Bool(true),
+})
+if err != nil {
+    return err
+}
+
+target := anvil.Ec2InstanceTarget("worker", worker)
+return anvil.CreateGrant(pctx, uploads, "uploads-worker-read", target,
+    []string{"s3:GetObject"}, []pulumi.StringInput{pulumi.Sprintf("%s/*", uploads.Arn)}, nil)
+```
+
 ### Allowing all outbound (opt-in)
 
 Every security group Anvil creates (Lambda, VPC endpoint, DSQL endpoint) starts with no outbound rules: outbound is only what grants, `cidrs` and `hasNat` open. To put back AWS's default rule (all traffic to 0.0.0.0/0), opt in for the whole app or per resource. A resource's own setting wins, and `anvil preview` warns for every group it applies to. The VPC's default security group always stays locked.
@@ -181,7 +203,7 @@ Anvil creates the certificate validation and site records itself, and never over
 | `cloudflare: {}` | Creates the records in the Cloudflare zone, proxied by default (`cloudflare.proxied`). Reads `CLOUDFLARE_API_TOKEN` from the shell (on destroy too); the token needs Zone > Zone > Read and Zone > DNS > Edit on that zone, plus Zone > Transform Rules > Edit with `originProtection`. |
 | `manual: true` | Creates nothing. The `dnsRecords` output lists the records to add. Used automatically when no Route53 zone is found. |
 
-With Cloudflare, set the zone's SSL/TLS mode to "Full (strict)". Proxied names two levels deep (`www.damien.myapp.com`) need Cloudflare's Advanced Certificate Manager, or `cloudflare: { proxied: false }`. Proxied sites can still be reached at their CloudFront URL unless `originProtection` is on; with it, Anvil adds one Cloudflare Transform Rule per site (Free plans allow 10 per zone). The deploy warns about each of these. See [docs/design/site-domains.md](https://github.com/anvil-cloud/anvil/blob/master/docs/design/site-domains.md) for the details.
+With Cloudflare, set the zone's SSL/TLS mode to "Full (strict)". Proxied names two levels deep (`www.damien.myapp.com`) need Cloudflare's Advanced Certificate Manager, or `cloudflare: { proxied: false }`. Proxied sites can still be reached at their CloudFront URL unless `originProtection` is on; with it, Anvil adds one Cloudflare Transform Rule per site (Free plans allow 10 per zone). The deploy warns about each of these. See [contributing/design/site-domains/design.md](https://github.com/anvil-cloud/anvil/blob/master/contributing/design/site-domains/design.md) for the details.
 
 ## Escape hatch
 

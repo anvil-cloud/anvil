@@ -58,6 +58,13 @@ type Vpc struct {
 	AvailabilityZones      pulumi.StringArrayOutput `pulumi:"availabilityZones"`
 	DefaultSecurityGroupId pulumi.StringOutput      `pulumi:"defaultSecurityGroupId"`
 
+	// HasNat is true when private subnets route outbound traffic through NAT.
+	HasNat pulumi.BoolOutput `pulumi:"hasNat"`
+
+	// NatPublicIps are the public IPs NAT traffic leaves from: one Elastic IP
+	// per NAT Gateway, or the fck-nat instance's Elastic IP. Empty without NAT.
+	NatPublicIps pulumi.StringArrayOutput `pulumi:"natPublicIps"`
+
 	// BastionInstanceId is the EC2 instance ID of the bastion host.
 	// Use this with: aws ssm start-session --target <BastionInstanceId>
 	// Only populated when bastion is enabled.
@@ -317,18 +324,23 @@ func NewVpc(ctx *pulumi.Context, name string, args VpcArgs, opts ...pulumi.Resou
 	}
 
 	// 7. NAT (optional).
+	natPublicIps := []pulumi.StringInput{}
 	if args.Nat != nil {
 		switch args.Nat.NatType {
 		case "gateway":
-			if err := createNatGateways(ctx, name, stage, stageId, resolvedAZs, publicSubnets, privateRouteTables, v); err != nil {
+			ips, err := createNatGateways(ctx, name, stage, stageId, resolvedAZs, publicSubnets, privateRouteTables, v)
+			if err != nil {
 				return nil, err
 			}
+			natPublicIps = ips
 		case "fck-nat":
 			instanceType := resolveNatInstanceType(args.Nat)
 			privateCIDRs := privateSubnetCIDRs(vpcCIDR, azCount)
-			if err := createNatInstance(ctx, name, stage, stageId, instanceType, privateCIDRs, publicSubnets[0], privateRouteTables, v); err != nil {
+			ip, err := createNatInstance(ctx, name, stage, stageId, instanceType, privateCIDRs, publicSubnets[0], privateRouteTables, v)
+			if err != nil {
 				return nil, err
 			}
+			natPublicIps = []pulumi.StringInput{ip}
 		}
 	}
 
@@ -367,6 +379,8 @@ func NewVpc(ctx *pulumi.Context, name string, args VpcArgs, opts ...pulumi.Resou
 	v.DefaultSecurityGroupId = defaultSG.ID().ToStringOutput()
 	v.PrivateSubnetIds = stringInputsToArrayOutput(privateSubnetIds)
 	v.PublicSubnetIds = stringInputsToArrayOutput(publicSubnetIds)
+	v.HasNat = pulumi.Bool(args.Nat != nil).ToBoolOutput()
+	v.NatPublicIps = stringInputsToArrayOutput(natPublicIps)
 
 	azStringInputs := make([]pulumi.StringInput, azCount)
 	for i, az := range resolvedAZs {
@@ -382,6 +396,8 @@ func NewVpc(ctx *pulumi.Context, name string, args VpcArgs, opts ...pulumi.Resou
 		"defaultSecurityGroupId": defaultSG.ID(),
 		"bastionInstanceId":      v.BastionInstanceId,
 		"bastionSecurityGroupId": v.BastionSecurityGroupId,
+		"hasNat":                 v.HasNat,
+		"natPublicIps":           stringInputsToArray(natPublicIps),
 	})
 
 	return v, nil

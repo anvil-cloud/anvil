@@ -284,6 +284,94 @@ export const DynamoDBStreamViewType = {
 
 export type DynamoDBStreamViewType = (typeof DynamoDBStreamViewType)[keyof typeof DynamoDBStreamViewType];
 
+export const Ec2InstanceDataOnDestroy = {
+    /**
+     * Take a final snapshot, then delete the volume. Default.
+     */
+    Snapshot: "snapshot",
+    /**
+     * Keep the volume.
+     */
+    Retain: "retain",
+    /**
+     * Delete the volume and its data.
+     */
+    Delete: "delete",
+} as const;
+
+/**
+ * What happens to the data volume when the component is removed.
+ */
+export type Ec2InstanceDataOnDestroy = (typeof Ec2InstanceDataOnDestroy)[keyof typeof Ec2InstanceDataOnDestroy];
+
+export const Ec2InstancePatchMethod = {
+    /**
+     * Report only: Patch Manager scan plus an AL2023 release check, recorded as compliance. Installs nothing. Needs ssm.
+     */
+    Scan: "scan",
+    /**
+     * dnf upgrade --releasever=latest, reboot if needed, then the same scan. Needs ssm.
+     */
+    InPlace: "inPlace",
+    /**
+     * Follow the newest AL2023 image: the next deploy after a release replaces the instance. Root volume contents are lost; keep data on storage.data.
+     */
+    Replace: "replace",
+} as const;
+
+/**
+ * How the instance is patched.
+ */
+export type Ec2InstancePatchMethod = (typeof Ec2InstancePatchMethod)[keyof typeof Ec2InstancePatchMethod];
+
+export const Ec2InstancePatchReboot = {
+    /**
+     * Reboot when AL2023 leaves its reboot hint, e.g. after a kernel update. Default.
+     */
+    IfNeeded: "ifNeeded",
+    /**
+     * Never reboot; the hint stays for you.
+     */
+    Never: "never",
+} as const;
+
+/**
+ * Whether inPlace patching reboots.
+ */
+export type Ec2InstancePatchReboot = (typeof Ec2InstancePatchReboot)[keyof typeof Ec2InstancePatchReboot];
+
+export const Ec2InstancePermissionEffect = {
+    /**
+     * Allow the actions. Default.
+     */
+    Allow: "Allow",
+    /**
+     * Deny the actions, even if a grant allows them.
+     */
+    Deny: "Deny",
+} as const;
+
+/**
+ * Whether the statement allows or denies.
+ */
+export type Ec2InstancePermissionEffect = (typeof Ec2InstancePermissionEffect)[keyof typeof Ec2InstancePermissionEffect];
+
+export const Ec2InstanceSpotInterruption = {
+    /**
+     * Stop: disks kept, memory lost; it starts again when capacity returns. Default.
+     */
+    Stop: "stop",
+    /**
+     * Save memory to the root volume, then stop; processes resume. Needs storage.root.size of at least memory plus the image. Changing it replaces the instance.
+     */
+    Hibernate: "hibernate",
+} as const;
+
+/**
+ * What happens when AWS takes Spot capacity back.
+ */
+export type Ec2InstanceSpotInterruption = (typeof Ec2InstanceSpotInterruption)[keyof typeof Ec2InstanceSpotInterruption];
+
 export const HttpApiMethod = {
     /**
      * HTTP GET — read operations.

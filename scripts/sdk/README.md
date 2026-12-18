@@ -37,7 +37,7 @@ small wiring patches.
 | Step | What | Kind |
 |---|---|---|
 | pyproject | fill the `version = "0.0.0"` placeholder `gen-sdk` emits | robust |
-| README | copy `docs/python/README.md` in | robust |
+| README | copy `docs/sdk/python/README.md` in | robust |
 | _utilities.py | fix the distribution-name lookup (`importlib.metadata.version`) | string-anchored, **warns on miss** |
 | __init__.py | wrap the `lazy_import` block with `wrap_namespace` (forward refs) + append `from ._extras import *` (the overlay barrel) | string-anchored, **warns on miss** |
 

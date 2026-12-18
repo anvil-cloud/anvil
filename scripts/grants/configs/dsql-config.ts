@@ -12,6 +12,7 @@ export const DSQL_GRANT_CONFIG: GrantMapConfig = {
 export const DSQL_CUSTOM_GRANT_CONFIG: CustomGrantConfig = {
   tsFile: 'aws/dsql.ts',
   pyFile: 'aws/dsql.py',
+  className: 'DSQL',
   detectMethod: 'grantConnect',
   tsSignature:
     'grantConnect(target: grants.GrantTarget, opts: { schemas: { schema: string; roleName: string }[] }): void;',

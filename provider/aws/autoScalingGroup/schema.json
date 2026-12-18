@@ -1,0 +1,152 @@
+{
+  "resources": {
+    "anvil:aws:AutoScalingGroup": {
+      "description": "An Anvil-managed Auto Scaling group of identical, replaceable EC2 boxes across every private subnet. Same secure defaults and setting names as Ec2Instance, so one shared object spreads into both, and no-downtime rollouts.",
+      "inputProperties": {
+        "ami": {
+          "description": "Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.",
+          "type": "string"
+        },
+        "cpuTarget": {
+          "description": "Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.",
+          "type": "number"
+        },
+        "deployment": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDeploymentArgs",
+          "description": "How changes roll out (instance refresh). Defaults never drop below full capacity: 100/200, 300 s warm-up, rollback on failure."
+        },
+        "detailedMonitoring": {
+          "description": "Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.",
+          "type": "boolean"
+        },
+        "drain": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDrainArgs",
+          "description": "Give terminating boxes time to finish work."
+        },
+        "encryption": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceEncryptionArgs",
+          "description": "KMS key for the volumes. Omit to use the AWS managed key (aws/ebs)."
+        },
+        "fallbackTypes": {
+          "description": "Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "instanceType": {
+          "description": "EC2 instance type, e.g. \"t4g.small\". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.",
+          "type": "string"
+        },
+        "max": {
+          "description": "The most boxes running.",
+          "type": "integer"
+        },
+        "maxLifetime": {
+          "description": "Replace every box at least this often, in days (1-365).",
+          "type": "integer"
+        },
+        "min": {
+          "description": "The fewest boxes running.",
+          "type": "integer"
+        },
+        "patching": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchingArgs",
+          "description": "Opt-in patching. replace rolls the group onto each new Amazon Linux 2023 release at the next deploy; scan and inPlace run one box at a time."
+        },
+        "permissions": {
+          "description": "Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.",
+          "items": {
+            "$ref": "#/types/anvil:aws:Ec2InstancePermission"
+          },
+          "type": "array"
+        },
+        "pinCredentials": {
+          "description": "Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.",
+          "type": "boolean"
+        },
+        "ports": {
+          "description": "TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "schedules": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScalingSchedulesArgs",
+          "description": "Start and stop the whole group on a schedule."
+        },
+        "spot": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSpotArgs",
+          "description": "Run on Spot capacity. Interrupted boxes are replaced by the group (onInterruption isn't used); capacity rebalancing is on."
+        },
+        "ssm": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSsmArgs",
+          "description": "SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on)."
+        },
+        "storage": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceStorageArgs",
+          "description": "Root volume size only: the boxes are replaceable, so there's no data volume or backup."
+        },
+        "subnets": {
+          "$ref": "pulumi.json#/Any",
+          "description": "Subnets for this group, replacing vpc.privateSubnetIds. Must be in vpc.vpcId; preview warns when they're all in one zone."
+        },
+        "userData": {
+          "description": "Script each new box runs on its first boot. Changing it rolls the group (deployment).",
+          "type": "string"
+        },
+        "vpc": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceVpcArgs",
+          "description": "Places the group and declares its outbound access. Spread vpc.network, then add nat or cidrs. vpc.subnetId isn't used: set subnets to choose the group's subnets."
+        }
+      },
+      "isComponent": true,
+      "properties": {
+        "autoScalingGroupArn": {
+          "description": "The group's ARN.",
+          "type": "string"
+        },
+        "autoScalingGroupName": {
+          "description": "The group's name.",
+          "type": "string"
+        },
+        "kmsKeyArn": {
+          "description": "The KMS key the volumes are encrypted with; empty when aws/ebs is used.",
+          "type": "string"
+        },
+        "launchTemplateId": {
+          "description": "The launch template's ID.",
+          "type": "string"
+        },
+        "roleArn": {
+          "description": "The ARN of the boxes' role.",
+          "type": "string"
+        },
+        "roleName": {
+          "description": "The name of the boxes' role.",
+          "type": "string"
+        },
+        "securityGroupId": {
+          "description": "The ID of the group's security group. Grants add rules to it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "autoScalingGroupName",
+        "autoScalingGroupArn",
+        "launchTemplateId",
+        "kmsKeyArn",
+        "roleArn",
+        "roleName",
+        "securityGroupId"
+      ],
+      "requiredInputs": [
+        "vpc",
+        "instanceType",
+        "min",
+        "max"
+      ]
+    }
+  }
+}

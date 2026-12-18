@@ -43,6 +43,154 @@
   "publisher": "Damien Pace",
   "repository": "https://github.com/anvil-cloud/anvil",
   "resources": {
+    "anvil:aws:AutoScalingGroup": {
+      "description": "An Anvil-managed Auto Scaling group of identical, replaceable EC2 boxes across every private subnet. Same secure defaults and setting names as Ec2Instance, so one shared object spreads into both, and no-downtime rollouts.",
+      "inputProperties": {
+        "ami": {
+          "description": "Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.",
+          "type": "string"
+        },
+        "cpuTarget": {
+          "description": "Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.",
+          "type": "number"
+        },
+        "deployment": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDeploymentArgs",
+          "description": "How changes roll out (instance refresh). Defaults never drop below full capacity: 100/200, 300 s warm-up, rollback on failure."
+        },
+        "detailedMonitoring": {
+          "description": "Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.",
+          "type": "boolean"
+        },
+        "drain": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDrainArgs",
+          "description": "Give terminating boxes time to finish work."
+        },
+        "encryption": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceEncryptionArgs",
+          "description": "KMS key for the volumes. Omit to use the AWS managed key (aws/ebs)."
+        },
+        "fallbackTypes": {
+          "description": "Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "instanceType": {
+          "description": "EC2 instance type, e.g. \"t4g.small\". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.",
+          "type": "string"
+        },
+        "max": {
+          "description": "The most boxes running.",
+          "type": "integer"
+        },
+        "maxLifetime": {
+          "description": "Replace every box at least this often, in days (1-365).",
+          "type": "integer"
+        },
+        "min": {
+          "description": "The fewest boxes running.",
+          "type": "integer"
+        },
+        "patching": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchingArgs",
+          "description": "Opt-in patching. replace rolls the group onto each new Amazon Linux 2023 release at the next deploy; scan and inPlace run one box at a time."
+        },
+        "permissions": {
+          "description": "Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.",
+          "items": {
+            "$ref": "#/types/anvil:aws:Ec2InstancePermission"
+          },
+          "type": "array"
+        },
+        "pinCredentials": {
+          "description": "Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.",
+          "type": "boolean"
+        },
+        "ports": {
+          "description": "TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "schedules": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScalingSchedulesArgs",
+          "description": "Start and stop the whole group on a schedule."
+        },
+        "spot": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSpotArgs",
+          "description": "Run on Spot capacity. Interrupted boxes are replaced by the group (onInterruption isn't used); capacity rebalancing is on."
+        },
+        "ssm": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSsmArgs",
+          "description": "SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on)."
+        },
+        "storage": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceStorageArgs",
+          "description": "Root volume size only: the boxes are replaceable, so there's no data volume or backup."
+        },
+        "subnets": {
+          "$ref": "pulumi.json#/Any",
+          "description": "Subnets for this group, replacing vpc.privateSubnetIds. Must be in vpc.vpcId; preview warns when they're all in one zone."
+        },
+        "userData": {
+          "description": "Script each new box runs on its first boot. Changing it rolls the group (deployment).",
+          "type": "string"
+        },
+        "vpc": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceVpcArgs",
+          "description": "Places the group and declares its outbound access. Spread vpc.network, then add nat or cidrs. vpc.subnetId isn't used: set subnets to choose the group's subnets."
+        }
+      },
+      "isComponent": true,
+      "properties": {
+        "autoScalingGroupArn": {
+          "description": "The group's ARN.",
+          "type": "string"
+        },
+        "autoScalingGroupName": {
+          "description": "The group's name.",
+          "type": "string"
+        },
+        "kmsKeyArn": {
+          "description": "The KMS key the volumes are encrypted with; empty when aws/ebs is used.",
+          "type": "string"
+        },
+        "launchTemplateId": {
+          "description": "The launch template's ID.",
+          "type": "string"
+        },
+        "roleArn": {
+          "description": "The ARN of the boxes' role.",
+          "type": "string"
+        },
+        "roleName": {
+          "description": "The name of the boxes' role.",
+          "type": "string"
+        },
+        "securityGroupId": {
+          "description": "The ID of the group's security group. Grants add rules to it.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "autoScalingGroupName",
+        "autoScalingGroupArn",
+        "launchTemplateId",
+        "kmsKeyArn",
+        "roleArn",
+        "roleName",
+        "securityGroupId"
+      ],
+      "requiredInputs": [
+        "vpc",
+        "instanceType",
+        "min",
+        "max"
+      ]
+    },
     "anvil:aws:Bucket": {
       "inputProperties": {
         "encryption": {
@@ -510,6 +658,162 @@
       ],
       "requiredInputs": [
         "hashKey"
+      ]
+    },
+    "anvil:aws:Ec2Instance": {
+      "description": "An Anvil-managed EC2 instance, or an Auto Scaling group of them (scaling). IMDSv2 only, encrypted gp3 volumes, no public IP, a security group with no inbound rules, and its own role with no permissions until granted, whose credentials only work from its VPC.",
+      "inputProperties": {
+        "ami": {
+          "description": "Pins an image; changing it replaces the instance. Default: the latest Amazon Linux 2023 for the instance type's architecture, read when the instance is created and kept. Moving instanceType to the other architecture with the default image fails preview.",
+          "type": "string"
+        },
+        "deployment": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDeploymentArgs",
+          "description": "How a scaled instance rolls out changes. Defaults never drop below full capacity. Needs scaling."
+        },
+        "detailedMonitoring": {
+          "description": "Send CloudWatch metrics every minute instead of every five. About $2.10 per instance per month. Default: false.",
+          "type": "boolean"
+        },
+        "encryption": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceEncryptionArgs",
+          "description": "KMS key for the volumes. Omit to use the AWS managed key (aws/ebs)."
+        },
+        "hatch": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceHatchArgs"
+        },
+        "imdsV1": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceImdsV1Args",
+          "description": "Required when the hatch re-enables IMDSv1 or raises the hop limit: says why. Preview warns and the instance is tagged."
+        },
+        "instanceType": {
+          "description": "EC2 instance type, e.g. \"t4g.small\". Required: size is your call. Burstable types (t2, t3, t3a, t4g) get standard CPU credits, so sustained CPU never adds charges.",
+          "type": "string"
+        },
+        "patching": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchingArgs",
+          "description": "Opt-in patching through Systems Manager. Without it, preview warns when the instance is behind the latest Amazon Linux 2023."
+        },
+        "permissions": {
+          "description": "Inline IAM statements for access grants don't cover. A wildcard Allow needs a justification.",
+          "items": {
+            "$ref": "#/types/anvil:aws:Ec2InstancePermission"
+          },
+          "type": "array"
+        },
+        "pinCredentials": {
+          "description": "Deny the instance's credentials anywhere but its own VPC and the VPC's NAT addresses, so stolen credentials don't work elsewhere. Default: true; false logs a warning.",
+          "type": "boolean"
+        },
+        "ports": {
+          "description": "TCP ports the instance listens on. Creates nothing by itself: grantNetworkAccess opens some of them to a caller.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "scaling": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScalingArgs",
+          "description": "Run as an Auto Scaling group of identical, replaceable boxes across every private subnet, instead of one instance."
+        },
+        "spot": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSpotArgs",
+          "description": "Run on Spot capacity: often 60-90% cheaper, but AWS can take it back with two minutes' notice."
+        },
+        "ssm": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSsmArgs",
+          "description": "SSM Session Manager access, with a minimal session-only policy. Off by default (Security Hub SSM.1 expects it on)."
+        },
+        "storage": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceStorageArgs",
+          "description": "Root volume size, a data volume that survives replacement, and AWS Backup."
+        },
+        "terminationProtection": {
+          "description": "Block terminating the instance through the API or console. Replacing or destroying it then needs this turned off first. Can't be used with scaling. Default: false.",
+          "type": "boolean"
+        },
+        "userData": {
+          "description": "Script run on first boot only. Changing it doesn't re-run it on an existing box: change a running box over SSM, or set ami to replace it.",
+          "type": "string"
+        },
+        "vpc": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceVpcArgs",
+          "description": "Places the instance and declares its outbound access. Spread vpc.network, then add nat or cidrs. Nothing can reach the instance except through grantNetworkAccess."
+        }
+      },
+      "isComponent": true,
+      "properties": {
+        "arn": {
+          "description": "The ARN of the instance. Empty with scaling.",
+          "type": "string"
+        },
+        "autoScalingGroupName": {
+          "description": "The Auto Scaling group's name; empty without scaling.",
+          "type": "string"
+        },
+        "availabilityZone": {
+          "description": "The Availability Zone the instance is in. Empty with scaling.",
+          "type": "string"
+        },
+        "dataVolumeId": {
+          "description": "The ID of the data volume; empty without storage.data.",
+          "type": "string"
+        },
+        "instanceId": {
+          "description": "The instance ID, e.g. i-0123456789abcdef0. Empty with scaling.",
+          "type": "string"
+        },
+        "kmsKeyArn": {
+          "description": "The KMS key the volumes are encrypted with; empty when aws/ebs is used.",
+          "type": "string"
+        },
+        "launchTemplateId": {
+          "description": "The launch template's ID; empty without scaling.",
+          "type": "string"
+        },
+        "privateIp": {
+          "description": "The private IPv4 address. Empty with scaling.",
+          "type": "string"
+        },
+        "publicIp": {
+          "description": "The public IPv4 address when the hatch gives one; empty otherwise.",
+          "type": "string"
+        },
+        "roleArn": {
+          "description": "The ARN of the instance role.",
+          "type": "string"
+        },
+        "roleName": {
+          "description": "The name of the instance role.",
+          "type": "string"
+        },
+        "securityGroupId": {
+          "description": "The ID of the instance's security group. Grants add rules to it.",
+          "type": "string"
+        },
+        "subnetId": {
+          "description": "The subnet the instance is in. Empty with scaling.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "instanceId",
+        "arn",
+        "privateIp",
+        "publicIp",
+        "subnetId",
+        "availabilityZone",
+        "dataVolumeId",
+        "kmsKeyArn",
+        "autoScalingGroupName",
+        "launchTemplateId",
+        "roleArn",
+        "roleName",
+        "securityGroupId"
+      ],
+      "requiredInputs": [
+        "vpc",
+        "instanceType"
       ]
     },
     "anvil:aws:EventBus": {
@@ -1174,6 +1478,17 @@
           "description": "The ID of the VPC default security group. All rules removed — not used by Anvil components.",
           "type": "string"
         },
+        "hasNat": {
+          "description": "True when private subnets route outbound traffic through NAT. Compute reads it through vpc.network.",
+          "type": "boolean"
+        },
+        "natPublicIps": {
+          "description": "The public IPs NAT traffic leaves from: one Elastic IP per NAT Gateway, or the fck-nat instance's Elastic IP (about $3.60/month). Empty without NAT. Compute uses them to pin its credentials.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "privateSubnetIds": {
           "description": "The IDs of the private subnets, one per AZ. Used by Lambda, ECS tasks, EC2, and RDS.",
           "items": {
@@ -1198,7 +1513,9 @@
         "privateSubnetIds",
         "publicSubnetIds",
         "availabilityZones",
-        "defaultSecurityGroupId"
+        "defaultSecurityGroupId",
+        "hasNat",
+        "natPublicIps"
       ],
       "requiredInputs": []
     },
@@ -3312,6 +3629,737 @@
       },
       "type": "object"
     },
+    "anvil:aws:Ec2InstanceBackupArgs": {
+      "properties": {
+        "retention": {
+          "description": "How many days each backup is kept.",
+          "type": "integer"
+        },
+        "schedule": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When backups run."
+        }
+      },
+      "required": [
+        "schedule",
+        "retention"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceDataOnDestroy": {
+      "description": "What happens to the data volume when the component is removed.",
+      "enum": [
+        {
+          "description": "Take a final snapshot, then delete the volume. Default.",
+          "value": "snapshot"
+        },
+        {
+          "description": "Keep the volume.",
+          "value": "retain"
+        },
+        {
+          "description": "Delete the volume and its data.",
+          "value": "delete"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstanceDataVolumeArgs": {
+      "properties": {
+        "onDestroy": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDataOnDestroy",
+          "description": "What happens to the volume when the component is removed. Default: snapshot."
+        },
+        "size": {
+          "description": "Size in GiB (1-65,536). Can grow, never shrink.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "size"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceDeploymentArgs": {
+      "properties": {
+        "checkpointWait": {
+          "description": "Seconds to pause at each checkpoint. Default: 3600 with checkpoints.",
+          "type": "integer"
+        },
+        "checkpoints": {
+          "description": "Pause the rollout after these percentages are replaced, e.g. [20, 50, 100].",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "maxHealthy": {
+          "description": "How far capacity (%) may go above the desired size while new boxes start, 100-200. Default: 200.",
+          "type": "integer"
+        },
+        "minHealthy": {
+          "description": "Share of capacity (%) kept in service during a rollout. Default: 100.",
+          "type": "integer"
+        },
+        "rollback": {
+          "description": "Return to the previous launch template if the rollout fails. Default: true.",
+          "type": "boolean"
+        },
+        "warmup": {
+          "description": "Seconds a new box gets before it counts as healthy. Default: 300.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceDrainArgs": {
+      "properties": {
+        "timeout": {
+          "description": "Seconds a terminating box waits (30-7,200). It can finish sooner with autoscaling:CompleteLifecycleAction on its own group.",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "timeout"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceEncryptionArgs": {
+      "description": "Exactly one of kmsKeyArn or createKey.",
+      "properties": {
+        "createKey": {
+          "description": "Create a customer managed key: rotation on, alias alias/anvil/\u003cstage\u003e/\u003cname\u003e-\u003cstageId\u003e, usable only by this account, 30-day deletion window. About $1/month.",
+          "type": "boolean"
+        },
+        "kmsKeyArn": {
+          "description": "A key you manage. Anvil never edits its policy; with scaling, preview says what to add for Auto Scaling.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceHatchArgs": {
+      "properties": {
+        "ec2Instance": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceOverrides"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceImdsV1Args": {
+      "properties": {
+        "justification": {
+          "description": "Why IMDSv1 is needed, e.g. \"vendor agent v3 only supports IMDSv1; removal tracked in OPS-412\".",
+          "type": "string"
+        }
+      },
+      "required": [
+        "justification"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceNatArgs": {
+      "properties": {
+        "enabled": {
+          "description": "Must be true.",
+          "type": "boolean"
+        },
+        "ports": {
+          "description": "TCP ports allowed out to the internet. Replaces the default. Default: [443].",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceOverrides": {
+      "properties": {
+        "ami": {
+          "description": "AMI to use for the instance. Required unless \u003cspan pulumi-lang-nodejs=\"`launchTemplate`\" pulumi-lang-dotnet=\"`LaunchTemplate`\" pulumi-lang-go=\"`launchTemplate`\" pulumi-lang-python=\"`launch_template`\" pulumi-lang-yaml=\"`launchTemplate`\" pulumi-lang-java=\"`launchTemplate`\"\u003e`launch_template`\u003c/span\u003e is specified and the Launch Template specifes an AMI. If an AMI is specified in the Launch Template, setting \u003cspan pulumi-lang-nodejs=\"`ami`\" pulumi-lang-dotnet=\"`Ami`\" pulumi-lang-go=\"`ami`\" pulumi-lang-python=\"`ami`\" pulumi-lang-yaml=\"`ami`\" pulumi-lang-java=\"`ami`\"\u003e`ami`\u003c/span\u003e will override the AMI specified in the Launch Template.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "associatePublicIpAddress": {
+          "description": "Whether to associate a public IP address with an instance in a VPC.\n",
+          "type": "boolean",
+          "willReplaceOnChanges": true
+        },
+        "availabilityZone": {
+          "description": "AZ to start the instance in.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "capacityReservationSpecification": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceCapacityReservationSpecification:InstanceCapacityReservationSpecification",
+          "description": "Describes an instance's Capacity Reservation targeting option. See Capacity Reservation Specification below for more details.\n"
+        },
+        "cpuOptions": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceCpuOptions:InstanceCpuOptions",
+          "description": "The CPU options for the instance. See CPU Options below for more details.\n"
+        },
+        "creditSpecification": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceCreditSpecification:InstanceCreditSpecification",
+          "description": "Configuration block for customizing the credit specification of the instance. See Credit Specification below for more details. This provider will only perform drift detection of its value when present in a configuration. Removing this configuration on existing instances will only stop managing it. It will not change the configuration back to the default for the instance type.\n"
+        },
+        "disableApiStop": {
+          "description": "If true, enables [EC2 Instance Stop Protection](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/Stop_Start.html#Using_StopProtection).\n",
+          "type": "boolean"
+        },
+        "disableApiTermination": {
+          "description": "If true, enables [EC2 Instance Termination Protection](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html#Using_ChangingDisableAPITermination).\n",
+          "type": "boolean"
+        },
+        "ebsBlockDevices": {
+          "description": "One or more configuration blocks with additional EBS block devices to attach to the instance. Block device configurations only apply on resource creation. See Block Devices below for details on attributes and drift detection. When accessing this as an attribute reference, it is a set of objects.\n",
+          "items": {
+            "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceEbsBlockDevice:InstanceEbsBlockDevice"
+          },
+          "type": "array"
+        },
+        "ebsOptimized": {
+          "description": "If true, the launched EC2 instance will be EBS-optimized. Note that if this is not set on an instance type that is optimized by default then this will show as disabled but if the instance type is optimized by default then there is no need to set this and there is no effect to disabling it. See the [EBS Optimized section](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EBSOptimized.html) of the AWS User Guide for more information.\n",
+          "type": "boolean",
+          "willReplaceOnChanges": true
+        },
+        "enablePrimaryIpv6": {
+          "description": "Whether to assign a primary IPv6 Global Unicast Address (GUA) to the instance when launched in a dual-stack or IPv6-only subnet. A primary IPv6 address ensures a consistent IPv6 address for the instance and is automatically assigned by AWS to the ENI. Once enabled, the first IPv6 GUA becomes the primary IPv6 address and cannot be disabled. The primary IPv6 address remains until the instance is terminated or the ENI is detached. Disabling \u003cspan pulumi-lang-nodejs=\"`enablePrimaryIpv6`\" pulumi-lang-dotnet=\"`EnablePrimaryIpv6`\" pulumi-lang-go=\"`enablePrimaryIpv6`\" pulumi-lang-python=\"`enable_primary_ipv6`\" pulumi-lang-yaml=\"`enablePrimaryIpv6`\" pulumi-lang-java=\"`enablePrimaryIpv6`\"\u003e`enable_primary_ipv6`\u003c/span\u003e after it has been enabled forces recreation of the instance.\n",
+          "type": "boolean"
+        },
+        "enclaveOptions": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceEnclaveOptions:InstanceEnclaveOptions",
+          "description": "Enable Nitro Enclaves on launched instances. See Enclave Options below for more details.\n"
+        },
+        "ephemeralBlockDevices": {
+          "description": "One or more configuration blocks to customize Ephemeral (also known as \"Instance Store\") volumes on the instance. See Block Devices below for details. When accessing this as an attribute reference, it is a set of objects.\n",
+          "items": {
+            "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceEphemeralBlockDevice:InstanceEphemeralBlockDevice"
+          },
+          "type": "array",
+          "willReplaceOnChanges": true
+        },
+        "forceDestroy": {
+          "description": "Destroys instance even if \u003cspan pulumi-lang-nodejs=\"`disableApiTermination`\" pulumi-lang-dotnet=\"`DisableApiTermination`\" pulumi-lang-go=\"`disableApiTermination`\" pulumi-lang-python=\"`disable_api_termination`\" pulumi-lang-yaml=\"`disableApiTermination`\" pulumi-lang-java=\"`disableApiTermination`\"\u003e`disable_api_termination`\u003c/span\u003e or \u003cspan pulumi-lang-nodejs=\"`disableApiStop`\" pulumi-lang-dotnet=\"`DisableApiStop`\" pulumi-lang-go=\"`disableApiStop`\" pulumi-lang-python=\"`disable_api_stop`\" pulumi-lang-yaml=\"`disableApiStop`\" pulumi-lang-java=\"`disableApiStop`\"\u003e`disable_api_stop`\u003c/span\u003e is set to \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\"\u003e`true`\u003c/span\u003e. Defaults to \u003cspan pulumi-lang-nodejs=\"`false`\" pulumi-lang-dotnet=\"`False`\" pulumi-lang-go=\"`false`\" pulumi-lang-python=\"`false`\" pulumi-lang-yaml=\"`false`\" pulumi-lang-java=\"`false`\"\u003e`false`\u003c/span\u003e. Once this parameter is set to \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\"\u003e`true`\u003c/span\u003e, a successful `pulumi up` run before a destroy is required to update this value in the resource state. Without a successful `pulumi up` after this parameter is set, this flag will have no effect. If setting this field in the same operation that would require replacing the instance or destroying the instance, this flag will not work. Additionally when importing an instance, a successful `pulumi up` is required to set this value in state before it will take effect on a destroy operation.\n",
+          "type": "boolean"
+        },
+        "getPasswordData": {
+          "description": "If true, wait for password data to become available and retrieve it. Useful for getting the administrator password for instances running Microsoft Windows. The password data is exported to the \u003cspan pulumi-lang-nodejs=\"`passwordData`\" pulumi-lang-dotnet=\"`PasswordData`\" pulumi-lang-go=\"`passwordData`\" pulumi-lang-python=\"`password_data`\" pulumi-lang-yaml=\"`passwordData`\" pulumi-lang-java=\"`passwordData`\"\u003e`password_data`\u003c/span\u003e attribute. See [GetPasswordData](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_GetPasswordData.html) for more information.\n",
+          "type": "boolean"
+        },
+        "hibernation": {
+          "description": "If true, the launched EC2 instance will support hibernation.\n",
+          "type": "boolean",
+          "willReplaceOnChanges": true
+        },
+        "hostId": {
+          "description": "ID of a dedicated host that the instance will be assigned to. Use when an instance is to be launched on a specific dedicated host.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "hostResourceGroupArn": {
+          "description": "ARN of the host resource group in which to launch the instances. If you specify an ARN, omit the \u003cspan pulumi-lang-nodejs=\"`tenancy`\" pulumi-lang-dotnet=\"`Tenancy`\" pulumi-lang-go=\"`tenancy`\" pulumi-lang-python=\"`tenancy`\" pulumi-lang-yaml=\"`tenancy`\" pulumi-lang-java=\"`tenancy`\"\u003e`tenancy`\u003c/span\u003e parameter or set it to \u003cspan pulumi-lang-nodejs=\"`host`\" pulumi-lang-dotnet=\"`Host`\" pulumi-lang-go=\"`host`\" pulumi-lang-python=\"`host`\" pulumi-lang-yaml=\"`host`\" pulumi-lang-java=\"`host`\"\u003e`host`\u003c/span\u003e.\n",
+          "type": "string"
+        },
+        "iamInstanceProfile": {
+          "description": "IAM Instance Profile to launch the instance with. Specified as the name of the Instance Profile. Ensure your credentials have the correct permission to assign the instance profile according to the [EC2 documentation](http://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html#roles-usingrole-ec2instance-permissions), notably `iam:PassRole`.\n",
+          "type": "string"
+        },
+        "instanceInitiatedShutdownBehavior": {
+          "description": "Shutdown behavior for the instance. Amazon defaults this to \u003cspan pulumi-lang-nodejs=\"`stop`\" pulumi-lang-dotnet=\"`Stop`\" pulumi-lang-go=\"`stop`\" pulumi-lang-python=\"`stop`\" pulumi-lang-yaml=\"`stop`\" pulumi-lang-java=\"`stop`\"\u003e`stop`\u003c/span\u003e for EBS-backed instances and \u003cspan pulumi-lang-nodejs=\"`terminate`\" pulumi-lang-dotnet=\"`Terminate`\" pulumi-lang-go=\"`terminate`\" pulumi-lang-python=\"`terminate`\" pulumi-lang-yaml=\"`terminate`\" pulumi-lang-java=\"`terminate`\"\u003e`terminate`\u003c/span\u003e for instance-store instances. Cannot be set on instance-store instances. See [Shutdown Behavior](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/terminating-instances.html#Using_ChangingInstanceInitiatedShutdownBehavior) for more information.\n",
+          "type": "string"
+        },
+        "instanceMarketOptions": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceInstanceMarketOptions:InstanceInstanceMarketOptions",
+          "description": "Describes the market (purchasing) option for the instances. See Market Options below for details on attributes.\n",
+          "willReplaceOnChanges": true
+        },
+        "instanceType": {
+          "description": "Instance type to use for the instance. Required unless \u003cspan pulumi-lang-nodejs=\"`launchTemplate`\" pulumi-lang-dotnet=\"`LaunchTemplate`\" pulumi-lang-go=\"`launchTemplate`\" pulumi-lang-python=\"`launch_template`\" pulumi-lang-yaml=\"`launchTemplate`\" pulumi-lang-java=\"`launchTemplate`\"\u003e`launch_template`\u003c/span\u003e is specified and the Launch Template specifies an instance type. If an instance type is specified in the Launch Template, setting \u003cspan pulumi-lang-nodejs=\"`instanceType`\" pulumi-lang-dotnet=\"`InstanceType`\" pulumi-lang-go=\"`instanceType`\" pulumi-lang-python=\"`instance_type`\" pulumi-lang-yaml=\"`instanceType`\" pulumi-lang-java=\"`instanceType`\"\u003e`instance_type`\u003c/span\u003e will override the instance type specified in the Launch Template. Updates to this field will trigger a stop/start of the EC2 instance.\n",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceType:InstanceType",
+              "type": "string"
+            }
+          ],
+          "type": "string"
+        },
+        "ipv6AddressCount": {
+          "description": "Number of IPv6 addresses to associate with the primary network interface. Amazon EC2 chooses the IPv6 addresses from the range of your subnet.\n",
+          "type": "integer"
+        },
+        "ipv6Addresses": {
+          "description": "Specify one or more IPv6 addresses from the range of the subnet to associate with the primary network interface\n",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "keyName": {
+          "description": "Key name of the Key Pair to use for the instance; which can be managed using the \u003cspan pulumi-lang-nodejs=\"`aws.ec2.KeyPair`\" pulumi-lang-dotnet=\"`aws.ec2.KeyPair`\" pulumi-lang-go=\"`ec2.KeyPair`\" pulumi-lang-python=\"`ec2.KeyPair`\" pulumi-lang-yaml=\"`aws.ec2.KeyPair`\" pulumi-lang-java=\"`aws.ec2.KeyPair`\"\u003e`aws.ec2.KeyPair`\u003c/span\u003e resource.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "launchTemplate": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceLaunchTemplate:InstanceLaunchTemplate",
+          "description": "Specifies a Launch Template to configure the instance. Parameters configured on this resource will override the corresponding parameters in the Launch Template. See Launch Template Specification below for more details.\n",
+          "willReplaceOnChanges": true
+        },
+        "maintenanceOptions": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceMaintenanceOptions:InstanceMaintenanceOptions",
+          "description": "Maintenance and recovery options for the instance. See Maintenance Options below for more details.\n"
+        },
+        "metadataOptions": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceMetadataOptions:InstanceMetadataOptions",
+          "description": "Customize the metadata options of the instance. See Metadata Options below for more details.\n"
+        },
+        "monitoring": {
+          "description": "If true, the launched EC2 instance will have detailed monitoring enabled. (Available since v0.6.0)\n",
+          "type": "boolean"
+        },
+        "placementGroup": {
+          "description": "Placement Group to start the instance in. Conflicts with \u003cspan pulumi-lang-nodejs=\"`placementGroupId`\" pulumi-lang-dotnet=\"`PlacementGroupId`\" pulumi-lang-go=\"`placementGroupId`\" pulumi-lang-python=\"`placement_group_id`\" pulumi-lang-yaml=\"`placementGroupId`\" pulumi-lang-java=\"`placementGroupId`\"\u003e`placement_group_id`\u003c/span\u003e.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "placementGroupId": {
+          "description": "Placement Group ID to start the instance in. Conflicts with \u003cspan pulumi-lang-nodejs=\"`placementGroup`\" pulumi-lang-dotnet=\"`PlacementGroup`\" pulumi-lang-go=\"`placementGroup`\" pulumi-lang-python=\"`placement_group`\" pulumi-lang-yaml=\"`placementGroup`\" pulumi-lang-java=\"`placementGroup`\"\u003e`placement_group`\u003c/span\u003e.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "placementPartitionNumber": {
+          "description": "Number of the partition the instance is in. Valid only if the \u003cspan pulumi-lang-nodejs=\"`aws.ec2.PlacementGroup`\" pulumi-lang-dotnet=\"`aws.ec2.PlacementGroup`\" pulumi-lang-go=\"`ec2.PlacementGroup`\" pulumi-lang-python=\"`ec2.PlacementGroup`\" pulumi-lang-yaml=\"`aws.ec2.PlacementGroup`\" pulumi-lang-java=\"`aws.ec2.PlacementGroup`\"\u003e`aws.ec2.PlacementGroup`\u003c/span\u003e resource's \u003cspan pulumi-lang-nodejs=\"`strategy`\" pulumi-lang-dotnet=\"`Strategy`\" pulumi-lang-go=\"`strategy`\" pulumi-lang-python=\"`strategy`\" pulumi-lang-yaml=\"`strategy`\" pulumi-lang-java=\"`strategy`\"\u003e`strategy`\u003c/span\u003e argument is set to `\"partition\"`.\n",
+          "type": "integer",
+          "willReplaceOnChanges": true
+        },
+        "primaryNetworkInterface": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstancePrimaryNetworkInterface:InstancePrimaryNetworkInterface",
+          "description": "The primary network interface. See Primary Network Interface below.\n"
+        },
+        "privateDnsNameOptions": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstancePrivateDnsNameOptions:InstancePrivateDnsNameOptions",
+          "description": "Options for the instance hostname. The default values are inherited from the subnet. See Private DNS Name Options below for more details.\n",
+          "willReplaceOnChanges": true
+        },
+        "privateIp": {
+          "description": "Private IP address to associate with the instance in a VPC.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "region": {
+          "description": "Region where this resource will be [managed](https://docs.aws.amazon.com/general/latest/gr/rande.html#regional-endpoints). Defaults to the Region set in the provider configuration.\n",
+          "type": "string"
+        },
+        "rootBlockDevice": {
+          "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceRootBlockDevice:InstanceRootBlockDevice",
+          "description": "Configuration block to customize details about the root block device of the instance. See Block Devices below for details. When accessing this as an attribute reference, it is a list containing one object.\n"
+        },
+        "secondaryNetworkInterfaces": {
+          "description": "One or more secondary network interfaces to attach to the instance at launch time. See Secondary Network Interface below for more details.\n",
+          "items": {
+            "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/InstanceSecondaryNetworkInterface:InstanceSecondaryNetworkInterface"
+          },
+          "type": "array"
+        },
+        "secondaryPrivateIps": {
+          "description": "List of secondary private IPv4 addresses to assign to the instance's primary network interface (eth0) in a VPC. Can only be assigned to the primary network interface (eth0) attached at instance creation, not a pre-existing network interface i.e., referenced in a \u003cspan pulumi-lang-nodejs=\"`networkInterface`\" pulumi-lang-dotnet=\"`NetworkInterface`\" pulumi-lang-go=\"`networkInterface`\" pulumi-lang-python=\"`network_interface`\" pulumi-lang-yaml=\"`networkInterface`\" pulumi-lang-java=\"`networkInterface`\"\u003e`network_interface`\u003c/span\u003e block. Refer to the [Elastic network interfaces documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-eni.html#AvailableIpPerENI) to see the maximum number of private IP addresses allowed per instance type.\n",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "sourceDestCheck": {
+          "description": "Controls if traffic is routed to the instance when the destination address does not match the instance. Used for NAT or VPNs. Defaults true.\n",
+          "type": "boolean"
+        },
+        "subnetId": {
+          "description": "VPC Subnet ID to launch in.\n",
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "tags": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map of tags to assign to the resource. Note that these tags apply to the instance and not block storage devices. If configured with a provider \u003cspan pulumi-lang-nodejs=\"`defaultTags`\" pulumi-lang-dotnet=\"`DefaultTags`\" pulumi-lang-go=\"`defaultTags`\" pulumi-lang-python=\"`default_tags`\" pulumi-lang-yaml=\"`defaultTags`\" pulumi-lang-java=\"`defaultTags`\"\u003e`default_tags`\u003c/span\u003e configuration block present, tags with matching keys will overwrite those defined at the provider-level.\n",
+          "type": "object"
+        },
+        "tenancy": {
+          "description": "Tenancy of the instance (if the instance is running in a VPC). An instance with a tenancy of \u003cspan pulumi-lang-nodejs=\"`dedicated`\" pulumi-lang-dotnet=\"`Dedicated`\" pulumi-lang-go=\"`dedicated`\" pulumi-lang-python=\"`dedicated`\" pulumi-lang-yaml=\"`dedicated`\" pulumi-lang-java=\"`dedicated`\"\u003e`dedicated`\u003c/span\u003e runs on single-tenant hardware. The \u003cspan pulumi-lang-nodejs=\"`host`\" pulumi-lang-dotnet=\"`Host`\" pulumi-lang-go=\"`host`\" pulumi-lang-python=\"`host`\" pulumi-lang-yaml=\"`host`\" pulumi-lang-java=\"`host`\"\u003e`host`\u003c/span\u003e tenancy is not supported for the import-instance command. Valid values are \u003cspan pulumi-lang-nodejs=\"`default`\" pulumi-lang-dotnet=\"`Default`\" pulumi-lang-go=\"`default`\" pulumi-lang-python=\"`default`\" pulumi-lang-yaml=\"`default`\" pulumi-lang-java=\"`default`\"\u003e`default`\u003c/span\u003e, \u003cspan pulumi-lang-nodejs=\"`dedicated`\" pulumi-lang-dotnet=\"`Dedicated`\" pulumi-lang-go=\"`dedicated`\" pulumi-lang-python=\"`dedicated`\" pulumi-lang-yaml=\"`dedicated`\" pulumi-lang-java=\"`dedicated`\"\u003e`dedicated`\u003c/span\u003e, and \u003cspan pulumi-lang-nodejs=\"`host`\" pulumi-lang-dotnet=\"`Host`\" pulumi-lang-go=\"`host`\" pulumi-lang-python=\"`host`\" pulumi-lang-yaml=\"`host`\" pulumi-lang-java=\"`host`\"\u003e`host`\u003c/span\u003e.\n",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "$ref": "/aws/v7.23.0/schema.json#/types/aws:ec2/Tenancy:Tenancy",
+              "type": "string"
+            }
+          ],
+          "type": "string",
+          "willReplaceOnChanges": true
+        },
+        "userData": {
+          "description": "User data to provide when launching the instance. Do not pass gzip-compressed data via this argument; see \u003cspan pulumi-lang-nodejs=\"`userDataBase64`\" pulumi-lang-dotnet=\"`UserDataBase64`\" pulumi-lang-go=\"`userDataBase64`\" pulumi-lang-python=\"`user_data_base64`\" pulumi-lang-yaml=\"`userDataBase64`\" pulumi-lang-java=\"`userDataBase64`\"\u003e`user_data_base64`\u003c/span\u003e instead. Updates to this field will trigger a stop/start of the EC2 instance by default. If the \u003cspan pulumi-lang-nodejs=\"`userDataReplaceOnChange`\" pulumi-lang-dotnet=\"`UserDataReplaceOnChange`\" pulumi-lang-go=\"`userDataReplaceOnChange`\" pulumi-lang-python=\"`user_data_replace_on_change`\" pulumi-lang-yaml=\"`userDataReplaceOnChange`\" pulumi-lang-java=\"`userDataReplaceOnChange`\"\u003e`user_data_replace_on_change`\u003c/span\u003e is set then updates to this field will trigger a destroy and recreate of the EC2 instance.\n",
+          "type": "string"
+        },
+        "userDataBase64": {
+          "description": "Can be used instead of \u003cspan pulumi-lang-nodejs=\"`userData`\" pulumi-lang-dotnet=\"`UserData`\" pulumi-lang-go=\"`userData`\" pulumi-lang-python=\"`user_data`\" pulumi-lang-yaml=\"`userData`\" pulumi-lang-java=\"`userData`\"\u003e`user_data`\u003c/span\u003e to pass base64-encoded binary data directly. Use this instead of \u003cspan pulumi-lang-nodejs=\"`userData`\" pulumi-lang-dotnet=\"`UserData`\" pulumi-lang-go=\"`userData`\" pulumi-lang-python=\"`user_data`\" pulumi-lang-yaml=\"`userData`\" pulumi-lang-java=\"`userData`\"\u003e`user_data`\u003c/span\u003e whenever the value is not a valid UTF-8 string. For example, gzip-encoded user data must be base64-encoded and passed via this argument to avoid corruption. Updates to this field will trigger a stop/start of the EC2 instance by default. If the \u003cspan pulumi-lang-nodejs=\"`userDataReplaceOnChange`\" pulumi-lang-dotnet=\"`UserDataReplaceOnChange`\" pulumi-lang-go=\"`userDataReplaceOnChange`\" pulumi-lang-python=\"`user_data_replace_on_change`\" pulumi-lang-yaml=\"`userDataReplaceOnChange`\" pulumi-lang-java=\"`userDataReplaceOnChange`\"\u003e`user_data_replace_on_change`\u003c/span\u003e is set then updates to this field will trigger a destroy and recreate of the EC2 instance.\n",
+          "type": "string"
+        },
+        "userDataReplaceOnChange": {
+          "description": "When used in combination with \u003cspan pulumi-lang-nodejs=\"`userData`\" pulumi-lang-dotnet=\"`UserData`\" pulumi-lang-go=\"`userData`\" pulumi-lang-python=\"`user_data`\" pulumi-lang-yaml=\"`userData`\" pulumi-lang-java=\"`userData`\"\u003e`user_data`\u003c/span\u003e or \u003cspan pulumi-lang-nodejs=\"`userDataBase64`\" pulumi-lang-dotnet=\"`UserDataBase64`\" pulumi-lang-go=\"`userDataBase64`\" pulumi-lang-python=\"`user_data_base64`\" pulumi-lang-yaml=\"`userDataBase64`\" pulumi-lang-java=\"`userDataBase64`\"\u003e`user_data_base64`\u003c/span\u003e will trigger a destroy and recreate of the EC2 instance when set to \u003cspan pulumi-lang-nodejs=\"`true`\" pulumi-lang-dotnet=\"`True`\" pulumi-lang-go=\"`true`\" pulumi-lang-python=\"`true`\" pulumi-lang-yaml=\"`true`\" pulumi-lang-java=\"`true`\"\u003e`true`\u003c/span\u003e. Defaults to \u003cspan pulumi-lang-nodejs=\"`false`\" pulumi-lang-dotnet=\"`False`\" pulumi-lang-go=\"`false`\" pulumi-lang-python=\"`false`\" pulumi-lang-yaml=\"`false`\" pulumi-lang-java=\"`false`\"\u003e`false`\u003c/span\u003e if not set.\n",
+          "type": "boolean"
+        },
+        "volumeTags": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "Map of tags to assign, at instance-creation time, to root and EBS volumes.\n\n\u003e **NOTE:** Do not use \u003cspan pulumi-lang-nodejs=\"`volumeTags`\" pulumi-lang-dotnet=\"`VolumeTags`\" pulumi-lang-go=\"`volumeTags`\" pulumi-lang-python=\"`volume_tags`\" pulumi-lang-yaml=\"`volumeTags`\" pulumi-lang-java=\"`volumeTags`\"\u003e`volume_tags`\u003c/span\u003e if you plan to manage block device tags outside the \u003cspan pulumi-lang-nodejs=\"`aws.ec2.Instance`\" pulumi-lang-dotnet=\"`aws.ec2.Instance`\" pulumi-lang-go=\"`ec2.Instance`\" pulumi-lang-python=\"`ec2.Instance`\" pulumi-lang-yaml=\"`aws.ec2.Instance`\" pulumi-lang-java=\"`aws.ec2.Instance`\"\u003e`aws.ec2.Instance`\u003c/span\u003e configuration, such as using \u003cspan pulumi-lang-nodejs=\"`tags`\" pulumi-lang-dotnet=\"`Tags`\" pulumi-lang-go=\"`tags`\" pulumi-lang-python=\"`tags`\" pulumi-lang-yaml=\"`tags`\" pulumi-lang-java=\"`tags`\"\u003e`tags`\u003c/span\u003e in an \u003cspan pulumi-lang-nodejs=\"`aws.ebs.Volume`\" pulumi-lang-dotnet=\"`aws.ebs.Volume`\" pulumi-lang-go=\"`ebs.Volume`\" pulumi-lang-python=\"`ebs.Volume`\" pulumi-lang-yaml=\"`aws.ebs.Volume`\" pulumi-lang-java=\"`aws.ebs.Volume`\"\u003e`aws.ebs.Volume`\u003c/span\u003e resource attached via \u003cspan pulumi-lang-nodejs=\"`aws.ec2.VolumeAttachment`\" pulumi-lang-dotnet=\"`aws.ec2.VolumeAttachment`\" pulumi-lang-go=\"`ec2.VolumeAttachment`\" pulumi-lang-python=\"`ec2.VolumeAttachment`\" pulumi-lang-yaml=\"`aws.ec2.VolumeAttachment`\" pulumi-lang-java=\"`aws.ec2.VolumeAttachment`\"\u003e`aws.ec2.VolumeAttachment`\u003c/span\u003e. Doing so will result in resource cycling and inconsistent behavior.\n",
+          "type": "object"
+        },
+        "vpcSecurityGroupIds": {
+          "description": "List of security group IDs to associate with.\n",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstancePatchMethod": {
+      "description": "How the instance is patched.",
+      "enum": [
+        {
+          "description": "Report only: Patch Manager scan plus an AL2023 release check, recorded as compliance. Installs nothing. Needs ssm.",
+          "value": "scan"
+        },
+        {
+          "description": "dnf upgrade --releasever=latest, reboot if needed, then the same scan. Needs ssm.",
+          "value": "inPlace"
+        },
+        {
+          "description": "Follow the newest AL2023 image: the next deploy after a release replaces the instance. Root volume contents are lost; keep data on storage.data.",
+          "value": "replace"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstancePatchReboot": {
+      "description": "Whether inPlace patching reboots.",
+      "enum": [
+        {
+          "description": "Reboot when AL2023 leaves its reboot hint, e.g. after a kernel update. Default.",
+          "value": "ifNeeded"
+        },
+        {
+          "description": "Never reboot; the hint stays for you.",
+          "value": "never"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstancePatchingArgs": {
+      "properties": {
+        "method": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchMethod",
+          "description": "How the instance is patched."
+        },
+        "reboot": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePatchReboot",
+          "description": "inPlace only. Default: ifNeeded."
+        },
+        "schedule": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When scan and inPlace run (a maintenance window). Required for them."
+        }
+      },
+      "required": [
+        "method"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstancePermission": {
+      "properties": {
+        "actions": {
+          "description": "IAM actions, e.g. [\"s3:GetObject\"].",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "effect": {
+          "$ref": "#/types/anvil:aws:Ec2InstancePermissionEffect",
+          "description": "Default: Allow."
+        },
+        "justification": {
+          "description": "Why a wildcard Allow (resource \"*\" or an action with \"*\") is needed. Required for those; shown in preview.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Appended to the resource ARN, e.g. \"/uploads/*\".",
+          "type": "string"
+        },
+        "resource": {
+          "$ref": "pulumi.json#/Any",
+          "description": "ARN the actions apply to. Accepts plain strings and Pulumi outputs."
+        }
+      },
+      "required": [
+        "actions",
+        "resource"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstancePermissionEffect": {
+      "description": "Whether the statement allows or denies.",
+      "enum": [
+        {
+          "description": "Allow the actions. Default.",
+          "value": "Allow"
+        },
+        {
+          "description": "Deny the actions, even if a grant allows them.",
+          "value": "Deny"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstanceRootVolumeArgs": {
+      "properties": {
+        "size": {
+          "description": "Size in GiB, at least the image's. Can grow, never shrink. Default: the image's size.",
+          "type": "integer"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceScalingArgs": {
+      "properties": {
+        "cpuTarget": {
+          "description": "Keep average CPU near this percentage by adding and removing boxes. Omit to keep the group at min.",
+          "type": "number"
+        },
+        "drain": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDrainArgs",
+          "description": "Give terminating boxes time to finish work."
+        },
+        "fallbackTypes": {
+          "description": "Instance types used, in order, when instanceType has no capacity. Same architecture as instanceType.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "max": {
+          "description": "The most boxes running.",
+          "type": "integer"
+        },
+        "maxLifetime": {
+          "description": "Replace every box at least this often, in days (1-365).",
+          "type": "integer"
+        },
+        "min": {
+          "description": "The fewest boxes running.",
+          "type": "integer"
+        },
+        "schedules": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScalingSchedulesArgs",
+          "description": "Start and stop the whole group on a schedule."
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceScalingSchedulesArgs": {
+      "properties": {
+        "start": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When the group starts (back to min)."
+        },
+        "stop": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceScheduleArgs",
+          "description": "When the group stops (zero boxes; they're terminated, not stopped)."
+        }
+      },
+      "required": [
+        "start",
+        "stop"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceScheduleArgs": {
+      "properties": {
+        "cron": {
+          "description": "AWS cron expression with six fields, e.g. \"0 3 ? * SUN *\".",
+          "type": "string"
+        },
+        "timezone": {
+          "description": "IANA timezone, e.g. \"Australia/Sydney\". Default: UTC.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "cron"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceSessionLoggingArgs": {
+      "properties": {
+        "bucketArn": {
+          "description": "S3 bucket sessions are logged to.",
+          "type": "string"
+        },
+        "kmsKeyArn": {
+          "description": "Key sessions (or their logs) are encrypted with.",
+          "type": "string"
+        },
+        "logGroupArn": {
+          "description": "CloudWatch Logs group sessions are logged to.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceSpotArgs": {
+      "properties": {
+        "enabled": {
+          "description": "Must be true.",
+          "type": "boolean"
+        },
+        "maxPrice": {
+          "description": "Cap on the hourly price in USD. AWS recommends leaving it unset: a low cap means more interruptions. Default: the on-demand price.",
+          "type": "number"
+        },
+        "onInterruption": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSpotInterruption",
+          "description": "What happens when AWS takes the capacity back. Single instances only. Default: stop."
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceSpotInterruption": {
+      "description": "What happens when AWS takes Spot capacity back.",
+      "enum": [
+        {
+          "description": "Stop: disks kept, memory lost; it starts again when capacity returns. Default.",
+          "value": "stop"
+        },
+        {
+          "description": "Save memory to the root volume, then stop; processes resume. Needs storage.root.size of at least memory plus the image. Changing it replaces the instance.",
+          "value": "hibernate"
+        }
+      ],
+      "type": "string"
+    },
+    "anvil:aws:Ec2InstanceSsmArgs": {
+      "properties": {
+        "enabled": {
+          "description": "Must be true. Who may connect is set on their own role: ssm:StartSession on this instance.",
+          "type": "boolean"
+        },
+        "sessionLogging": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceSessionLoggingArgs",
+          "description": "Lets the instance write session logs where the account's Session Manager preferences send them. Preview warns when the account logs sessions and this is missing."
+        }
+      },
+      "required": [
+        "enabled"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceStorageArgs": {
+      "properties": {
+        "backup": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceBackupArgs",
+          "description": "Back up the data volume (or the root volume without one) with AWS Backup. Can't be used with scaling."
+        },
+        "data": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceDataVolumeArgs",
+          "description": "A separate volume at /dev/sdf that survives the instance being replaced. Can't be used with scaling."
+        },
+        "root": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceRootVolumeArgs",
+          "description": "The root volume (always encrypted gp3, deleted with the instance)."
+        }
+      },
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceVpcArgs": {
+      "properties": {
+        "allowAllOutbound": {
+          "description": "Adds the rule AWS puts on a new security group (all traffic to 0.0.0.0/0). Off by default; logs a preview warning when on. App.defaults.vpc.allowAllOutbound sets it for every Anvil security group; an explicit value here wins.",
+          "type": "boolean"
+        },
+        "cidrs": {
+          "description": "Scoped outbound destinations, one rule per port per range. A public range needs NAT.",
+          "items": {
+            "$ref": "#/types/anvil:aws:Ec2InstanceVpcCidrArgs"
+          },
+          "type": "array"
+        },
+        "hasNat": {
+          "description": "Whether the VPC routes private subnets through NAT. Comes from vpc.network; nat needs it.",
+          "type": "boolean"
+        },
+        "nat": {
+          "$ref": "#/types/anvil:aws:Ec2InstanceNatArgs",
+          "description": "Opens outbound traffic to the internet through the VPC's NAT."
+        },
+        "natPublicIps": {
+          "$ref": "pulumi.json#/Any",
+          "description": "Public IPs NAT traffic leaves from. Comes from vpc.network; credential pinning allows them."
+        },
+        "privateSubnetIds": {
+          "$ref": "pulumi.json#/Any",
+          "description": "The subnets the instance may go in. One instance goes in one of them, picked by a hash of its name and kept after creation; a group uses all of them. Comes from vpc.network. Ignored when subnetId is set."
+        },
+        "subnetId": {
+          "description": "Places the instance in this subnet explicitly. Changing it moves the instance, which replaces it.",
+          "type": "string"
+        },
+        "vpcId": {
+          "$ref": "pulumi.json#/Any",
+          "description": "The ID of the VPC. Accepts Output\u003cstring\u003e; comes from vpc.network."
+        }
+      },
+      "required": [
+        "vpcId"
+      ],
+      "type": "object"
+    },
+    "anvil:aws:Ec2InstanceVpcCidrArgs": {
+      "properties": {
+        "ports": {
+          "description": "TCP ports to allow. Required - be explicit.",
+          "items": {
+            "type": "integer"
+          },
+          "type": "array"
+        },
+        "range": {
+          "description": "IPv4 CIDR block, e.g. 10.0.0.0/8",
+          "type": "string"
+        }
+      },
+      "required": [
+        "range",
+        "ports"
+      ],
+      "type": "object"
+    },
     "anvil:aws:EventArchiveOverrides": {
       "description": "Direct overrides for the underlying aws.cloudwatch.EventArchive resource. Use retentionDays to change the default 7 day retention.",
       "type": "object"
@@ -5370,5 +6418,5 @@
       "type": "object"
     }
   },
-  "version": "0.1.31"
+  "version": "0.1.32"
 }

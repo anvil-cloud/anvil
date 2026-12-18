@@ -35,7 +35,7 @@ func targetGenGoSDK() {
 	// freshly generated package.
 	copyDir("sdk/overlays/go", "sdk/go/anvil")
 
-	must(copyFile("docs/go/README.md", "sdk/go/anvil/README.md"))
+	must(copyFile("docs/sdk/go/README.md", "sdk/go/anvil/README.md"))
 
 	run("sdk/go/anvil", env("GOWORK", "off"), "go", "mod", "tidy")
 }

@@ -1,6 +1,6 @@
 // What every guardrail rule file exports. Each rule is one or more SCP
 // statements (one Sid per statement) plus where it's attached and a line
-// for preview. Design: docs/design/org/06-guardrails.md.
+// for preview. Design: contributing/design/org/06-guardrails.md.
 
 /** Where a rule's policy is attached. */
 export type RuleTarget = 'root' | 'suspended' | 'emergency';

@@ -18,7 +18,7 @@ import (
 
 // Web Function origin: the server half of a WebFunction (and, later, of
 // framework sites on Web Functions). Design and spike results:
-// docs/design/web-function.md (§3.2, §9a).
+// contributing/design/web-function/design.md (§3.2, §9a).
 
 const (
 	// WebFunctionRuntime is the only runtime Web Functions offer (arm64).

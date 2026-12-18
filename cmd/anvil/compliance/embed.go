@@ -1,6 +1,6 @@
 // Package compliance manages Anvil's Prowler-based compliance scanning: the
 // shared per-account layer (results bucket, roles, CodeBuild project, schedule
-// group) and starting scans. See docs/design/compliance-scanning.md.
+// group) and starting scans. See contributing/design/compliance-scanning/design.md.
 package compliance
 
 import (

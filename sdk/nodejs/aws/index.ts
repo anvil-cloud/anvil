@@ -5,6 +5,11 @@ import * as pulumi from "@pulumi/pulumi";
 import * as utilities from "../utilities";
 
 // Export members:
+export { AutoScalingGroupArgs } from "./autoScalingGroup";
+export type AutoScalingGroup = import("./autoScalingGroup").AutoScalingGroup;
+export const AutoScalingGroup: typeof import("./autoScalingGroup").AutoScalingGroup = null as any;
+utilities.lazyLoad(exports, ["AutoScalingGroup"], () => require("./autoScalingGroup"));
+
 export { BucketArgs } from "./bucket";
 export type Bucket = import("./bucket").Bucket;
 export const Bucket: typeof import("./bucket").Bucket = null as any;
@@ -39,6 +44,11 @@ export { DynamoDBArgs } from "./dynamoDB";
 export type DynamoDB = import("./dynamoDB").DynamoDB;
 export const DynamoDB: typeof import("./dynamoDB").DynamoDB = null as any;
 utilities.lazyLoad(exports, ["DynamoDB"], () => require("./dynamoDB"));
+
+export { Ec2InstanceArgs } from "./ec2Instance";
+export type Ec2Instance = import("./ec2Instance").Ec2Instance;
+export const Ec2Instance: typeof import("./ec2Instance").Ec2Instance = null as any;
+utilities.lazyLoad(exports, ["Ec2Instance"], () => require("./ec2Instance"));
 
 export { EventBusArgs } from "./eventBus";
 export type EventBus = import("./eventBus").EventBus;
@@ -113,6 +123,8 @@ const _module = {
     version: utilities.getVersion(),
     construct: (name: string, type: string, urn: string): pulumi.Resource => {
         switch (type) {
+            case "anvil:aws:AutoScalingGroup":
+                return new AutoScalingGroup(name, <any>undefined, { urn })
             case "anvil:aws:Bucket":
                 return new Bucket(name, <any>undefined, { urn })
             case "anvil:aws:CognitoAuth":
@@ -127,6 +139,8 @@ const _module = {
                 return new DSQLConnect(name, <any>undefined, { urn })
             case "anvil:aws:DynamoDB":
                 return new DynamoDB(name, <any>undefined, { urn })
+            case "anvil:aws:Ec2Instance":
+                return new Ec2Instance(name, <any>undefined, { urn })
             case "anvil:aws:EventBus":
                 return new EventBus(name, <any>undefined, { urn })
             case "anvil:aws:HttpApi":

@@ -23,7 +23,7 @@ func targetBuildSDK() {
 	targetGenNodejs()
 	run("sdk/nodejs", nil, "npm", "install")
 	run("sdk/nodejs", nil, "npm", "run", "build")
-	must(copyFile("docs/nodejs/README.md", "sdk/nodejs/README.md"))
+	must(copyFile("docs/sdk/nodejs/README.md", "sdk/nodejs/README.md"))
 }
 
 func targetGenPythonSDK() {
@@ -44,7 +44,7 @@ func targetGenPythonSDK() {
 
 func targetBuildPythonSDK() {
 	targetGenPythonSDK()
-	must(copyFile("docs/python/README.md", "sdk/python/README.md"))
+	must(copyFile("docs/sdk/python/README.md", "sdk/python/README.md"))
 	run(".", nil, "python3", "-m", "venv", "sdk/python/.venv")
 	run(".", nil, "sdk/python/.venv/bin/pip", "install", "build", "twine")
 	run("sdk/python", nil, ".venv/bin/python", "-m", "build")

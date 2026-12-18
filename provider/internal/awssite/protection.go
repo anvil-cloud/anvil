@@ -5,7 +5,7 @@ import "fmt"
 // Protection modes for a site's server Lambda Function URL.
 //
 // The design, and every user-facing message, is recorded in
-// docs/design/site-protection.md. Keep its "Messages Anvil emits" table in sync
+// contributing/design/site-protection/design.md. Keep its "Messages Anvil emits" table in sync
 // with the message text here.
 const (
 	// ProtectionNone leaves the Function URL public (AuthType NONE). Anyone who
@@ -84,7 +84,7 @@ func ResolveProtection(mode string, hasWAF, hasOriginProtection bool) (Protectio
 }
 
 // ResolveWebFunctionProtection returns the effective protection mode for a
-// WebFunction (docs/design/web-function.md, D1). Only "none" and "oac" exist:
+// WebFunction (contributing/design/web-function/design.md, D1). Only "none" and "oac" exist:
 // Lambda@Edge can't run on a Web Function origin, and none is needed, since
 // CloudFront signs request bodies as UNSIGNED-PAYLOAD. The default is "oac".
 // An explicit "none" while a WAF or origin protection is on is allowed, with

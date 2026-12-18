@@ -10,7 +10,7 @@ import (
 	"github.com/evanw/esbuild/pkg/api"
 )
 
-// Web server bundling for WebFunction (docs/design/web-function.md, D4).
+// Web server bundling for WebFunction (contributing/design/web-function/design.md, D4).
 // Lambda's Bundle is left as it is; this is the long-running server variant.
 
 // Web server output formats.

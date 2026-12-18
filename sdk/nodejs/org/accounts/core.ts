@@ -1,6 +1,6 @@
 // Core accounts: the three accounts Org uses for its own org-wide jobs,
 // known by their names. `anvil org init` writes all three in Security.
-// Design: docs/design/org/05-accounts.md (Core accounts).
+// Design: contributing/design/org/05-accounts.md (Core accounts).
 import type { PlannedAccount } from './plan';
 
 export type CoreAccount = 'emergency' | 'logArchive' | 'audit';

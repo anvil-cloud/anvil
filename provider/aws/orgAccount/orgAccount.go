@@ -6,7 +6,7 @@
 // Accounts are permanent, so nothing here ever closes or removes one. Deleting
 // the resource moves the account to Suspended, tags it
 // anvil:lifecycle=suspended and releases it; the user closes it in the
-// console. Design: docs/design/org/05-accounts.md.
+// console. Design: contributing/design/org/05-accounts.md.
 package orgAccount
 
 import (

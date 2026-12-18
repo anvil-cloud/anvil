@@ -2,7 +2,7 @@ package cmd
 
 // Account changes for anvil org preview/deploy: accounts Org will create or
 // suspend, the hard stop before creating any, and the account quota.
-// Design: docs/design/org/05-accounts.md (Confirming account creation,
+// Design: contributing/design/org/05-accounts.md (Confirming account creation,
 // Account quota, Removing an account).
 
 import (
