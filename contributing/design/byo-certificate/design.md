@@ -1,7 +1,7 @@
 # Bring your own certificate
 
-**Status:** Built, unit tested and previewed on AWS. Not yet deployed; see
-[`testing.md`](testing.md).
+**Status:** Built and tested on AWS, except restricted roles, Cloudflare and a
+second account; see [`testing.md`](testing.md).
 **Author:** Damien Pace · **PR:** [#175](https://github.com/anvil-cloud/anvil/pull/175)
 **Builds on:** [Site domains and DNS](../site-domains/design.md)
 
@@ -261,8 +261,8 @@ in a warning at preview and deploy.
 
 **How:** before the deploy, the CLI marks the records "retain on delete" in
 Pulumi's state. Pulumi then drops them without calling the DNS provider, so the
-switch needs no DNS access. Checked offline with invalid credentials; still to
-prove on real Route53 and Cloudflare records.
+switch needs no DNS access. Checked offline with invalid credentials, and on
+real Route53 records. Still to prove on Cloudflare.
 
 The Cloudflare rule from `originProtection` is kept with them. Without it, a site
 that only accepts requests carrying the secret header would answer 403.

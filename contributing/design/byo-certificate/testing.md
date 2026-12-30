@@ -6,12 +6,15 @@ Design: [`design.md`](design.md). How to test:
 **Date:** 2026-12-30
 **Branch:** `feat/byo-certificate`
 **Region:** ap-southeast-2 (certificates in us-east-1)
-**Test app:** `~/Desktop/testForwardRef` (TypeScript): a `Certificate` and a
-SvelteKit site
+**Test app:** five small TypeScript apps, one stage each: certificates, a site, a
+"live" site, an `addOnly` site and an HTTP API, on a Route53 domain (shown here as
+`example.com`)
 
-> **Not deployed to AWS yet.** This covers previews on a real account, runs
-> against a fake local AWS, one offline run, and unit tests. The deploy phases
-> in the design doc are still to do (section 6).
+> **Deployed to AWS and destroyed.** The main path, the live-site switch and
+> destroy all pass. Still to do: deploying with restricted IAM roles, Cloudflare,
+> and a second AWS account (section 6).
+
+Everything below was run against real AWS unless marked otherwise.
 
 Legend: ✅ pass · ⚠️ fixed, not verified by a deploy · ⏭ not run
 
@@ -19,29 +22,64 @@ Legend: ✅ pass · ⚠️ fixed, not verified by a deploy · ⏭ not run
 
 ## 1. Scope
 
-- picking a certificate for the account, and refusing a wrong one
-- which resources and DNS records a preview plans
-- moving a live site to its own certificate without touching DNS (offline)
+- creating certificates, and using them on a site and an API
+- refusing a wrong certificate
+- moving a live site between certificates without downtime
+- what destroy keeps
 
 ## 2. How it was run
 
 | Round | What | Where |
 |---|---|---|
-| 1 | Previews with good, wrong and unreadable certificates | Real provider, fake local AWS |
-| 2 | A live site switched to `certificateArn` | Local Pulumi stack, invalid credentials |
-| 3 | Previews of the test app | Real AWS account, local state |
-| 4 | Round 3 again, after the code was split into one file per job | Real AWS account, local state |
+| 1 | Good, wrong and unreadable certificates; a live-site switch | Fake local AWS; offline |
+| 2 | Previews, before and after the code was split into one file per job | Real AWS |
+| 3 | Deploys, changes and destroys, as an administrator | Real AWS, Pulumi state kept locally |
 
 ## 3. Results
 
-### Previews on a real account
+### Phase 1 — Baseline
 
 | Case | Expected | Result | Evidence |
 |---|---|---|---|
-| `Certificate` on Route53, and a site using its `arn` | Finds the zone; plans one validation record and none for the site | ✅ | `ValidationRecord` is the only DNS resource planned |
-| Site with a real certificate for another domain | Fails, naming the address | ✅ | `certificateArn.nonprod doesn't cover app.<stage>.<domain>; it covers <other domain>` |
-| Account afterwards | Nothing created | ✅ | After round 3: no new state bucket, certificate or DNS record |
-| Same plan after the file split | No change | ✅ | Same resources; only SvelteKit's hashed file names differ |
+| `Certificate` with three names, one a wildcard | One certificate in us-east-1, issued | ✅ | `ISSUED` in 45 s |
+| `Certificate` with `region: 'ap-southeast-2'` | Issued there | ✅ | `ISSUED` |
+| Two certificates for one name, in different apps | Share one validation record | ✅ | Both `ISSUED`, one record |
+| `SvelteKitSite` with `certificateArn`, no `dns` | No certificate or DNS record created | ✅ | None in the zone after the deploy |
+| Add the CNAME to `cloudFrontDomain` by hand | Site answers over HTTPS | ✅ | `200`, valid certificate |
+| `certificateArn` and `dns.route53.addOnly` together | Only the site's A and AAAA records are added | ✅ | `200` over HTTPS |
+| `HttpApi` with its own certificate and `dns: false` | `apiGatewayDomainTarget` is set; the API answers once DNS points at it | ✅ | `200` over HTTPS |
+| Redeploy, no changes | No diff | ✅ | `Certificate`, `HttpApi`: no changes. Sites: only SvelteKit's rebuilt files |
+
+### Phase 2 — Refused certificates (preview)
+
+| Case | Expected | Result | Message shown |
+|---|---|---|---|
+| Certificate in another region | Fails | ✅ | `is in ap-southeast-2, but CloudFront only uses certificates from us-east-1` |
+| 🔒 Only another account's ARN | Fails | ✅ | `has no certificate for account …` |
+| 🔒 Empty list | Fails; nothing issued | ✅ | `has no certificate for account …` |
+| Two for this account | Fails | ✅ | `has two certificates for account …; keep one` |
+| Doesn't cover the address | Fails | ✅ | `doesn't cover app.<stage>.example.com; it covers …` |
+| `HttpApi` certificate in another region | Fails | ✅ | `the API is in ap-southeast-2 and needs a certificate from there` |
+
+### Phase 3 — Changes on a live site
+
+The sites were requested about every 1.7 s throughout: 503 requests, none failed.
+
+| Case | Expected | Result | Evidence |
+|---|---|---|---|
+| Anvil's certificate to `certificateArn` | Site stays up; records kept and listed; old certificate deleted | ✅ | New certificate served; the three records still there |
+| Change `domains` on a certificate in use | New ARN; old one keeps serving; both named | ✅ | Both `ISSUED`; warning gives both ARNs |
+| Swap the new ARN into the site | Site stays up | ✅ | Old certificate no longer in use |
+| Move back to an Anvil certificate | Refused, as the kept records exist | ✅ | `already exists, and Anvil doesn't overwrite it`; site stays up |
+
+### Phase 4 — Destroy
+
+| Case | Expected | Result | Evidence |
+|---|---|---|---|
+| Destroy `Certificate` while sites use it | Certificates and records kept and listed; sites stay up | ✅ | Still in ACM; no failed requests |
+| Destroy the `addOnly` site | Its records stay and are listed | ✅ | A and AAAA still in Route53 |
+| Destroy a site using `certificateArn` | Certificate untouched | ✅ | Still in ACM |
+| Destroy the `HttpApi` | Certificate untouched | ✅ | Still in ACM |
 
 ### Refused certificates (fake local AWS)
 
@@ -69,28 +107,33 @@ Legend: ✅ pass · ⚠️ fixed, not verified by a deploy · ⏭ not run
 
 ## 5. Known issues and gaps
 
-- A refused certificate prints a clear message, then a long Node stack trace.
+- With `--verbose`, records and certificates that are kept show as "deleted" in
+  the list. The warning under it is right.
+- Moving back to an Anvil certificate is only refused near the end of the deploy,
+  after CloudFront has switched. The site stays up.
+- Changing `domains` names the old certificate once. A later destroy lists only
+  the current one.
+- A failed deploy prints a clear message, then a long Node stack trace.
 - A certificate created in the same deploy has no ARN at preview, so it's checked
   during the deploy, before CloudFront is created.
+- Destroying a site leaves its Lambda's log group. Not part of this change.
 - `HttpApi` looks up the Route53 zone by the full domain, so automatic DNS looks
   broken without `zoneId`. It was like this before; read from the code, not
   tested.
 
 ## 6. Not tested
 
-Everything that needs a deploy. The cases are in the
-[design doc](design.md#testing).
-
-| What | Why it matters |
+| What | Why |
 |---|---|
-| ⏭ Certificate issued, attached to CloudFront, site answers over HTTPS | The main path |
-| ⏭ CloudFront refusing another account's certificate | The account check assumes it |
-| ⏭ Live-site switch on real Route53 and Cloudflare records | Must not cause downtime |
-| ⏭ 🔒 Roles denied Route53 and `RequestCertificate`, checked in CloudTrail | The point of the feature |
-| ⏭ 🔒 `addOnly` with the documented policy | The policy hasn't been used against Route53 |
-| ⏭ Changing `domains`, and destroying a certificate | Should keep the old certificate and list it |
-| ⏭ Cloudflare; `roleArn` for DNS in another account | Unit tests only, or none |
-| ⏭ `HttpApi` and `CognitoUserPool` checks | Unit tests only |
+| ⏭ 🔒 Roles denied Route53 and `RequestCertificate` | Needs test IAM roles. Every deploy here ran as an administrator |
+| ⏭ 🔒 `addOnly` with the documented CREATE-only policy | Same |
+| ⏭ 🔒 CloudTrail showing no Route53 calls during the switch | An organisation policy blocks reading it. The offline run shows it |
+| ⏭ CloudFront refusing another account's certificate | Needs a second account. The account check assumes it |
+| ⏭ `roleArn` for DNS in another account | Needs a second account |
+| ⏭ Cloudflare | Needs a token and a Cloudflare zone |
+| ⏭ `WebFunction` deploy | Unit tests only; shares the site code tested here |
+| ⏭ `CognitoUserPool` | Unit tests only |
+| ⏭ Prod stages: apex and `www` | Unit tests only |
 
 ## 7. Unit tests
 
@@ -106,4 +149,7 @@ Everything that needs a deploy. The cases are in the
 
 ## 8. Cleanup
 
-Nothing to clean up: nothing was created on AWS.
+Everything destroyed: yes. The certificates, DNS records and log groups that
+destroy leaves behind were deleted by hand, and the account's buckets,
+certificates, records, distributions, functions, roles and log groups match a list
+taken before the tests.
