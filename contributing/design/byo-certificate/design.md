@@ -2,7 +2,7 @@
 
 **Status:** Built, unit tested and previewed on AWS. Not yet deployed; see
 [`testing.md`](testing.md).
-**Author:** Damien Pace · **PR:** —
+**Author:** Damien Pace · **PR:** [#175](https://github.com/anvil-cloud/anvil/pull/175)
 **Builds on:** [Site domains and DNS](../site-domains/design.md)
 
 ---
