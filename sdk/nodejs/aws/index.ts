@@ -15,6 +15,11 @@ export type Bucket = import("./bucket").Bucket;
 export const Bucket: typeof import("./bucket").Bucket = null as any;
 utilities.lazyLoad(exports, ["Bucket"], () => require("./bucket"));
 
+export { CertificateArgs } from "./certificate";
+export type Certificate = import("./certificate").Certificate;
+export const Certificate: typeof import("./certificate").Certificate = null as any;
+utilities.lazyLoad(exports, ["Certificate"], () => require("./certificate"));
+
 export { CognitoAuthArgs } from "./cognitoAuth";
 export type CognitoAuth = import("./cognitoAuth").CognitoAuth;
 export const CognitoAuth: typeof import("./cognitoAuth").CognitoAuth = null as any;
@@ -127,6 +132,8 @@ const _module = {
                 return new AutoScalingGroup(name, <any>undefined, { urn })
             case "anvil:aws:Bucket":
                 return new Bucket(name, <any>undefined, { urn })
+            case "anvil:aws:Certificate":
+                return new Certificate(name, <any>undefined, { urn })
             case "anvil:aws:CognitoAuth":
                 return new CognitoAuth(name, <any>undefined, { urn })
             case "anvil:aws:CognitoUserPool":

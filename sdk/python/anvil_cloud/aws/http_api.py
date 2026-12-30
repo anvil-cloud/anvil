@@ -200,6 +200,7 @@ class HttpApi(pulumi.ComponentResource):
             __props__.__dict__["routes"] = routes
             __props__.__dict__["throttling"] = throttling
             __props__.__dict__["api_endpoint"] = None
+            __props__.__dict__["api_gateway_domain_target"] = None
             __props__.__dict__["api_id"] = None
             __props__.__dict__["cert_validation_cname"] = None
             __props__.__dict__["url"] = None
@@ -217,6 +218,14 @@ class HttpApi(pulumi.ComponentResource):
         The default execute-api endpoint URL. Empty string when a custom domain is set and the execute-api endpoint is disabled.
         """
         return pulumi.get(self, "api_endpoint")
+
+    @_builtins.property
+    @pulumi.getter(name="apiGatewayDomainTarget")
+    def api_gateway_domain_target(self) -> pulumi.Output[_builtins.str]:
+        """
+        The name to point the custom domain's DNS at when domain.dns is false. Empty without a domain.
+        """
+        return pulumi.get(self, "api_gateway_domain_target")
 
     @_builtins.property
     @pulumi.getter(name="apiId")

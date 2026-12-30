@@ -55,6 +55,13 @@ type WebFunctionArgs struct {
 	// the DNS records in Route53 or Cloudflare (see dns).
 	Domain string `pulumi:"domain,optional"`
 
+	// CertificateArn uses certificates you already have instead of issuing one:
+	// a list of ACM certificate ARNs for prod stages and one for the rest.
+	// Anvil picks the one in the account being deployed to. Without a provider
+	// in dns, Anvil then doesn't touch your DNS: point the domain at the
+	// cloudFrontDomain output yourself.
+	CertificateArn *sites.SiteCertificateArgs `pulumi:"certificateArn,optional"`
+
 	// Dns controls where the domain's DNS records are created: set one of
 	// route53, cloudflare or manual. Default: Route53 when a matching hosted
 	// zone is found, otherwise manual.
@@ -131,6 +138,10 @@ type WebFunction struct {
 	RoleArn pulumi.StringOutput `pulumi:"roleArn" schema:"required"`
 	// CloudFrontDistributionID is the distribution's ID.
 	CloudFrontDistributionID pulumi.StringOutput `pulumi:"cloudFrontDistributionId" schema:"required"`
+	// CloudFrontDomain is the distribution's own domain, e.g.
+	// "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil
+	// doesn't manage the records.
+	CloudFrontDomain pulumi.StringOutput `pulumi:"cloudFrontDomain" schema:"required"`
 	// DNSRecords lists the DNS records for the domain (to add yourself under
 	// manual DNS).
 	DNSRecords pulumi.StringOutput `pulumi:"dnsRecords" schema:"required"`

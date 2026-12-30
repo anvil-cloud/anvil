@@ -23,6 +23,7 @@ class WebFunctionArgs:
     def __init__(__self__, *,
                  entry: pulumi.Input[_builtins.str],
                  boot_check: Optional[pulumi.Input[_builtins.bool]] = None,
+                 certificate_arn: Optional[pulumi.Input['SiteCertificateArgs']] = None,
                  dns: Optional[pulumi.Input['SiteDnsArgs']] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
                  environment: Optional[pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]]] = None,
@@ -43,6 +44,7 @@ class WebFunctionArgs:
 
         :param pulumi.Input[_builtins.str] entry: Entry is the server's source file without an extension, relative to the project root, e.g. "services/api/server" for services/api/server.ts. The server must listen on PORT (set for you; see portPrelude) within 10 seconds.
         :param pulumi.Input[_builtins.bool] boot_check: BootCheck starts the built server locally before upload, and fails the deploy if it doesn't listen within 10 s; Lambda would otherwise route all traffic to a server that crashes on startup. Your shell's environment is used, not environment. Turn it off for servers that can't start outside AWS. Default: true.
+        :param pulumi.Input['SiteCertificateArgs'] certificate_arn: CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
         :param pulumi.Input['SiteDnsArgs'] dns: Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
         :param pulumi.Input[_builtins.str] domain: Domain is the hostname on prod stages, e.g. "api.example.com". Other stages insert the stage name just above the zone: "api.<stage>.example.com". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
         :param pulumi.Input[Mapping[str, pulumi.Input[_builtins.str]]] environment: Environment variables for the server at runtime. Values accept plain strings and Outputs (e.g. table.name). 32 KB in total; names starting with AWS_ are reserved. Put secrets in Secrets Manager or SSM.
@@ -62,6 +64,8 @@ class WebFunctionArgs:
         pulumi.set(__self__, "entry", entry)
         if boot_check is not None:
             pulumi.set(__self__, "boot_check", boot_check)
+        if certificate_arn is not None:
+            pulumi.set(__self__, "certificate_arn", certificate_arn)
         if dns is not None:
             pulumi.set(__self__, "dns", dns)
         if domain is not None:
@@ -116,6 +120,18 @@ class WebFunctionArgs:
     @boot_check.setter
     def boot_check(self, value: Optional[pulumi.Input[_builtins.bool]]):
         pulumi.set(self, "boot_check", value)
+
+    @_builtins.property
+    @pulumi.getter(name="certificateArn")
+    def certificate_arn(self) -> Optional[pulumi.Input['SiteCertificateArgs']]:
+        """
+        CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+        """
+        return pulumi.get(self, "certificate_arn")
+
+    @certificate_arn.setter
+    def certificate_arn(self, value: Optional[pulumi.Input['SiteCertificateArgs']]):
+        pulumi.set(self, "certificate_arn", value)
 
     @_builtins.property
     @pulumi.getter
@@ -305,6 +321,7 @@ class WebFunction(pulumi.ComponentResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  boot_check: Optional[pulumi.Input[_builtins.bool]] = None,
+                 certificate_arn: Optional[pulumi.Input[Union['SiteCertificateArgs', 'SiteCertificateArgsDict']]] = None,
                  dns: Optional[pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']]] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
                  entry: Optional[pulumi.Input[_builtins.str]] = None,
@@ -329,6 +346,7 @@ class WebFunction(pulumi.ComponentResource):
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
         :param pulumi.Input[_builtins.bool] boot_check: BootCheck starts the built server locally before upload, and fails the deploy if it doesn't listen within 10 s; Lambda would otherwise route all traffic to a server that crashes on startup. Your shell's environment is used, not environment. Turn it off for servers that can't start outside AWS. Default: true.
+        :param pulumi.Input[Union['SiteCertificateArgs', 'SiteCertificateArgsDict']] certificate_arn: CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
         :param pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']] dns: Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
         :param pulumi.Input[_builtins.str] domain: Domain is the hostname on prod stages, e.g. "api.example.com". Other stages insert the stage name just above the zone: "api.<stage>.example.com". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
         :param pulumi.Input[_builtins.str] entry: Entry is the server's source file without an extension, relative to the project root, e.g. "services/api/server" for services/api/server.ts. The server must listen on PORT (set for you; see portPrelude) within 10 seconds.
@@ -372,6 +390,7 @@ class WebFunction(pulumi.ComponentResource):
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
                  boot_check: Optional[pulumi.Input[_builtins.bool]] = None,
+                 certificate_arn: Optional[pulumi.Input[Union['SiteCertificateArgs', 'SiteCertificateArgsDict']]] = None,
                  dns: Optional[pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']]] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
                  entry: Optional[pulumi.Input[_builtins.str]] = None,
@@ -400,6 +419,7 @@ class WebFunction(pulumi.ComponentResource):
             __props__ = WebFunctionArgs.__new__(WebFunctionArgs)
 
             __props__.__dict__["boot_check"] = boot_check
+            __props__.__dict__["certificate_arn"] = certificate_arn
             __props__.__dict__["dns"] = dns
             __props__.__dict__["domain"] = domain
             if entry is None and not opts.urn:
@@ -419,6 +439,7 @@ class WebFunction(pulumi.ComponentResource):
             __props__.__dict__["timeout"] = timeout
             __props__.__dict__["waf"] = waf
             __props__.__dict__["cloud_front_distribution_id"] = None
+            __props__.__dict__["cloud_front_domain"] = None
             __props__.__dict__["dns_records"] = None
             __props__.__dict__["endpoint_url"] = None
             __props__.__dict__["function_arn"] = None
@@ -440,6 +461,14 @@ class WebFunction(pulumi.ComponentResource):
         CloudFrontDistributionID is the distribution's ID.
         """
         return pulumi.get(self, "cloud_front_distribution_id")
+
+    @_builtins.property
+    @pulumi.getter(name="cloudFrontDomain")
+    def cloud_front_domain(self) -> pulumi.Output[_builtins.str]:
+        """
+        CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+        """
+        return pulumi.get(self, "cloud_front_domain")
 
     @_builtins.property
     @pulumi.getter(name="dnsRecords")

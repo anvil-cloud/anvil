@@ -21,6 +21,7 @@ __all__ = ['SvelteKitSiteArgs', 'SvelteKitSite']
 @pulumi.input_type
 class SvelteKitSiteArgs:
     def __init__(__self__, *,
+                 certificate_arn: Optional[pulumi.Input['SiteCertificateArgs']] = None,
                  compute: Optional[pulumi.Input['SvelteKitSiteCompute']] = None,
                  dns: Optional[pulumi.Input['SiteDnsArgs']] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
@@ -36,6 +37,7 @@ class SvelteKitSiteArgs:
         """
         The set of arguments for constructing a SvelteKitSite resource.
 
+        :param pulumi.Input['SiteCertificateArgs'] certificate_arn: CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
         :param pulumi.Input['SvelteKitSiteCompute'] compute: Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
         :param pulumi.Input['SiteDnsArgs'] dns: Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
         :param pulumi.Input[_builtins.str] domain: Domain is the site's hostname on prod stages, e.g. "youlosei.win" or "www.youlosei.win". Other stages insert the stage name just above the zone: "<stage>.youlosei.win" or "www.<stage>.youlosei.win". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
@@ -47,6 +49,8 @@ class SvelteKitSiteArgs:
         :param pulumi.Input['SiteWafArgs'] waf: Waf attaches a WAF WebACL to the site's CloudFront distribution. Protection defaults to "edge-oac" while it's attached.
         :param pulumi.Input[_builtins.bool] www_redirect: WwwRedirect pairs the zone's apex and www names on prod stages: the name in domain is served and the other one 301-redirects to it ("youlosei.win" also answers on "www.youlosei.win", and the other way round). Only for apex or www domains; other stages have no pair. Default: true.
         """
+        if certificate_arn is not None:
+            pulumi.set(__self__, "certificate_arn", certificate_arn)
         if compute is not None:
             pulumi.set(__self__, "compute", compute)
         if dns is not None:
@@ -71,6 +75,18 @@ class SvelteKitSiteArgs:
             pulumi.set(__self__, "waf", waf)
         if www_redirect is not None:
             pulumi.set(__self__, "www_redirect", www_redirect)
+
+    @_builtins.property
+    @pulumi.getter(name="certificateArn")
+    def certificate_arn(self) -> Optional[pulumi.Input['SiteCertificateArgs']]:
+        """
+        CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+        """
+        return pulumi.get(self, "certificate_arn")
+
+    @certificate_arn.setter
+    def certificate_arn(self, value: Optional[pulumi.Input['SiteCertificateArgs']]):
+        pulumi.set(self, "certificate_arn", value)
 
     @_builtins.property
     @pulumi.getter
@@ -217,6 +233,7 @@ class SvelteKitSite(pulumi.ComponentResource):
     def __init__(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
+                 certificate_arn: Optional[pulumi.Input[Union['SiteCertificateArgs', 'SiteCertificateArgsDict']]] = None,
                  compute: Optional[pulumi.Input['SvelteKitSiteCompute']] = None,
                  dns: Optional[pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']]] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
@@ -235,6 +252,7 @@ class SvelteKitSite(pulumi.ComponentResource):
 
         :param str resource_name: The name of the resource.
         :param pulumi.ResourceOptions opts: Options for the resource.
+        :param pulumi.Input[Union['SiteCertificateArgs', 'SiteCertificateArgsDict']] certificate_arn: CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
         :param pulumi.Input['SvelteKitSiteCompute'] compute: Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
         :param pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']] dns: Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
         :param pulumi.Input[_builtins.str] domain: Domain is the site's hostname on prod stages, e.g. "youlosei.win" or "www.youlosei.win". Other stages insert the stage name just above the zone: "<stage>.youlosei.win" or "www.<stage>.youlosei.win". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
@@ -270,6 +288,7 @@ class SvelteKitSite(pulumi.ComponentResource):
     def _internal_init(__self__,
                  resource_name: str,
                  opts: Optional[pulumi.ResourceOptions] = None,
+                 certificate_arn: Optional[pulumi.Input[Union['SiteCertificateArgs', 'SiteCertificateArgsDict']]] = None,
                  compute: Optional[pulumi.Input['SvelteKitSiteCompute']] = None,
                  dns: Optional[pulumi.Input[Union['SiteDnsArgs', 'SiteDnsArgsDict']]] = None,
                  domain: Optional[pulumi.Input[_builtins.str]] = None,
@@ -293,6 +312,7 @@ class SvelteKitSite(pulumi.ComponentResource):
                 raise TypeError('__props__ is only valid when passed in combination with a valid opts.id to get an existing resource')
             __props__ = SvelteKitSiteArgs.__new__(SvelteKitSiteArgs)
 
+            __props__.__dict__["certificate_arn"] = certificate_arn
             __props__.__dict__["compute"] = compute
             __props__.__dict__["dns"] = dns
             __props__.__dict__["domain"] = domain
@@ -307,6 +327,7 @@ class SvelteKitSite(pulumi.ComponentResource):
             __props__.__dict__["www_redirect"] = www_redirect
             __props__.__dict__["bucket_name"] = None
             __props__.__dict__["cloud_front_distribution_id"] = None
+            __props__.__dict__["cloud_front_domain"] = None
             __props__.__dict__["dns_records"] = None
             __props__.__dict__["function_name"] = None
             __props__.__dict__["origin_secret"] = None
@@ -328,6 +349,14 @@ class SvelteKitSite(pulumi.ComponentResource):
     @pulumi.getter(name="cloudFrontDistributionId")
     def cloud_front_distribution_id(self) -> pulumi.Output[Optional[_builtins.str]]:
         return pulumi.get(self, "cloud_front_distribution_id")
+
+    @_builtins.property
+    @pulumi.getter(name="cloudFrontDomain")
+    def cloud_front_domain(self) -> pulumi.Output[_builtins.str]:
+        """
+        CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+        """
+        return pulumi.get(self, "cloud_front_domain")
 
     @_builtins.property
     @pulumi.getter(name="dnsRecords")

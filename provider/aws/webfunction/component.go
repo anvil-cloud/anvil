@@ -32,6 +32,10 @@ func NewWebFunction(ctx *pulumi.Context, name string, args WebFunctionArgs, opts
 		return nil, err
 	}
 
+	if err := awssite.RecordKeepDNS(typeToken, name, args.Domain, args.CertificateArn, args.Dns, provider.NewContext(ctx).Environment); err != nil {
+		return nil, fmt.Errorf("WebFunction %q: %w", name, err)
+	}
+
 	// ── Build mode: record what the CLI builds, register empty outputs ──
 	if os.Getenv("ANVIL_BUILD_MODE") == "true" {
 		if err := provider.AppendManifestFunction(manifestEntryFor(name, args)); err != nil {
@@ -40,6 +44,7 @@ func NewWebFunction(ctx *pulumi.Context, name string, args WebFunctionArgs, opts
 		empty := pulumi.String("").ToStringOutput()
 		w.URL, w.EndpointURL, w.FunctionName, w.FunctionArn = empty, empty, empty, empty
 		w.RoleArn, w.CloudFrontDistributionID, w.DNSRecords, w.OriginSecret = empty, empty, empty, empty
+		w.CloudFrontDomain = empty
 		return w, ctx.RegisterResourceOutputs(w, w.outputs())
 	}
 
@@ -91,6 +96,7 @@ func NewWebFunction(ctx *pulumi.Context, name string, args WebFunctionArgs, opts
 			Domain:           args.Domain,
 			Dns:              args.Dns,
 			WwwRedirect:      &noPair,
+			CertificateArn:   args.CertificateArn,
 			Stage:            anvilCtx.Stage,
 			Environment:      anvilCtx.Environment,
 			OriginProtection: hosting.OriginProtection(),
@@ -101,9 +107,9 @@ func NewWebFunction(ctx *pulumi.Context, name string, args WebFunctionArgs, opts
 		}
 		hostname = domain.Hostname
 		certARN = domain.CertARN
-		cfDeps = append(cfDeps, domain.Validation)
-	} else if args.Dns != nil {
-		ctx.Log.Warn("dns only applies with a domain; it has no effect here.", &pulumi.LogArgs{Resource: w})
+		cfDeps = append(cfDeps, domain.Dependencies...)
+	} else if args.Dns != nil || args.CertificateArn != nil {
+		ctx.Log.Warn("certificateArn and dns only apply with a domain; they have no effect here.", &pulumi.LogArgs{Resource: w})
 	}
 
 	// ── CloudFront: every request to the Web Function, nothing cached ──
@@ -152,6 +158,7 @@ func NewWebFunction(ctx *pulumi.Context, name string, args WebFunctionArgs, opts
 	w.FunctionArn = origin.Function.Arn
 	w.RoleArn = origin.Role.Arn
 	w.CloudFrontDistributionID = distribution.ID().ToStringOutput()
+	w.CloudFrontDomain = distribution.DomainName
 	w.DNSRecords = dnsRecords
 	w.OriginSecret = hosting.OriginSecret
 	return w, ctx.RegisterResourceOutputs(w, w.outputs())
@@ -165,6 +172,7 @@ func (w *WebFunction) outputs() pulumi.Map {
 		"functionArn":              w.FunctionArn,
 		"roleArn":                  w.RoleArn,
 		"cloudFrontDistributionId": w.CloudFrontDistributionID,
+		"cloudFrontDomain":         w.CloudFrontDomain,
 		"dnsRecords":               w.DNSRecords,
 		"originSecret":             w.OriginSecret,
 	}

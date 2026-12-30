@@ -24,6 +24,10 @@ export class SvelteKitSite extends pulumi.ComponentResource {
 
     declare public /*out*/ readonly bucketName: pulumi.Output<string | undefined>;
     declare public /*out*/ readonly cloudFrontDistributionId: pulumi.Output<string | undefined>;
+    /**
+     * CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+     */
+    declare public /*out*/ readonly cloudFrontDomain: pulumi.Output<string>;
     declare public /*out*/ readonly dnsRecords: pulumi.Output<string | undefined>;
     declare public /*out*/ readonly functionName: pulumi.Output<string | undefined>;
     /**
@@ -47,6 +51,7 @@ export class SvelteKitSite extends pulumi.ComponentResource {
         let resourceInputs: pulumi.Inputs = {};
         opts = opts || {};
         if (!opts.id) {
+            resourceInputs["certificateArn"] = args?.certificateArn;
             resourceInputs["compute"] = args?.compute;
             resourceInputs["dns"] = args?.dns;
             resourceInputs["domain"] = args?.domain;
@@ -61,6 +66,7 @@ export class SvelteKitSite extends pulumi.ComponentResource {
             resourceInputs["wwwRedirect"] = args?.wwwRedirect;
             resourceInputs["bucketName"] = undefined /*out*/;
             resourceInputs["cloudFrontDistributionId"] = undefined /*out*/;
+            resourceInputs["cloudFrontDomain"] = undefined /*out*/;
             resourceInputs["dnsRecords"] = undefined /*out*/;
             resourceInputs["functionName"] = undefined /*out*/;
             resourceInputs["originSecret"] = undefined /*out*/;
@@ -69,6 +75,7 @@ export class SvelteKitSite extends pulumi.ComponentResource {
         } else {
             resourceInputs["bucketName"] = undefined /*out*/;
             resourceInputs["cloudFrontDistributionId"] = undefined /*out*/;
+            resourceInputs["cloudFrontDomain"] = undefined /*out*/;
             resourceInputs["dnsRecords"] = undefined /*out*/;
             resourceInputs["functionName"] = undefined /*out*/;
             resourceInputs["originSecret"] = undefined /*out*/;
@@ -84,6 +91,10 @@ export class SvelteKitSite extends pulumi.ComponentResource {
  * The set of arguments for constructing a SvelteKitSite resource.
  */
 export interface SvelteKitSiteArgs {
+    /**
+     * CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+     */
+    certificateArn?: pulumi.Input<inputs.aws.SiteCertificateArgs>;
     /**
      * Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
      */

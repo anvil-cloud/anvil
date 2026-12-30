@@ -16,8 +16,10 @@ type SvelteKitSite struct {
 
 	BucketName               pulumi.StringPtrOutput `pulumi:"bucketName"`
 	CloudFrontDistributionId pulumi.StringPtrOutput `pulumi:"cloudFrontDistributionId"`
-	DnsRecords               pulumi.StringPtrOutput `pulumi:"dnsRecords"`
-	FunctionName             pulumi.StringPtrOutput `pulumi:"functionName"`
+	// CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+	CloudFrontDomain pulumi.StringOutput    `pulumi:"cloudFrontDomain"`
+	DnsRecords       pulumi.StringPtrOutput `pulumi:"dnsRecords"`
+	FunctionName     pulumi.StringPtrOutput `pulumi:"functionName"`
 	// OriginSecret is the x-origin-secret header value to configure in the CDN/proxy. Secret. Stable across deploys. Only populated when originProtection is enabled.
 	OriginSecret pulumi.StringPtrOutput `pulumi:"originSecret"`
 	// RoleArn is the server's execution role. Grants attach to it.
@@ -42,6 +44,8 @@ func NewSvelteKitSite(ctx *pulumi.Context,
 }
 
 type svelteKitSiteArgs struct {
+	// CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+	CertificateArn *SiteCertificate `pulumi:"certificateArn"`
 	// Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
 	Compute *SvelteKitSiteCompute `pulumi:"compute"`
 	// Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
@@ -68,6 +72,8 @@ type svelteKitSiteArgs struct {
 
 // The set of arguments for constructing a SvelteKitSite resource.
 type SvelteKitSiteArgs struct {
+	// CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+	CertificateArn SiteCertificatePtrInput
 	// Compute is where the server runs. "event" (default): a Lambda function behind a Function URL, through the Lambda Web Adapter. "web": a Lambda Web Function, which runs adapter-node's server as is. With "web", protection is "oac" (default) or "none"; "edge-oac" isn't needed, because CloudFront signs requests to a Web Function itself, so request bodies aren't limited to 1 MB and Authorization reaches the app. Web Functions are only in some regions (not ap-southeast-2 yet). Switching keeps the distribution, domain and DNS records; only the server is replaced.
 	Compute SvelteKitSiteComputePtrInput
 	// Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
@@ -185,6 +191,11 @@ func (o SvelteKitSiteOutput) BucketName() pulumi.StringPtrOutput {
 
 func (o SvelteKitSiteOutput) CloudFrontDistributionId() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v *SvelteKitSite) pulumi.StringPtrOutput { return v.CloudFrontDistributionId }).(pulumi.StringPtrOutput)
+}
+
+// CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+func (o SvelteKitSiteOutput) CloudFrontDomain() pulumi.StringOutput {
+	return o.ApplyT(func(v *SvelteKitSite) pulumi.StringOutput { return v.CloudFrontDomain }).(pulumi.StringOutput)
 }
 
 func (o SvelteKitSiteOutput) DnsRecords() pulumi.StringPtrOutput {

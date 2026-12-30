@@ -18,6 +18,8 @@ type WebFunction struct {
 
 	// CloudFrontDistributionID is the distribution's ID.
 	CloudFrontDistributionId pulumi.StringOutput `pulumi:"cloudFrontDistributionId"`
+	// CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+	CloudFrontDomain pulumi.StringOutput `pulumi:"cloudFrontDomain"`
 	// DNSRecords lists the DNS records for the domain (to add yourself under manual DNS).
 	DnsRecords pulumi.StringOutput `pulumi:"dnsRecords"`
 	// EndpointURL is the Web Function endpoint itself. Under "oac" it only answers CloudFront.
@@ -56,6 +58,8 @@ func NewWebFunction(ctx *pulumi.Context,
 type webFunctionArgs struct {
 	// BootCheck starts the built server locally before upload, and fails the deploy if it doesn't listen within 10 s; Lambda would otherwise route all traffic to a server that crashes on startup. Your shell's environment is used, not environment. Turn it off for servers that can't start outside AWS. Default: true.
 	BootCheck *bool `pulumi:"bootCheck"`
+	// CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+	CertificateArn *SiteCertificate `pulumi:"certificateArn"`
 	// Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
 	Dns *SiteDns `pulumi:"dns"`
 	// Domain is the hostname on prod stages, e.g. "api.example.com". Other stages insert the stage name just above the zone: "api.<stage>.example.com". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
@@ -94,6 +98,8 @@ type webFunctionArgs struct {
 type WebFunctionArgs struct {
 	// BootCheck starts the built server locally before upload, and fails the deploy if it doesn't listen within 10 s; Lambda would otherwise route all traffic to a server that crashes on startup. Your shell's environment is used, not environment. Turn it off for servers that can't start outside AWS. Default: true.
 	BootCheck pulumi.BoolPtrInput
+	// CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+	CertificateArn SiteCertificatePtrInput
 	// Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
 	Dns SiteDnsPtrInput
 	// Domain is the hostname on prod stages, e.g. "api.example.com". Other stages insert the stage name just above the zone: "api.<stage>.example.com". Anvil issues an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
@@ -218,6 +224,11 @@ func (o WebFunctionOutput) ToWebFunctionOutputWithContext(ctx context.Context) W
 // CloudFrontDistributionID is the distribution's ID.
 func (o WebFunctionOutput) CloudFrontDistributionId() pulumi.StringOutput {
 	return o.ApplyT(func(v *WebFunction) pulumi.StringOutput { return v.CloudFrontDistributionId }).(pulumi.StringOutput)
+}
+
+// CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+func (o WebFunctionOutput) CloudFrontDomain() pulumi.StringOutput {
+	return o.ApplyT(func(v *WebFunction) pulumi.StringOutput { return v.CloudFrontDomain }).(pulumi.StringOutput)
 }
 
 // DNSRecords lists the DNS records for the domain (to add yourself under manual DNS).

@@ -30,6 +30,10 @@ export class WebFunction extends pulumi.ComponentResource {
      */
     declare public /*out*/ readonly cloudFrontDistributionId: pulumi.Output<string>;
     /**
+     * CloudFrontDomain is the distribution's own domain, e.g. "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil doesn't manage the records.
+     */
+    declare public /*out*/ readonly cloudFrontDomain: pulumi.Output<string>;
+    /**
      * DNSRecords lists the DNS records for the domain (to add yourself under manual DNS).
      */
     declare public /*out*/ readonly dnsRecords: pulumi.Output<string>;
@@ -73,6 +77,7 @@ export class WebFunction extends pulumi.ComponentResource {
                 throw new Error("Missing required property 'entry'");
             }
             resourceInputs["bootCheck"] = args?.bootCheck;
+            resourceInputs["certificateArn"] = args?.certificateArn;
             resourceInputs["dns"] = args?.dns;
             resourceInputs["domain"] = args?.domain;
             resourceInputs["entry"] = args?.entry;
@@ -90,6 +95,7 @@ export class WebFunction extends pulumi.ComponentResource {
             resourceInputs["timeout"] = args?.timeout;
             resourceInputs["waf"] = args?.waf;
             resourceInputs["cloudFrontDistributionId"] = undefined /*out*/;
+            resourceInputs["cloudFrontDomain"] = undefined /*out*/;
             resourceInputs["dnsRecords"] = undefined /*out*/;
             resourceInputs["endpointUrl"] = undefined /*out*/;
             resourceInputs["functionArn"] = undefined /*out*/;
@@ -99,6 +105,7 @@ export class WebFunction extends pulumi.ComponentResource {
             resourceInputs["url"] = undefined /*out*/;
         } else {
             resourceInputs["cloudFrontDistributionId"] = undefined /*out*/;
+            resourceInputs["cloudFrontDomain"] = undefined /*out*/;
             resourceInputs["dnsRecords"] = undefined /*out*/;
             resourceInputs["endpointUrl"] = undefined /*out*/;
             resourceInputs["functionArn"] = undefined /*out*/;
@@ -120,6 +127,10 @@ export interface WebFunctionArgs {
      * BootCheck starts the built server locally before upload, and fails the deploy if it doesn't listen within 10 s; Lambda would otherwise route all traffic to a server that crashes on startup. Your shell's environment is used, not environment. Turn it off for servers that can't start outside AWS. Default: true.
      */
     bootCheck?: pulumi.Input<boolean>;
+    /**
+     * CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.
+     */
+    certificateArn?: pulumi.Input<inputs.aws.SiteCertificateArgs>;
     /**
      * Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.
      */

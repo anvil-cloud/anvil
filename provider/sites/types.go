@@ -164,6 +164,44 @@ type SiteDnsRoute53Args struct {
 	// record changes only; the certificate and CloudFront stay in the deploy
 	// account. Default: the deploy credentials.
 	RoleArn string `pulumi:"roleArn,optional"`
+
+	// AddOnly makes Anvil only add records, never change or delete them, so
+	// the deploy role can be limited to route53's CREATE action. Destroy
+	// leaves the records in Route53 and lists them; delete them by hand
+	// before deploying the same domain again. Default: false.
+	AddOnly bool `pulumi:"addOnly,optional"`
+}
+
+// SiteCertificateArgs lists existing ACM certificates, by environment. Anvil
+// uses the one in the account being deployed to, and preview fails if a list
+// has none for it. Each must be in us-east-1, issued, and cover the hostnames
+// the stage serves.
+type SiteCertificateArgs struct {
+	// Prod lists the certificate ARNs for prod stages, one per AWS account.
+	// Unset: Anvil issues a certificate.
+	Prod pulumi.StringArrayInput `pulumi:"prod,optional"`
+
+	// Nonprod lists the certificate ARNs for every other stage, one per AWS
+	// account. Unset: Anvil issues a certificate.
+	Nonprod pulumi.StringArrayInput `pulumi:"nonprod,optional"`
+}
+
+// ForEnvironment returns the ARNs for a stage's environment and the field they
+// came from. Nil when that field isn't set.
+func (c *SiteCertificateArgs) ForEnvironment(environment string) (arns pulumi.StringArrayInput, field string) {
+	if environment == "prod" {
+		field = "certificateArn.prod"
+	} else {
+		field = "certificateArn.nonprod"
+	}
+	switch {
+	case c == nil:
+		return nil, field
+	case environment == "prod":
+		return c.Prod, field
+	default:
+		return c.Nonprod, field
+	}
 }
 
 // SiteDnsCloudflareArgs configures Cloudflare DNS for a site.

@@ -8,6 +8,10 @@
           "type": "boolean",
           "description": "BootCheck starts the built server locally before upload, and fails the deploy if it doesn't listen within 10 s; Lambda would otherwise route all traffic to a server that crashes on startup. Your shell's environment is used, not environment. Turn it off for servers that can't start outside AWS. Default: true."
         },
+        "certificateArn": {
+          "description": "CertificateArn uses certificates you already have instead of issuing one: a list of ACM certificate ARNs for prod stages and one for the rest. Anvil picks the one in the account being deployed to. Without a provider in dns, Anvil then doesn't touch your DNS: point the domain at the cloudFrontDomain output yourself.",
+          "$ref": "#/types/anvil:aws:SiteCertificate"
+        },
         "dns": {
           "description": "Dns controls where the domain's DNS records are created: set one of route53, cloudflare or manual. Default: Route53 when a matching hosted zone is found, otherwise manual.",
           "$ref": "#/types/anvil:aws:SiteDns"
@@ -87,6 +91,10 @@
           "type": "string",
           "description": "CloudFrontDistributionID is the distribution's ID."
         },
+        "cloudFrontDomain": {
+          "type": "string",
+          "description": "CloudFrontDomain is the distribution's own domain, e.g. \"d111111abcdef8.cloudfront.net\". Point your domain's DNS at it when Anvil doesn't manage the records."
+        },
         "dnsRecords": {
           "type": "string",
           "description": "DNSRecords lists the DNS records for the domain (to add yourself under manual DNS)."
@@ -123,12 +131,33 @@
         "functionArn",
         "roleArn",
         "cloudFrontDistributionId",
+        "cloudFrontDomain",
         "dnsRecords",
         "originSecret"
       ]
     }
   },
   "types": {
+    "anvil:aws:SiteCertificate": {
+      "type": "object",
+      "description": "SiteCertificateArgs lists existing ACM certificates, by environment. Anvil uses the one in the account being deployed to, and preview fails if a list has none for it. Each must be in us-east-1, issued, and cover the hostnames the stage serves.",
+      "properties": {
+        "nonprod": {
+          "type": "array",
+          "description": "Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.",
+          "items": {
+            "type": "string"
+          }
+        },
+        "prod": {
+          "type": "array",
+          "description": "Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
     "anvil:aws:SiteCrossOriginOpenerPolicy": {
       "description": "Cross-Origin-Opener-Policy: isolates the site's browser window from windows on other sites. Default: \"same-origin-allow-popups\".",
       "enum": [
@@ -186,6 +215,10 @@
       "type": "object",
       "description": "SiteDnsRoute53Args configures Route53 DNS for a site.",
       "properties": {
+        "addOnly": {
+          "type": "boolean",
+          "description": "AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false."
+        },
         "roleArn": {
           "type": "string",
           "description": "RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials."

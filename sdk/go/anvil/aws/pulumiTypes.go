@@ -19943,6 +19943,165 @@ func (o QueueOverridesPtrOutput) VisibilityTimeoutSeconds() pulumi.IntPtrOutput 
 	}).(pulumi.IntPtrOutput)
 }
 
+// SiteCertificateArgs lists existing ACM certificates, by environment. Anvil uses the one in the account being deployed to, and preview fails if a list has none for it. Each must be in us-east-1, issued, and cover the hostnames the stage serves.
+type SiteCertificate struct {
+	// Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+	Nonprod []string `pulumi:"nonprod"`
+	// Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+	Prod []string `pulumi:"prod"`
+}
+
+// SiteCertificateInput is an input type that accepts SiteCertificateArgs and SiteCertificateOutput values.
+// You can construct a concrete instance of `SiteCertificateInput` via:
+//
+//	SiteCertificateArgs{...}
+type SiteCertificateInput interface {
+	pulumi.Input
+
+	ToSiteCertificateOutput() SiteCertificateOutput
+	ToSiteCertificateOutputWithContext(context.Context) SiteCertificateOutput
+}
+
+// SiteCertificateArgs lists existing ACM certificates, by environment. Anvil uses the one in the account being deployed to, and preview fails if a list has none for it. Each must be in us-east-1, issued, and cover the hostnames the stage serves.
+type SiteCertificateArgs struct {
+	// Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+	Nonprod pulumi.StringArrayInput `pulumi:"nonprod"`
+	// Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+	Prod pulumi.StringArrayInput `pulumi:"prod"`
+}
+
+func (SiteCertificateArgs) ElementType() reflect.Type {
+	return reflect.TypeOf((*SiteCertificate)(nil)).Elem()
+}
+
+func (i SiteCertificateArgs) ToSiteCertificateOutput() SiteCertificateOutput {
+	return i.ToSiteCertificateOutputWithContext(context.Background())
+}
+
+func (i SiteCertificateArgs) ToSiteCertificateOutputWithContext(ctx context.Context) SiteCertificateOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(SiteCertificateOutput)
+}
+
+func (i SiteCertificateArgs) ToSiteCertificatePtrOutput() SiteCertificatePtrOutput {
+	return i.ToSiteCertificatePtrOutputWithContext(context.Background())
+}
+
+func (i SiteCertificateArgs) ToSiteCertificatePtrOutputWithContext(ctx context.Context) SiteCertificatePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(SiteCertificateOutput).ToSiteCertificatePtrOutputWithContext(ctx)
+}
+
+// SiteCertificatePtrInput is an input type that accepts SiteCertificateArgs, SiteCertificatePtr and SiteCertificatePtrOutput values.
+// You can construct a concrete instance of `SiteCertificatePtrInput` via:
+//
+//	        SiteCertificateArgs{...}
+//
+//	or:
+//
+//	        nil
+type SiteCertificatePtrInput interface {
+	pulumi.Input
+
+	ToSiteCertificatePtrOutput() SiteCertificatePtrOutput
+	ToSiteCertificatePtrOutputWithContext(context.Context) SiteCertificatePtrOutput
+}
+
+type siteCertificatePtrType SiteCertificateArgs
+
+func SiteCertificatePtr(v *SiteCertificateArgs) SiteCertificatePtrInput {
+	return (*siteCertificatePtrType)(v)
+}
+
+func (*siteCertificatePtrType) ElementType() reflect.Type {
+	return reflect.TypeOf((**SiteCertificate)(nil)).Elem()
+}
+
+func (i *siteCertificatePtrType) ToSiteCertificatePtrOutput() SiteCertificatePtrOutput {
+	return i.ToSiteCertificatePtrOutputWithContext(context.Background())
+}
+
+func (i *siteCertificatePtrType) ToSiteCertificatePtrOutputWithContext(ctx context.Context) SiteCertificatePtrOutput {
+	return pulumi.ToOutputWithContext(ctx, i).(SiteCertificatePtrOutput)
+}
+
+// SiteCertificateArgs lists existing ACM certificates, by environment. Anvil uses the one in the account being deployed to, and preview fails if a list has none for it. Each must be in us-east-1, issued, and cover the hostnames the stage serves.
+type SiteCertificateOutput struct{ *pulumi.OutputState }
+
+func (SiteCertificateOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((*SiteCertificate)(nil)).Elem()
+}
+
+func (o SiteCertificateOutput) ToSiteCertificateOutput() SiteCertificateOutput {
+	return o
+}
+
+func (o SiteCertificateOutput) ToSiteCertificateOutputWithContext(ctx context.Context) SiteCertificateOutput {
+	return o
+}
+
+func (o SiteCertificateOutput) ToSiteCertificatePtrOutput() SiteCertificatePtrOutput {
+	return o.ToSiteCertificatePtrOutputWithContext(context.Background())
+}
+
+func (o SiteCertificateOutput) ToSiteCertificatePtrOutputWithContext(ctx context.Context) SiteCertificatePtrOutput {
+	return o.ApplyTWithContext(ctx, func(_ context.Context, v SiteCertificate) *SiteCertificate {
+		return &v
+	}).(SiteCertificatePtrOutput)
+}
+
+// Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+func (o SiteCertificateOutput) Nonprod() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v SiteCertificate) []string { return v.Nonprod }).(pulumi.StringArrayOutput)
+}
+
+// Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+func (o SiteCertificateOutput) Prod() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v SiteCertificate) []string { return v.Prod }).(pulumi.StringArrayOutput)
+}
+
+type SiteCertificatePtrOutput struct{ *pulumi.OutputState }
+
+func (SiteCertificatePtrOutput) ElementType() reflect.Type {
+	return reflect.TypeOf((**SiteCertificate)(nil)).Elem()
+}
+
+func (o SiteCertificatePtrOutput) ToSiteCertificatePtrOutput() SiteCertificatePtrOutput {
+	return o
+}
+
+func (o SiteCertificatePtrOutput) ToSiteCertificatePtrOutputWithContext(ctx context.Context) SiteCertificatePtrOutput {
+	return o
+}
+
+func (o SiteCertificatePtrOutput) Elem() SiteCertificateOutput {
+	return o.ApplyT(func(v *SiteCertificate) SiteCertificate {
+		if v != nil {
+			return *v
+		}
+		var ret SiteCertificate
+		return ret
+	}).(SiteCertificateOutput)
+}
+
+// Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+func (o SiteCertificatePtrOutput) Nonprod() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *SiteCertificate) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Nonprod
+	}).(pulumi.StringArrayOutput)
+}
+
+// Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+func (o SiteCertificatePtrOutput) Prod() pulumi.StringArrayOutput {
+	return o.ApplyT(func(v *SiteCertificate) []string {
+		if v == nil {
+			return nil
+		}
+		return v.Prod
+	}).(pulumi.StringArrayOutput)
+}
+
 // SiteDnsArgs controls where the site's DNS records are created. Only used when domain is set. Set at most one of route53, cloudflare or manual. Without any, Anvil uses Route53 when it finds a matching public hosted zone and falls back to manual otherwise. An existing record for a name the site needs fails the deploy; Anvil never overwrites it.
 type SiteDns struct {
 	// Cloudflare creates the records in the Cloudflare zone for the domain, using the API token in the CLOUDFLARE_API_TOKEN environment variable (needed on destroy too). The token needs Zone > Zone > Read and Zone > DNS > Edit on the zone, plus Zone > Transform Rules > Edit when originProtection is on.
@@ -20282,6 +20441,8 @@ func (o SiteDnsCloudflarePtrOutput) Proxied() pulumi.BoolPtrOutput {
 
 // SiteDnsRoute53Args configures Route53 DNS for a site.
 type SiteDnsRoute53 struct {
+	// AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
+	AddOnly *bool `pulumi:"addOnly"`
 	// RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials.
 	RoleArn *string `pulumi:"roleArn"`
 }
@@ -20299,6 +20460,8 @@ type SiteDnsRoute53Input interface {
 
 // SiteDnsRoute53Args configures Route53 DNS for a site.
 type SiteDnsRoute53Args struct {
+	// AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
+	AddOnly pulumi.BoolPtrInput `pulumi:"addOnly"`
 	// RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials.
 	RoleArn pulumi.StringPtrInput `pulumi:"roleArn"`
 }
@@ -20381,6 +20544,11 @@ func (o SiteDnsRoute53Output) ToSiteDnsRoute53PtrOutputWithContext(ctx context.C
 	}).(SiteDnsRoute53PtrOutput)
 }
 
+// AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
+func (o SiteDnsRoute53Output) AddOnly() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v SiteDnsRoute53) *bool { return v.AddOnly }).(pulumi.BoolPtrOutput)
+}
+
 // RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials.
 func (o SiteDnsRoute53Output) RoleArn() pulumi.StringPtrOutput {
 	return o.ApplyT(func(v SiteDnsRoute53) *string { return v.RoleArn }).(pulumi.StringPtrOutput)
@@ -20408,6 +20576,16 @@ func (o SiteDnsRoute53PtrOutput) Elem() SiteDnsRoute53Output {
 		var ret SiteDnsRoute53
 		return ret
 	}).(SiteDnsRoute53Output)
+}
+
+// AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
+func (o SiteDnsRoute53PtrOutput) AddOnly() pulumi.BoolPtrOutput {
+	return o.ApplyT(func(v *SiteDnsRoute53) *bool {
+		if v == nil {
+			return nil
+		}
+		return v.AddOnly
+	}).(pulumi.BoolPtrOutput)
 }
 
 // RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials.
@@ -23322,6 +23500,8 @@ func init() {
 	pulumi.RegisterInputType(reflect.TypeOf((*QueueLambdaConsumerArgsPtrInput)(nil)).Elem(), QueueLambdaConsumerArgsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*QueueOverridesInput)(nil)).Elem(), QueueOverridesArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*QueueOverridesPtrInput)(nil)).Elem(), QueueOverridesArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*SiteCertificateInput)(nil)).Elem(), SiteCertificateArgs{})
+	pulumi.RegisterInputType(reflect.TypeOf((*SiteCertificatePtrInput)(nil)).Elem(), SiteCertificateArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteDnsInput)(nil)).Elem(), SiteDnsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteDnsPtrInput)(nil)).Elem(), SiteDnsArgs{})
 	pulumi.RegisterInputType(reflect.TypeOf((*SiteDnsCloudflareInput)(nil)).Elem(), SiteDnsCloudflareArgs{})
@@ -23552,6 +23732,8 @@ func init() {
 	pulumi.RegisterOutputType(QueueLambdaConsumerArgsPtrOutput{})
 	pulumi.RegisterOutputType(QueueOverridesOutput{})
 	pulumi.RegisterOutputType(QueueOverridesPtrOutput{})
+	pulumi.RegisterOutputType(SiteCertificateOutput{})
+	pulumi.RegisterOutputType(SiteCertificatePtrOutput{})
 	pulumi.RegisterOutputType(SiteDnsOutput{})
 	pulumi.RegisterOutputType(SiteDnsPtrOutput{})
 	pulumi.RegisterOutputType(SiteDnsCloudflareOutput{})

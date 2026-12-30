@@ -139,6 +139,11 @@ func runDeploy(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("CDC stream cleanup failed, nothing was deployed: %w", err)
 	}
 
+	// ── Step 4d: Stop managing DNS records a site gave up ──
+	if err := releaseDNSRecords(ctx, s); err != nil {
+		return fmt.Errorf("couldn't keep the site's DNS records, nothing was deployed: %w", err)
+	}
+
 	// ── Step 5: Real deploy ────────────────────────────
 	handler := NewEventHandler(deployVerbose, "deploy")
 	eventCh := make(chan events.EngineEvent)

@@ -18,6 +18,8 @@ type HttpApi struct {
 
 	// The default execute-api endpoint URL. Empty string when a custom domain is set and the execute-api endpoint is disabled.
 	ApiEndpoint pulumi.StringOutput `pulumi:"apiEndpoint"`
+	// The name to point the custom domain's DNS at when domain.dns is false. Empty without a domain.
+	ApiGatewayDomainTarget pulumi.StringOutput `pulumi:"apiGatewayDomainTarget"`
 	// The API Gateway HTTP API ID.
 	ApiId pulumi.StringOutput `pulumi:"apiId"`
 	// ACM cert validation CNAME. Only populated when domain.dns: false and domain.certificateArn is omitted. Add this record in Cloudflare (or your DNS provider) then re-run deploy — Anvil blocks until ACM confirms validation.
@@ -166,6 +168,11 @@ func (o HttpApiOutput) ToHttpApiOutputWithContext(ctx context.Context) HttpApiOu
 // The default execute-api endpoint URL. Empty string when a custom domain is set and the execute-api endpoint is disabled.
 func (o HttpApiOutput) ApiEndpoint() pulumi.StringOutput {
 	return o.ApplyT(func(v *HttpApi) pulumi.StringOutput { return v.ApiEndpoint }).(pulumi.StringOutput)
+}
+
+// The name to point the custom domain's DNS at when domain.dns is false. Empty without a domain.
+func (o HttpApiOutput) ApiGatewayDomainTarget() pulumi.StringOutput {
+	return o.ApplyT(func(v *HttpApi) pulumi.StringOutput { return v.ApiGatewayDomainTarget }).(pulumi.StringOutput)
 }
 
 // The API Gateway HTTP API ID.

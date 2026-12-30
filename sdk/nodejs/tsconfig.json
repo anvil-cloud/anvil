@@ -16,6 +16,7 @@
     "files": [
         "aws/autoScalingGroup.ts",
         "aws/bucket.ts",
+        "aws/certificate.ts",
         "aws/cognitoAuth.ts",
         "aws/cognitoUserPool.ts",
         "aws/complianceScanner.ts",

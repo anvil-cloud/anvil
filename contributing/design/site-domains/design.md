@@ -92,7 +92,11 @@ Every record the site needs is created by Anvil and deleted on destroy. An
 existing record for one of those names fails the deploy instead of being
 overwritten (Route53 records don't set `allowOverwrite`; Cloudflare rejects a
 CNAME next to any other record). ACM validation records are the exception on
-Route53: their names are unique to the certificate.
+Route53: ACM gives the same record for every certificate with that name in one
+account, so an existing one already has the right value.
+
+To deploy without DNS access, or with a role that can only add records, see
+[Bring your own certificate](../byo-certificate/design.md).
 
 ### Route53
 

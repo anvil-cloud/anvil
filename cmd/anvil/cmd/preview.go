@@ -46,6 +46,9 @@ func runPreview(cmd *cobra.Command, args []string) error {
 	fmt.Printf("\n  Previewing %s...\n\n", stage)
 
 	handler := NewEventHandler(previewVerbose, "preview")
+	if handler.keeping, err = recordsToRelease(ctx, s); err != nil {
+		return err
+	}
 	eventCh := make(chan events.EngineEvent)
 
 	go func() {

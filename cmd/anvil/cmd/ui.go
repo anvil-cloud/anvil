@@ -173,6 +173,10 @@ func isAnvilComponent(typeToken string) bool {
 	if idx := strings.LastIndex(typeToken, "$"); idx != -1 {
 		typeToken = typeToken[idx+1:]
 	}
+	// Created by components, not by the user.
+	if typeToken == typeValidationRecord || typeToken == typeCloudflareRule {
+		return false
+	}
 	return strings.HasPrefix(typeToken, "anvil:")
 }
 
@@ -291,6 +295,13 @@ type EventHandler struct {
 	// showNames adds each component's name to its line (anvil org: OUs and
 	// accounts are only distinguishable by name).
 	showNames bool
+
+	// keeping are resources the next deploy stops managing without deleting
+	// (preview only: deploy marks them in state first).
+	keeping map[string]bool
+
+	// kept are resources left in the cloud by this run.
+	kept keptResources
 
 	// cliPrefix is the command group in hints, e.g. "anvil org" for Org
 	// projects ("anvil" when empty).
@@ -466,6 +477,7 @@ func (h *EventHandler) handleResOutputs(e *apitype.ResOutputsEvent) {
 		return
 	}
 	tr.endTime = time.Now()
+	h.kept.record(meta, h.keeping)
 
 	// Full log captures every resource (incl. internal/child), unlike stdout.
 	// The raw op is included so replacements aren't mistaken for plain creates.
@@ -662,6 +674,8 @@ func (h *EventHandler) PrintSummary(stage string) {
 	}
 
 	fmt.Println()
+
+	h.kept.print(h.isPreview())
 
 	if failed > 0 || len(h.errors) > 0 {
 		h.printFailureSummary(stage, counts, total, failed)

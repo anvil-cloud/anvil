@@ -72,14 +72,14 @@ func (r *OriginSecretRule) Create(ctx context.Context, req infer.CreateRequest[O
 
 	rule := buildRule(in)
 	var ruleset rulesetResult
-	status, err := c.do(ctx, http.MethodGet, fmt.Sprintf("/zones/%s/rulesets/phases/%s/entrypoint", in.ZoneID, phase), nil, &ruleset)
+	status, err := c.Do(ctx, http.MethodGet, fmt.Sprintf("/zones/%s/rulesets/phases/%s/entrypoint", in.ZoneID, phase), nil, &ruleset)
 	switch {
 	case status == http.StatusNotFound:
 		// No transform rules in this zone yet: create the entrypoint with ours.
-		_, err = c.do(ctx, http.MethodPut, fmt.Sprintf("/zones/%s/rulesets/phases/%s/entrypoint", in.ZoneID, phase),
+		_, err = c.Do(ctx, http.MethodPut, fmt.Sprintf("/zones/%s/rulesets/phases/%s/entrypoint", in.ZoneID, phase),
 			map[string]any{"rules": []any{rule}}, &ruleset)
 	case err == nil:
-		_, err = c.do(ctx, http.MethodPost, fmt.Sprintf("/zones/%s/rulesets/%s/rules", in.ZoneID, ruleset.ID), rule, &ruleset)
+		_, err = c.Do(ctx, http.MethodPost, fmt.Sprintf("/zones/%s/rulesets/%s/rules", in.ZoneID, ruleset.ID), rule, &ruleset)
 	}
 	if err != nil {
 		return infer.CreateResponse[OriginSecretRuleState]{}, c.limitError(ctx, in, err)
@@ -105,7 +105,7 @@ func (r *OriginSecretRule) Update(ctx context.Context, req infer.UpdateRequest[O
 		return infer.UpdateResponse[OriginSecretRuleState]{}, err
 	}
 	var ruleset rulesetResult
-	_, err = c.do(ctx, http.MethodPatch, fmt.Sprintf("/zones/%s/rulesets/%s/rules/%s", state.ZoneID, state.RulesetID, state.RuleID),
+	_, err = c.Do(ctx, http.MethodPatch, fmt.Sprintf("/zones/%s/rulesets/%s/rules/%s", state.ZoneID, state.RulesetID, state.RuleID),
 		buildRule(req.Inputs), &ruleset)
 	if err != nil {
 		return infer.UpdateResponse[OriginSecretRuleState]{}, fmt.Errorf("couldn't update the origin-protection rule in Cloudflare: %w", err)
@@ -123,7 +123,7 @@ func (r *OriginSecretRule) Delete(ctx context.Context, req infer.DeleteRequest[O
 	if err != nil {
 		return infer.DeleteResponse{}, err
 	}
-	status, err := c.do(ctx, http.MethodDelete, fmt.Sprintf("/zones/%s/rulesets/%s/rules/%s", s.ZoneID, s.RulesetID, s.RuleID), nil, nil)
+	status, err := c.Do(ctx, http.MethodDelete, fmt.Sprintf("/zones/%s/rulesets/%s/rules/%s", s.ZoneID, s.RulesetID, s.RuleID), nil, nil)
 	if err != nil && status != http.StatusNotFound {
 		return infer.DeleteResponse{}, fmt.Errorf("couldn't delete the origin-protection rule from Cloudflare: %w", err)
 	}
@@ -192,7 +192,7 @@ var PlanRuleLimits = map[string]int{"free": 10, "pro": 25, "business": 50, "ente
 
 // limitError adds the zone's plan and rule limit to a failed create, since
 // running out of rules is the likely cause.
-func (c *client) limitError(ctx context.Context, in OriginSecretRuleArgs, apiErr error) error {
+func (c *Client) limitError(ctx context.Context, in OriginSecretRuleArgs, apiErr error) error {
 	hosts := strings.Join(in.Hostnames, ", ")
 	var zone struct {
 		Plan struct {
@@ -201,7 +201,7 @@ func (c *client) limitError(ctx context.Context, in OriginSecretRuleArgs, apiErr
 		} `json:"plan"`
 	}
 	planInfo := ""
-	if _, err := c.do(ctx, http.MethodGet, "/zones/"+in.ZoneID, nil, &zone); err == nil && zone.Plan.Name != "" {
+	if _, err := c.Do(ctx, http.MethodGet, "/zones/"+in.ZoneID, nil, &zone); err == nil && zone.Plan.Name != "" {
 		planInfo = fmt.Sprintf(" %s is on the %s plan", in.ZoneName, zone.Plan.Name)
 		if limit, ok := PlanRuleLimits[zone.Plan.LegacyID]; ok {
 			planInfo += fmt.Sprintf(", which allows %d active Transform Rules", limit)
@@ -215,17 +215,24 @@ func (c *client) limitError(ctx context.Context, in OriginSecretRuleArgs, apiErr
 
 // ── API client ──
 
-type client struct {
+// Client calls the Cloudflare API with the token in CLOUDFLARE_API_TOKEN.
+type Client struct {
 	token string
 	http  *http.Client
 }
 
-func newClient() (*client, error) {
+func newClient() (*Client, error) {
+	return NewClient("manage the site's origin-protection rule in Cloudflare (on destroy too)")
+}
+
+// NewClient reads the token. purpose completes "it's needed to …" in the error
+// when there isn't one.
+func NewClient(purpose string) (*Client, error) {
 	token := os.Getenv("CLOUDFLARE_API_TOKEN")
 	if token == "" {
-		return nil, fmt.Errorf("CLOUDFLARE_API_TOKEN isn't set; it's needed to manage the site's origin-protection rule in Cloudflare (on destroy too)")
+		return nil, fmt.Errorf("CLOUDFLARE_API_TOKEN isn't set; it's needed to %s", purpose)
 	}
-	return &client{token: token, http: &http.Client{Timeout: 30 * time.Second}}, nil
+	return &Client{token: token, http: &http.Client{Timeout: 30 * time.Second}}, nil
 }
 
 type apiEnvelope struct {
@@ -239,9 +246,9 @@ type apiError struct {
 	Message string `json:"message"`
 }
 
-// do calls the Cloudflare API, decoding result into out. It returns the HTTP
+// Do calls the Cloudflare API, decoding result into out. It returns the HTTP
 // status so callers can tell "not found" apart from other failures.
-func (c *client) do(ctx context.Context, method, path string, body, out any) (int, error) {
+func (c *Client) Do(ctx context.Context, method, path string, body, out any) (int, error) {
 	var reader io.Reader
 	if body != nil {
 		b, err := json.Marshal(body)

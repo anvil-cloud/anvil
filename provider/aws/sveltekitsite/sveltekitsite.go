@@ -37,6 +37,13 @@ type SvelteKitSiteArgs struct {
 	// an ACM certificate and creates the DNS records in Route53 or Cloudflare (see dns).
 	Domain string `pulumi:"domain,optional"`
 
+	// CertificateArn uses certificates you already have instead of issuing one:
+	// a list of ACM certificate ARNs for prod stages and one for the rest.
+	// Anvil picks the one in the account being deployed to. Without a provider
+	// in dns, Anvil then doesn't touch your DNS: point the domain at the
+	// cloudFrontDomain output yourself.
+	CertificateArn *sites.SiteCertificateArgs `pulumi:"certificateArn,optional"`
+
 	// WwwRedirect pairs the zone's apex and www names on prod stages: the name
 	// in domain is served and the other one 301-redirects to it ("youlosei.win"
 	// also answers on "www.youlosei.win", and the other way round). Only for
@@ -106,9 +113,13 @@ type SvelteKitSite struct {
 
 	URL                      pulumi.StringOutput `pulumi:"url"`
 	CloudFrontDistributionID pulumi.StringOutput `pulumi:"cloudFrontDistributionId"`
-	BucketName               pulumi.StringOutput `pulumi:"bucketName"`
-	FunctionName             pulumi.StringOutput `pulumi:"functionName"`
-	DNSRecords               pulumi.StringOutput `pulumi:"dnsRecords"`
+	// CloudFrontDomain is the distribution's own domain, e.g.
+	// "d111111abcdef8.cloudfront.net". Point your domain's DNS at it when Anvil
+	// doesn't manage the records.
+	CloudFrontDomain pulumi.StringOutput `pulumi:"cloudFrontDomain" schema:"required"`
+	BucketName       pulumi.StringOutput `pulumi:"bucketName"`
+	FunctionName     pulumi.StringOutput `pulumi:"functionName"`
+	DNSRecords       pulumi.StringOutput `pulumi:"dnsRecords"`
 	// OriginSecret is the x-origin-secret header value to configure in the
 	// CDN/proxy. Secret. Stable across deploys. Only populated when
 	// originProtection is enabled.
@@ -146,6 +157,10 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 	err = ctx.RegisterComponentResource(token, name, site, opts...)
 	if err != nil {
 		return nil, err
+	}
+
+	if err := awssite.RecordKeepDNS("anvil:aws:SvelteKitSite", name, args.Domain, args.CertificateArn, args.Dns, provider.NewContext(ctx).Environment); err != nil {
+		return nil, fmt.Errorf("SvelteKitSite %q: %w", name, err)
 	}
 
 	// ── Shared hosting layer: protection, WAF, origin protection, security headers ──
@@ -229,6 +244,7 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 			Domain:           args.Domain,
 			Dns:              args.Dns,
 			WwwRedirect:      args.WwwRedirect,
+			CertificateArn:   args.CertificateArn,
 			Stage:            anvilCtx.Stage,
 			Environment:      anvilCtx.Environment,
 			OriginProtection: hosting.OriginProtection(),
@@ -239,9 +255,9 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 		}
 		hostname = domain.Hostname
 		certARN = domain.CertARN
-		cfDependencies = append(cfDependencies, domain.Validation)
-	} else if args.Dns != nil || args.WwwRedirect != nil {
-		ctx.Log.Warn("dns and wwwRedirect only apply with a domain; they have no effect here.", &pulumi.LogArgs{Resource: site})
+		cfDependencies = append(cfDependencies, domain.Dependencies...)
+	} else if args.Dns != nil || args.WwwRedirect != nil || args.CertificateArn != nil {
+		ctx.Log.Warn("certificateArn, dns and wwwRedirect only apply with a domain; they have no effect here.", &pulumi.LogArgs{Resource: site})
 	}
 
 	// ── CloudFront ───────────────────────────────────────────────
@@ -336,6 +352,7 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 
 	site.URL = siteURL
 	site.CloudFrontDistributionID = distribution.ID().ToStringOutput()
+	site.CloudFrontDomain = distribution.DomainName
 	site.BucketName = bucket.Bucket
 	site.FunctionName = server.functionName
 	site.RoleArn = server.roleArn
@@ -345,6 +362,7 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 	ctx.RegisterResourceOutputs(site, pulumi.Map{
 		"url":                      siteURL,
 		"cloudFrontDistributionId": distribution.ID(),
+		"cloudFrontDomain":         distribution.DomainName,
 		"bucketName":               bucket.Bucket,
 		"functionName":             server.functionName,
 		"roleArn":                  server.roleArn,

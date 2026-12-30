@@ -30,6 +30,10 @@ export class HttpApi extends pulumi.ComponentResource {
      */
     declare public /*out*/ readonly apiEndpoint: pulumi.Output<string>;
     /**
+     * The name to point the custom domain's DNS at when domain.dns is false. Empty without a domain.
+     */
+    declare public /*out*/ readonly apiGatewayDomainTarget: pulumi.Output<string>;
+    /**
      * The API Gateway HTTP API ID.
      */
     declare public /*out*/ readonly apiId: pulumi.Output<string>;
@@ -63,11 +67,13 @@ export class HttpApi extends pulumi.ComponentResource {
             resourceInputs["routes"] = args?.routes;
             resourceInputs["throttling"] = args?.throttling;
             resourceInputs["apiEndpoint"] = undefined /*out*/;
+            resourceInputs["apiGatewayDomainTarget"] = undefined /*out*/;
             resourceInputs["apiId"] = undefined /*out*/;
             resourceInputs["certValidationCname"] = undefined /*out*/;
             resourceInputs["url"] = undefined /*out*/;
         } else {
             resourceInputs["apiEndpoint"] = undefined /*out*/;
+            resourceInputs["apiGatewayDomainTarget"] = undefined /*out*/;
             resourceInputs["apiId"] = undefined /*out*/;
             resourceInputs["certValidationCname"] = undefined /*out*/;
             resourceInputs["url"] = undefined /*out*/;

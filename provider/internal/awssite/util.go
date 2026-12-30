@@ -1,6 +1,3 @@
-// Package awssite provides shared AWS infrastructure helpers for site deployments.
-// It is consumed by provider-specific site components (aws/sveltekitsite, aws/astrosite, etc)
-// and is not intended for use by standalone resource components (aws/lambda, aws/bucket).
 package awssite
 
 import (
