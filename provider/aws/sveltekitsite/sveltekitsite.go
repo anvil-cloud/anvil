@@ -191,6 +191,37 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 		return nil, fmt.Errorf("SvelteKit build failed: %w", err)
 	}
 
+	// ── Custom domain + ACM cert ─────────────────────────────────
+	// Before the server and files, so a wrong certificate or a name that already
+	// has DNS records fails without changing a running site.
+	var certARN pulumi.StringOutput
+	dnsRecordsOutput := pulumi.String("").ToStringOutput()
+	var cfDependencies []pulumi.Resource
+	var domain *awssite.SiteDomain
+	hostname := ""
+
+	if args.Domain != "" {
+		anvilCtx := provider.NewContext(ctx)
+		domain, err = awssite.NewSiteDomain(ctx, site, name, awssite.DomainInputs{
+			Domain:           args.Domain,
+			Dns:              args.Dns,
+			WwwRedirect:      args.WwwRedirect,
+			CertificateArn:   args.CertificateArn,
+			Stage:            anvilCtx.Stage,
+			Environment:      anvilCtx.Environment,
+			OriginProtection: hosting.OriginProtection(),
+			WafAttached:      hosting.WafAttached(),
+		})
+		if err != nil {
+			return nil, fmt.Errorf("custom domain setup failed: %w", err)
+		}
+		hostname = domain.Hostname
+		certARN = domain.CertARN
+		cfDependencies = append(cfDependencies, domain.Dependencies...)
+	} else if args.Dns != nil || args.WwwRedirect != nil || args.CertificateArn != nil {
+		ctx.Log.Warn("certificateArn, dns and wwwRedirect only apply with a domain; they have no effect here.", &pulumi.LogArgs{Resource: site})
+	}
+
 	// ── S3 Bucket ────────────────────────────────────────────────
 	bucketProps := hatch.Merge(args.Hatch["bucket"], pulumi.Map{
 		"forceDestroy": pulumi.Bool(true),
@@ -229,35 +260,6 @@ func NewSvelteKitSite(ctx *pulumi.Context, name string, args SvelteKitSiteArgs, 
 	})
 	if err != nil {
 		return nil, fmt.Errorf("failed to upload static assets: %w", err)
-	}
-
-	// ── Custom domain + ACM cert ─────────────────────────────────
-	var certARN pulumi.StringOutput
-	dnsRecordsOutput := pulumi.String("").ToStringOutput()
-	var cfDependencies []pulumi.Resource
-	var domain *awssite.SiteDomain
-	hostname := ""
-
-	if args.Domain != "" {
-		anvilCtx := provider.NewContext(ctx)
-		domain, err = awssite.NewSiteDomain(ctx, site, name, awssite.DomainInputs{
-			Domain:           args.Domain,
-			Dns:              args.Dns,
-			WwwRedirect:      args.WwwRedirect,
-			CertificateArn:   args.CertificateArn,
-			Stage:            anvilCtx.Stage,
-			Environment:      anvilCtx.Environment,
-			OriginProtection: hosting.OriginProtection(),
-			WafAttached:      hosting.WafAttached(),
-		})
-		if err != nil {
-			return nil, fmt.Errorf("custom domain setup failed: %w", err)
-		}
-		hostname = domain.Hostname
-		certARN = domain.CertARN
-		cfDependencies = append(cfDependencies, domain.Dependencies...)
-	} else if args.Dns != nil || args.WwwRedirect != nil || args.CertificateArn != nil {
-		ctx.Log.Warn("certificateArn, dns and wwwRedirect only apply with a domain; they have no effect here.", &pulumi.LogArgs{Resource: site})
 	}
 
 	// ── CloudFront ───────────────────────────────────────────────

@@ -5,8 +5,9 @@
 // A site component calls it in this order:
 //
 //  1. NewHosting: protection, WAF, origin protection, security headers.
-//  2. Its server: a site Lambda, or NewWebFunctionOrigin.
-//  3. NewSiteDomain: hostnames, certificate and DNS provider.
+//  2. NewSiteDomain: hostnames, certificate and DNS provider. Before the server,
+//     so a refused domain leaves a running site as it was.
+//  3. Its server: a site Lambda, or NewWebFunctionOrigin.
 //  4. BuildCloudFrontArgs: the distribution.
 //  5. SiteDomain.PointAt: DNS records sending the hostnames to it.
 //
@@ -19,6 +20,7 @@
 //	hostname.go           which hostname a stage serves, and its www pair
 //	dnszone.go            which DNS provider, and its zone
 //	domain_checks.go      contradictory settings, and warnings
+//	existing_records.go   refuse names that already have records
 //	certificate.go        use the user's certificate, or issue one
 //	validation_record.go  the DNS record that proves a domain to ACM
 //	domain_records.go     PointAt: records sending the hostnames to CloudFront

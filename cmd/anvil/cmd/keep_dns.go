@@ -120,10 +120,38 @@ func planRelease(ctx context.Context, s auto.Stack) (*apitype.DeploymentV3, map[
 		return nil, nil, err
 	}
 	marked := markKept(deployment, sites)
+	s.Workspace().SetEnvVar(managedDNSEnv, strings.Join(managedDNS(deployment), ","))
 	if discoveryFailed {
 		s.Workspace().SetEnvVar(unseenSitesEnv, strings.Join(unseenSites(deployment, sites), ","))
 	}
 	return deployment, marked, nil
+}
+
+// managedDNSEnv lists the site records this stage manages, as
+// "<provider>|<name>|<type>". A site fails before changing anything when DNS has
+// a record for its name that isn't listed: Anvil never overwrites one, and would
+// otherwise only find out at the end of the deploy. Must match
+// provider/internal/awssite/existing_records.go.
+const managedDNSEnv = "ANVIL_MANAGED_DNS"
+
+func managedDNS(deployment *apitype.DeploymentV3) []string {
+	var out []string
+	for _, r := range deployment.Resources {
+		provider := ""
+		switch string(r.Type) {
+		case typeRoute53Record:
+			provider = "route53"
+		case typeCloudflareRecord:
+			provider = "cloudflare"
+		default:
+			continue
+		}
+		if name, _ := r.Inputs["name"].(string); name != "" && !r.Delete {
+			kind, _ := r.Inputs["type"].(string)
+			out = append(out, provider+"|"+strings.ToLower(strings.TrimSuffix(name, "."))+"|"+kind)
+		}
+	}
+	return out
 }
 
 // unseenSitesEnv lists deployed sites that discovery may have stopped short of.
@@ -165,12 +193,15 @@ type keptResources struct {
 	certs map[string]keptCert
 	// newCerts maps a replaced certificate's URN to the new ARN.
 	newCerts map[string]string
+	// parents are the Certificate components whose certificate was kept.
+	parents map[string]bool
 }
 
 type keptCert struct{ name, arn string }
 
-// record looks at one finished step.
-func (k *keptResources) record(meta apitype.StepEventMetadata, keeping map[string]bool) {
+// record looks at one finished step, and reports whether it left something
+// behind that Pulumi calls deleted.
+func (k *keptResources) record(meta apitype.StepEventMetadata, keeping map[string]bool) bool {
 	op := string(meta.Op)
 	if meta.Type == typeCertificate && op == "create-replacement" && meta.New != nil {
 		if k.newCerts == nil {
@@ -181,10 +212,13 @@ func (k *keptResources) record(meta apitype.StepEventMetadata, keeping map[strin
 
 	old := meta.Old
 	if (op != "delete" && op != "delete-replaced") || old == nil {
-		return
+		return false
+	}
+	if k.parents[meta.URN] {
+		return true // the Certificate component itself; children come first
 	}
 	if !old.RetainOnDelete && !keeping[meta.URN] && meta.Type != typeValidationRecord {
-		return
+		return false
 	}
 	get := func(key string) string {
 		if v := outputString(old.Outputs, key); v != "" {
@@ -211,7 +245,14 @@ func (k *keptResources) record(meta apitype.StepEventMetadata, keeping map[strin
 		}
 		_, name := parseURN(meta.URN)
 		k.certs[meta.URN] = keptCert{name: strings.TrimSuffix(name, "-cert"), arn: get("arn")}
+		if k.parents == nil {
+			k.parents = map[string]bool{}
+		}
+		k.parents[old.Parent] = true
+	default:
+		return false
 	}
+	return true
 }
 
 // lines are the warnings to show, one per block.

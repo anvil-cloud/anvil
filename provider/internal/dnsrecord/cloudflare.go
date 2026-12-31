@@ -35,6 +35,20 @@ func (z *cloudflareZone) find(ctx context.Context, name string) (string, error) 
 	return records[0].Content, nil
 }
 
+func (z *cloudflareZone) types(ctx context.Context, name string) ([]string, error) {
+	var records []struct {
+		Type string `json:"type"`
+	}
+	if _, err := z.api.Do(ctx, http.MethodGet, fmt.Sprintf("/zones/%s/dns_records?name=%s", z.id, url.QueryEscape(name)), nil, &records); err != nil {
+		return nil, err
+	}
+	var types []string
+	for _, r := range records {
+		types = append(types, r.Type)
+	}
+	return types, nil
+}
+
 func (z *cloudflareZone) add(ctx context.Context, name, value string) error {
 	_, err := z.api.Do(ctx, http.MethodPost, fmt.Sprintf("/zones/%s/dns_records", z.id), map[string]any{
 		"type": "CNAME", "name": name, "content": value, "ttl": 60,

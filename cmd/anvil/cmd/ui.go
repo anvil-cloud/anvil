@@ -45,6 +45,8 @@ func plainIcon(op string, failed bool, preview bool) string {
 		switch op {
 		case "delete", "delete-replaced":
 			return "[-]"
+		case "keep":
+			return "[=]"
 		case "update", "replace", "create-replacement":
 			return "[~]"
 		default:
@@ -149,6 +151,8 @@ type trackedResource struct {
 	startTime time.Time
 	endTime   time.Time
 	failed    bool
+	// kept is a "delete" that leaves the resource in the cloud.
+	kept bool
 	// printed is set once the resource's line is shown. Pulumi reports a
 	// component's outputs twice (registration and registerOutputs), and the
 	// line must appear once.
@@ -240,6 +244,17 @@ func opVerb(op string, preview bool) string {
 	}
 }
 
+// verb says what happened to the resource, or will.
+func (tr *trackedResource) verb(preview bool) string {
+	if !tr.kept {
+		return opVerb(tr.op, preview)
+	}
+	if preview {
+		return "will keep"
+	}
+	return "kept"
+}
+
 func opSpinnerVerb(op string, preview bool) string {
 	if preview {
 		return "checking..."
@@ -266,6 +281,8 @@ func opIcon(op string, failed bool, preview bool) string {
 		switch op {
 		case "delete", "delete-replaced":
 			return red("-")
+		case "keep":
+			return yellow("=")
 		case "update", "replace", "create-replacement":
 			return yellow("~")
 		default:
@@ -477,12 +494,12 @@ func (h *EventHandler) handleResOutputs(e *apitype.ResOutputsEvent) {
 		return
 	}
 	tr.endTime = time.Now()
-	h.kept.record(meta, h.keeping)
+	tr.kept = h.kept.record(meta, h.keeping)
 
 	// Full log captures every resource (incl. internal/child), unlike stdout.
 	// The raw op is included so replacements aren't mistaken for plain creates.
 	if tr.op != "same" && tr.op != "read" {
-		h.logf("%-10s %s :: %s [%s] (%s)", opVerb(tr.op, h.isPreview()),
+		h.logf("%-10s %s :: %s [%s] (%s)", tr.verb(h.isPreview()),
 			tr.typeName, tr.name, tr.op, formatDuration(tr.endTime.Sub(tr.startTime)))
 	}
 
@@ -609,14 +626,17 @@ func (h *EventHandler) printResourceLine(tr *trackedResource) {
 		return
 	}
 
-	verb := opVerb(tr.op, h.isPreview())
+	verb, op := tr.verb(h.isPreview()), tr.op
+	if tr.kept {
+		op = "keep"
+	}
 	timing := fmt.Sprintf("(%s)", formatDuration(duration))
 
 	if isTTY() {
-		icon := opIcon(tr.op, false, h.isPreview())
+		icon := opIcon(op, false, h.isPreview())
 		fmt.Printf("%s%s %-14s %-10s %s\n", indent, icon, bold(displayName), verb, dim(timing))
 	} else {
-		icon := plainIcon(tr.op, false, h.isPreview())
+		icon := plainIcon(op, false, h.isPreview())
 		fmt.Printf("%s%s %-14s %-10s %s\n", indent, icon, displayName, verb, timing)
 	}
 }
@@ -662,7 +682,11 @@ func (h *EventHandler) PrintSummary(stage string) {
 		case "update":
 			counts["updated"]++
 		case "delete", "delete-replaced":
-			counts["deleted"]++
+			if tr.kept {
+				counts["kept"]++
+			} else {
+				counts["deleted"]++
+			}
 		case "replace":
 			counts["replaced"]++
 		}
@@ -701,6 +725,9 @@ func (h *EventHandler) PrintSummary(stage string) {
 		if c, ok := counts["deleted"]; ok {
 			summaryParts = append(summaryParts, fmt.Sprintf("%d to delete", c))
 		}
+		if c, ok := counts["kept"]; ok {
+			summaryParts = append(summaryParts, fmt.Sprintf("%d to keep", c))
+		}
 	} else {
 		if c, ok := counts["created"]; ok {
 			summaryParts = append(summaryParts, fmt.Sprintf("%d created", c))
@@ -713,6 +740,9 @@ func (h *EventHandler) PrintSummary(stage string) {
 		}
 		if c, ok := counts["deleted"]; ok {
 			summaryParts = append(summaryParts, fmt.Sprintf("%d deleted", c))
+		}
+		if c, ok := counts["kept"]; ok {
+			summaryParts = append(summaryParts, fmt.Sprintf("%d kept", c))
 		}
 	}
 

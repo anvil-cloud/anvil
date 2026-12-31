@@ -11,8 +11,8 @@ import (
 	"github.com/anvil-cloud/anvil/provider/sites"
 )
 
-// KeepDNSManifestPath is where build mode records the sites whose DNS records
-// must survive a settings change, so `anvil deploy` can stop managing them
+// KeepDNSManifestPath is where build mode records every site with a domain, and
+// which of its DNS records must survive a settings change, so `anvil deploy` can stop managing them
 // without deleting them. Must match cmd/anvil/cmd/keep_dns.go.
 const KeepDNSManifestPath = ".anvil/keep-dns.json"
 
@@ -30,7 +30,7 @@ const (
 type KeepDNSEntry struct {
 	Type string `json:"type"`
 	Name string `json:"name"`
-	Keep string `json:"keep"`
+	Keep string `json:"keep"` // empty: nothing
 }
 
 var keepDNSMu sync.Mutex
@@ -65,10 +65,13 @@ func checkSeen(typeToken, name string) error {
 // thing in the component, so a later failure can't lose the entry.
 func RecordKeepDNS(typeToken, name, domain string, certificate *sites.SiteCertificateArgs, dns *sites.SiteDnsArgs, environment string) error {
 	keep := keepDNS(certificate, dns, environment)
-	if domain == "" || keep == "" {
+	if domain == "" {
 		return nil
 	}
 	if os.Getenv("ANVIL_BUILD_MODE") != "true" {
+		if keep == "" {
+			return nil
+		}
 		return checkSeen(typeToken, name)
 	}
 	keepDNSMu.Lock()

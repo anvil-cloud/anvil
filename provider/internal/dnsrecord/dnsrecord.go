@@ -31,6 +31,7 @@
 // This file is the resource: its inputs, state and lifecycle.
 //
 //	ensure.go       add the record or reuse it (steps 2 and 3)
+//	addresses.go    which address records a name has, for sites
 //	route53.go      read and add in Route53
 //	cloudflare.go   read and add in Cloudflare
 //

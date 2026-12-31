@@ -18,6 +18,9 @@ type fakeZone struct {
 }
 
 func (z *fakeZone) find(_ context.Context, name string) (string, error) { return z.records[name], nil }
+func (z *fakeZone) types(context.Context, string) ([]string, error) {
+	return []string{"A", "MX", "TXT", "AAAA"}, nil
+}
 func (z *fakeZone) add(_ context.Context, name, value string) error {
 	z.adds++
 	if z.raced != "" {

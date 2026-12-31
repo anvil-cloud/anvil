@@ -34,6 +34,7 @@ Legend: ✅ pass · ⚠️ fixed, not verified by a deploy · ⏭ not run
 | 1 | Good, wrong and unreadable certificates; a live-site switch | Fake local AWS; offline |
 | 2 | Previews, before and after the code was split into one file per job | Real AWS |
 | 3 | Deploys, changes and destroys, as an administrator | Real AWS, Pulumi state kept locally |
+| 4 | Bugs 4 and 5 re-run after their fixes | Fake local AWS, with the state saved in round 3 |
 
 ## 3. Results
 
@@ -70,7 +71,7 @@ The sites were requested about every 1.7 s throughout: 503 requests, none failed
 | Anvil's certificate to `certificateArn` | Site stays up; records kept and listed; old certificate deleted | ✅ | New certificate served; the three records still there |
 | Change `domains` on a certificate in use | New ARN; old one keeps serving; both named | ✅ | Both `ISSUED`; warning gives both ARNs |
 | Swap the new ARN into the site | Site stays up | ✅ | Old certificate no longer in use |
-| Move back to an Anvil certificate | Refused, as the kept records exist | ✅ | `already exists, and Anvil doesn't overwrite it`; site stays up |
+| Move back to an Anvil certificate | Refused, as the kept records exist | ✅ | Site stayed up. Now refused at preview (bug 5) |
 
 ### Phase 4 — Destroy
 
@@ -104,13 +105,11 @@ The sites were requested about every 1.7 s throughout: 503 requests, none failed
 | 1 | If the CLI couldn't work out which sites were switching, a deploy could have deleted a live site's DNS records | That site now fails instead | ⚠️ unit tests only |
 | 2 | Preview listed the internal validation record as one of the user's components | Hidden, like other internal resources | ✅ preview |
 | 3 | Errors had Pulumi's "awaiting input property" text in front | Removed | ✅ unit test and preview |
+| 4 | Records and certificates that are kept were listed as "deleted" | Listed as "kept" | ✅ round 4: switch preview and `Certificate` destroy |
+| 5 | Moving back to an Anvil certificate was only refused after CloudFront had changed, about 3 minutes in | Refused at preview. The domain step now runs before the server and files, so a refused deploy changes nothing | ✅ round 4: preview and deploy; no AWS call that changes anything |
 
 ## 5. Known issues and gaps
 
-- With `--verbose`, records and certificates that are kept show as "deleted" in
-  the list. The warning under it is right.
-- Moving back to an Anvil certificate is only refused near the end of the deploy,
-  after CloudFront has switched. The site stays up.
 - Changing `domains` names the old certificate once. A later destroy lists only
   the current one.
 - A failed deploy prints a clear message, then a long Node stack trace.
@@ -140,12 +139,12 @@ The sites were requested about every 1.7 s throughout: 503 requests, none failed
 | File | Covers |
 |---|---|
 | `provider/internal/cert/*_test.go` | Reading ARNs, picking by account, wildcard coverage, every error and warning |
-| `provider/internal/dnsrecord/ensure_test.go` | Add, reuse, refuse a different value; no DNS calls at preview |
-| `provider/internal/awssite/{hostname,dnszone,keep_dns}_test.go` | Hostnames per stage, provider choice, what the CLI is told to keep |
+| `provider/internal/dnsrecord/*_test.go` | Add, reuse, refuse a different value; no DNS calls at preview |
+| `provider/internal/awssite/{hostname,dnszone,existing_records,keep_dns}_test.go` | Hostnames per stage, provider choice, refusing names that already have records, what the CLI is told to keep |
 | `provider/aws/certificate/*_test.go` | Kept on delete, default region, apex and wildcard sharing a record, manual DNS, input errors |
 | `provider/aws/webfunction/certificate_test.go` | 🔒 Own certificate creates no ACM or DNS resources; a provider adds only site records; `addOnly` on every record; no change without `certificateArn` |
 | `provider/internal/apigateway/certificate_test.go`, `provider/aws/cognitoUserPool/certificate_test.go` | The checks on `HttpApi` and `CognitoUserPool` |
-| `cmd/anvil/cmd/keep_dns_test.go` | Marking records in state, sites that couldn't be read, messages |
+| `cmd/anvil/cmd/keep_dns_test.go` | Marking records in state, listing the ones a stage manages, sites that couldn't be read, "kept" and the messages |
 
 ## 8. Cleanup
 

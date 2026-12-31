@@ -11,6 +11,8 @@ type zone interface {
 	// find returns the CNAME's value, or "" when there isn't one.
 	find(ctx context.Context, name string) (string, error)
 	add(ctx context.Context, name, value string) error
+	// types lists the types of the records name has.
+	types(ctx context.Context, name string) ([]string, error)
 }
 
 // openZone connects to the record's DNS provider. Tests replace it.

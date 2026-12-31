@@ -158,6 +158,9 @@ func TestOwnCertificateRefused(t *testing.T) {
 			if got := m.names("cloudfront/distribution"); len(got) > 0 {
 				t.Error("changed CloudFront before the check")
 			}
+			if got := m.names("aws:lambda/"); len(got) > 0 {
+				t.Errorf("changed the server before the check: %v", got)
+			}
 		})
 	}
 }

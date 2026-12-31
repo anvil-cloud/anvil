@@ -257,7 +257,9 @@ in a warning at preview and deploy.
 - **Deleted:** Anvil's old certificate, once CloudFront uses the new one.
 - **Later destroy:** the kept records are left for the user to delete.
 - **Switching back:** the kept site records must be deleted first, as Anvil never
-  overwrites them. That means a short outage; the docs say so.
+  overwrites them. That means a short outage; the docs say so. A name that
+  already has records this stage doesn't manage fails at preview, before anything
+  changes. If DNS can't be read, the provider refuses it later instead.
 
 **How:** before the deploy, the CLI marks the records "retain on delete" in
 Pulumi's state. Pulumi then drops them without calling the DNS provider, so the

@@ -61,29 +61,9 @@ func NewWebFunction(ctx *pulumi.Context, name string, args WebFunctionArgs, opts
 		return nil, err
 	}
 
-	// ── Web Function origin ──
-	zipPath, _ := ctx.GetConfig("anvil:fn-" + name)
-	perf := WebFunctionPerformanceArgs{}
-	if args.Performance != nil {
-		perf = *args.Performance
-	}
-	origin, err := awssite.NewWebFunctionOrigin(ctx, w, name, awssite.WebFunctionOriginInputs{
-		Mode:             hosting.Mode,
-		ZipPath:          zipPath,
-		Environment:      args.Environment,
-		SourceMaps:       boolOr(args.SourceMaps, true),
-		Timeout:          timeoutOf(args),
-		MaxConcurrency:   perf.MaxConcurrency,
-		MaxEnvironments:  perf.MaxEnvironments,
-		RateLimit:        perf.RateLimit,
-		LogRetentionDays: retentionDays(args.LogRetention),
-		Hatch:            args.Hatch,
-	})
-	if err != nil {
-		return nil, err
-	}
-
 	// ── Custom domain + certificate ──
+	// Before the server, so a wrong certificate or a name that already
+	// has DNS records fails without changing a running site.
 	var certARN pulumi.StringOutput
 	var domain *awssite.SiteDomain
 	var cfDeps []pulumi.Resource
@@ -110,6 +90,28 @@ func NewWebFunction(ctx *pulumi.Context, name string, args WebFunctionArgs, opts
 		cfDeps = append(cfDeps, domain.Dependencies...)
 	} else if args.Dns != nil || args.CertificateArn != nil {
 		ctx.Log.Warn("certificateArn and dns only apply with a domain; they have no effect here.", &pulumi.LogArgs{Resource: w})
+	}
+
+	// ── Web Function origin ──
+	zipPath, _ := ctx.GetConfig("anvil:fn-" + name)
+	perf := WebFunctionPerformanceArgs{}
+	if args.Performance != nil {
+		perf = *args.Performance
+	}
+	origin, err := awssite.NewWebFunctionOrigin(ctx, w, name, awssite.WebFunctionOriginInputs{
+		Mode:             hosting.Mode,
+		ZipPath:          zipPath,
+		Environment:      args.Environment,
+		SourceMaps:       boolOr(args.SourceMaps, true),
+		Timeout:          timeoutOf(args),
+		MaxConcurrency:   perf.MaxConcurrency,
+		MaxEnvironments:  perf.MaxEnvironments,
+		RateLimit:        perf.RateLimit,
+		LogRetentionDays: retentionDays(args.LogRetention),
+		Hatch:            args.Hatch,
+	})
+	if err != nil {
+		return nil, err
 	}
 
 	// ── CloudFront: every request to the Web Function, nothing cached ──

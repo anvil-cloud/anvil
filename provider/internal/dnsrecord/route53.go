@@ -50,6 +50,23 @@ func (z *route53Zone) find(ctx context.Context, name string) (string, error) {
 	return "", nil
 }
 
+func (z *route53Zone) types(ctx context.Context, name string) ([]string, error) {
+	out, err := z.api.ListResourceRecordSets(ctx, &route53.ListResourceRecordSetsInput{
+		HostedZoneId:    aws.String(z.id),
+		StartRecordName: aws.String(name), // sorted by name, then type
+	})
+	if err != nil {
+		return nil, err
+	}
+	var types []string
+	for _, r := range out.ResourceRecordSets {
+		if clean(aws.ToString(r.Name)) == name {
+			types = append(types, string(r.Type))
+		}
+	}
+	return types, nil
+}
+
 func (z *route53Zone) add(ctx context.Context, name, value string) error {
 	_, err := z.api.ChangeResourceRecordSets(ctx, &route53.ChangeResourceRecordSetsInput{
 		HostedZoneId: aws.String(z.id),

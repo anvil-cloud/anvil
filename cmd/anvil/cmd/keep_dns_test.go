@@ -151,3 +151,41 @@ func TestInternalResourcesArentComponents(t *testing.T) {
 		}
 	}
 }
+
+func TestKeptIsntShownAsDeleted(t *testing.T) {
+	var k keptResources
+	cert := step("delete", typeCertificate, "app-cert", true, nil)
+	component := step("delete", "anvil:aws:Certificate", "app", false, nil)
+	cert.Old.Parent = component.URN
+	if !k.record(cert, nil) || !k.record(component, nil) {
+		t.Error("a kept certificate, or its component, counts as deleted")
+	}
+	if k.record(step("delete", "anvil:aws:SvelteKitSite", "web", false, nil), nil) ||
+		k.record(step("delete", typeRoute53Record, "web-domain-a", false, nil), nil) {
+		t.Error("something really deleted counts as kept")
+	}
+
+	kept, gone := &trackedResource{op: "delete", kept: true}, &trackedResource{op: "delete"}
+	for got, want := range map[string]string{
+		kept.verb(false): "kept", kept.verb(true): "will keep", gone.verb(false): "deleted", gone.verb(true): "will delete",
+	} {
+		if got != want {
+			t.Errorf("got %q, want %q", got, want)
+		}
+	}
+}
+
+func TestManagedDNS(t *testing.T) {
+	r := func(typ, name, kind string, pendingDelete bool) apitype.ResourceV3 {
+		return apitype.ResourceV3{Type: tokens.Type(typ), Delete: pendingDelete, Inputs: map[string]any{"name": name, "type": kind}}
+	}
+	got := managedDNS(&apitype.DeploymentV3{Resources: []apitype.ResourceV3{
+		r(typeRoute53Record, "App.example.com.", "A", false),
+		r(typeCloudflareRecord, "app.example.net", "CNAME", false),
+		r(typeRoute53Record, "old.example.com", "A", true),
+		r("aws:s3/bucket:Bucket", "app", "", false),
+	}})
+	if want := []string{"route53|app.example.com|A", "cloudflare|app.example.net|CNAME"}; !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
+	}
+}

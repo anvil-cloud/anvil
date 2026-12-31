@@ -13,7 +13,8 @@ import (
 //  2. DNS: the provider and its zone; none for a site that brings its
 //     certificate and sets no provider (dnszone.go).
 //  3. Settings: refuse contradictions, warn about risks (domain_checks.go).
-//  4. Certificate: check the user's, or issue one (certificate.go).
+//  4. Existing records: refuse to take over a name (existing_records.go).
+//  5. Certificate: check the user's, or issue one (certificate.go).
 //
 // PointAt runs after, and creates the site's records (domain_records.go).
 
@@ -88,6 +89,9 @@ func NewSiteDomain(ctx *pulumi.Context, parent pulumi.Resource, name string, in 
 		return nil, err
 	}
 	if err := d.checkOptions(in, dns); err != nil {
+		return nil, err
+	}
+	if err := d.checkExistingRecords(); err != nil {
 		return nil, err
 	}
 
