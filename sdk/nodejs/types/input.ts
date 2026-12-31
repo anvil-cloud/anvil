@@ -2424,6 +2424,20 @@ export namespace aws {
     }
 
     /**
+     * SiteCertificateArgs lists existing ACM certificates, by environment. Anvil uses the one in the account being deployed to, and preview fails if a list has none for it. Each must be in us-east-1, issued, and cover the hostnames the stage serves.
+     */
+    export interface SiteCertificateArgs {
+        /**
+         * Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+         */
+        nonprod?: pulumi.Input<pulumi.Input<string>[]>;
+        /**
+         * Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+         */
+        prod?: pulumi.Input<pulumi.Input<string>[]>;
+    }
+
+    /**
      * SiteDnsArgs controls where the site's DNS records are created. Only used when domain is set. Set at most one of route53, cloudflare or manual. Without any, Anvil uses Route53 when it finds a matching public hosted zone and falls back to manual otherwise. An existing record for a name the site needs fails the deploy; Anvil never overwrites it.
      */
     export interface SiteDnsArgs {
@@ -2459,6 +2473,10 @@ export namespace aws {
      * SiteDnsRoute53Args configures Route53 DNS for a site.
      */
     export interface SiteDnsRoute53Args {
+        /**
+         * AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
+         */
+        addOnly?: pulumi.Input<boolean>;
         /**
          * RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials.
          */

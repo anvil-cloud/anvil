@@ -268,6 +268,10 @@ type HttpApi struct {
 	// Otherwise it is the execute-api endpoint URL.
 	Url pulumi.StringOutput `pulumi:"url"`
 
+	// ApiGatewayDomainTarget is the name to point the custom domain's DNS at
+	// when domain.dns is false. Empty without a domain.
+	ApiGatewayDomainTarget pulumi.StringOutput `pulumi:"apiGatewayDomainTarget"`
+
 	// CertValidationCname is the ACM cert validation CNAME record.
 	// Only populated when dns: false and certificateArn is omitted.
 	// Add this record in Cloudflare then re-run deploy.
@@ -588,12 +592,14 @@ func NewHttpApi(ctx *pulumi.Context, name string, args HttpApiArgs, opts ...pulu
 	}
 
 	h.CertValidationCname = base.CertValidationCname
+	h.ApiGatewayDomainTarget = base.ApiGatewayDomainTarget
 
 	ctx.RegisterResourceOutputs(h, pulumi.Map{
-		"apiId":               api.ID(),
-		"apiEndpoint":         api.ApiEndpoint,
-		"url":                 h.Url,
-		"certValidationCname": base.CertValidationCname,
+		"apiId":                  api.ID(),
+		"apiEndpoint":            api.ApiEndpoint,
+		"url":                    h.Url,
+		"certValidationCname":    base.CertValidationCname,
+		"apiGatewayDomainTarget": base.ApiGatewayDomainTarget,
 	})
 
 	return h, nil

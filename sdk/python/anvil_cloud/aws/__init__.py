@@ -9,6 +9,7 @@ import typing
 from ._enums import *
 from .auto_scaling_group import *
 from .bucket import *
+from .certificate import *
 from .cognito_auth import *
 from .cognito_user_pool import *
 from .compliance_scanner import *

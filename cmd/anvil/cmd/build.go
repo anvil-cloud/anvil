@@ -72,6 +72,10 @@ type buildManifest struct {
 //
 // A separate stack instance is used for discovery so the real deploy stack
 // is never contaminated with build mode env vars.
+// discoveryFailed is whether the last discovery run ended in an error, so its
+// manifests may be missing components.
+var discoveryFailed bool
+
 func discoverFunctions(ctx context.Context, stage string) ([]FunctionSpec, error) {
 	// ── Clean previous manifest ────────────────────────
 	if err := os.Remove(manifestPath); err != nil && !os.IsNotExist(err) {
@@ -79,6 +83,10 @@ func discoverFunctions(ctx context.Context, stage string) ([]FunctionSpec, error
 	}
 	if err := os.Remove(dsqlStreamManifestPath); err != nil && !os.IsNotExist(err) {
 		return nil, fmt.Errorf("failed to clean DSQL stream manifest: %w", err)
+	}
+
+	if err := os.Remove(keepDNSManifestPath); err != nil && !os.IsNotExist(err) {
+		return nil, fmt.Errorf("failed to clean DNS manifest: %w", err)
 	}
 
 	// ── Build discovery stack ──────────────────────────
@@ -138,6 +146,8 @@ func discoverFunctions(ctx context.Context, stage string) ([]FunctionSpec, error
 		optpreview.SuppressProgress(),
 		optpreview.SuppressOutputs(),
 	)
+
+	discoveryFailed = err != nil
 
 	// Preview errors are expected in build mode — resources return empty structs.
 	// Only fail if no manifest was written and there was an error.

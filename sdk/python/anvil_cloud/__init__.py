@@ -32,6 +32,7 @@ _utilities.register(
   "classes": {
    "anvil:aws:AutoScalingGroup": "AutoScalingGroup",
    "anvil:aws:Bucket": "Bucket",
+   "anvil:aws:Certificate": "Certificate",
    "anvil:aws:CognitoAuth": "CognitoAuth",
    "anvil:aws:CognitoUserPool": "CognitoUserPool",
    "anvil:aws:ComplianceScanner": "ComplianceScanner",

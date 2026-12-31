@@ -7,9 +7,11 @@ import (
 	"os"
 
 	"github.com/anvil-cloud/anvil/provider/internal/cfrule"
+	"github.com/anvil-cloud/anvil/provider/internal/dnsrecord"
 	"github.com/pulumi/pulumi-go-provider/infer"
 	awsautoScalingGroup "github.com/anvil-cloud/anvil/provider/aws/autoScalingGroup"
 	awsbucket "github.com/anvil-cloud/anvil/provider/aws/bucket"
+	awscertificate "github.com/anvil-cloud/anvil/provider/aws/certificate"
 	awscognitoAuth "github.com/anvil-cloud/anvil/provider/aws/cognitoAuth"
 	awscognitoUserPool "github.com/anvil-cloud/anvil/provider/aws/cognitoUserPool"
 	awscomplianceScanner "github.com/anvil-cloud/anvil/provider/aws/complianceScanner"
@@ -39,6 +41,7 @@ func main() {
 		WithComponents(
 			infer.ComponentF(awsautoScalingGroup.NewAutoScalingGroup),
 			infer.ComponentF(awsbucket.NewBucket),
+			infer.ComponentF(awscertificate.NewCertificate),
 			infer.ComponentF(awscognitoAuth.NewCognitoAuth),
 			infer.ComponentF(awscognitoUserPool.NewCognitoUserPool),
 			infer.ComponentF(awscomplianceScanner.NewComplianceScanner),
@@ -63,6 +66,7 @@ func main() {
 		WithResources(
 			// Internal resources: created by components, not exposed in the SDKs.
 			infer.Resource(&cfrule.OriginSecretRule{}),
+			infer.Resource(&dnsrecord.ValidationRecord{}),
 			awsorgAccount.Resource(),
 			awsorgImportedAccount.Resource(),
 		).
@@ -71,5 +75,5 @@ func main() {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
-	p.Run(context.Background(), "anvil", "0.1.32")
+	p.Run(context.Background(), "anvil", "0.1.33")
 }

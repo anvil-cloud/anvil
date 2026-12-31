@@ -215,6 +215,8 @@ __all__ = [
     'QueueLambdaConsumerArgsArgsDict',
     'QueueOverridesArgs',
     'QueueOverridesArgsDict',
+    'SiteCertificateArgs',
+    'SiteCertificateArgsDict',
     'SiteDnsCloudflareArgs',
     'SiteDnsCloudflareArgsDict',
     'SiteDnsRoute53Args',
@@ -11252,6 +11254,60 @@ class QueueOverridesArgs:
         pulumi.set(self, "visibility_timeout_seconds", value)
 
 
+class SiteCertificateArgsDict(TypedDict):
+    """
+    SiteCertificateArgs lists existing ACM certificates, by environment. Anvil uses the one in the account being deployed to, and preview fails if a list has none for it. Each must be in us-east-1, issued, and cover the hostnames the stage serves.
+    """
+    nonprod: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]
+    """
+    Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+    """
+    prod: NotRequired[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]
+    """
+    Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+    """
+
+@pulumi.input_type
+class SiteCertificateArgs:
+    def __init__(__self__, *,
+                 nonprod: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None,
+                 prod: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]] = None):
+        """
+        SiteCertificateArgs lists existing ACM certificates, by environment. Anvil uses the one in the account being deployed to, and preview fails if a list has none for it. Each must be in us-east-1, issued, and cover the hostnames the stage serves.
+
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] nonprod: Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+        :param pulumi.Input[Sequence[pulumi.Input[_builtins.str]]] prod: Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+        """
+        if nonprod is not None:
+            pulumi.set(__self__, "nonprod", nonprod)
+        if prod is not None:
+            pulumi.set(__self__, "prod", prod)
+
+    @_builtins.property
+    @pulumi.getter
+    def nonprod(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]:
+        """
+        Nonprod lists the certificate ARNs for every other stage, one per AWS account. Unset: Anvil issues a certificate.
+        """
+        return pulumi.get(self, "nonprod")
+
+    @nonprod.setter
+    def nonprod(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "nonprod", value)
+
+    @_builtins.property
+    @pulumi.getter
+    def prod(self) -> Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]:
+        """
+        Prod lists the certificate ARNs for prod stages, one per AWS account. Unset: Anvil issues a certificate.
+        """
+        return pulumi.get(self, "prod")
+
+    @prod.setter
+    def prod(self, value: Optional[pulumi.Input[Sequence[pulumi.Input[_builtins.str]]]]):
+        pulumi.set(self, "prod", value)
+
+
 class SiteDnsCloudflareArgsDict(TypedDict):
     """
     SiteDnsCloudflareArgs configures Cloudflare DNS for a site.
@@ -11290,6 +11346,10 @@ class SiteDnsRoute53ArgsDict(TypedDict):
     """
     SiteDnsRoute53Args configures Route53 DNS for a site.
     """
+    add_only: NotRequired[pulumi.Input[_builtins.bool]]
+    """
+    AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
+    """
     role_arn: NotRequired[pulumi.Input[_builtins.str]]
     """
     RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials.
@@ -11298,14 +11358,30 @@ class SiteDnsRoute53ArgsDict(TypedDict):
 @pulumi.input_type
 class SiteDnsRoute53Args:
     def __init__(__self__, *,
+                 add_only: Optional[pulumi.Input[_builtins.bool]] = None,
                  role_arn: Optional[pulumi.Input[_builtins.str]] = None):
         """
         SiteDnsRoute53Args configures Route53 DNS for a site.
 
+        :param pulumi.Input[_builtins.bool] add_only: AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
         :param pulumi.Input[_builtins.str] role_arn: RoleArn is an IAM role in the AWS account that owns the hosted zone (e.g. a network account). Anvil assumes it for the zone lookup and record changes only; the certificate and CloudFront stay in the deploy account. Default: the deploy credentials.
         """
+        if add_only is not None:
+            pulumi.set(__self__, "add_only", add_only)
         if role_arn is not None:
             pulumi.set(__self__, "role_arn", role_arn)
+
+    @_builtins.property
+    @pulumi.getter(name="addOnly")
+    def add_only(self) -> Optional[pulumi.Input[_builtins.bool]]:
+        """
+        AddOnly makes Anvil only add records, never change or delete them, so the deploy role can be limited to route53's CREATE action. Destroy leaves the records in Route53 and lists them; delete them by hand before deploying the same domain again. Default: false.
+        """
+        return pulumi.get(self, "add_only")
+
+    @add_only.setter
+    def add_only(self, value: Optional[pulumi.Input[_builtins.bool]]):
+        pulumi.set(self, "add_only", value)
 
     @_builtins.property
     @pulumi.getter(name="roleArn")

@@ -265,6 +265,14 @@ func main() {
 			ArgsStruct:      "WebFunctionArgs",
 			ComponentStruct: "WebFunction",
 		},
+		{
+			Cloud:           "aws",
+			Resource:        "certificate",
+			Token:           "anvil:aws:Certificate",
+			GoFile:          "aws/certificate/certificate.go",
+			ArgsStruct:      "CertificateArgs",
+			ComponentStruct: "Certificate",
+		},
 		/* {
 			Cloud:           "gcp",
 			Resource:        "sveltekitsite",
@@ -513,6 +521,10 @@ func goTypeToSchemaProperty(f parsedField, cloud string, nestedTypes map[string]
 		// Values may be plain strings or Pulumi outputs (e.g. runtimeEnvironment).
 		prop.Type = "object"
 		prop.AdditionalProperties = &schemaProperty{Type: "string"}
+	case goType == "StringArrayInput":
+		// A list whose values may be plain strings or Pulumi outputs.
+		prop.Type = "array"
+		prop.Items = &schemaProperty{Type: "string"}
 	case strings.HasPrefix(goType, "[]"):
 		prop.Type = "array"
 		elemType := strings.TrimPrefix(goType, "[]")

@@ -66,6 +66,7 @@ import (
 	"os"
 
 	"github.com/anvil-cloud/anvil/provider/internal/cfrule"
+	"github.com/anvil-cloud/anvil/provider/internal/dnsrecord"
 	"github.com/pulumi/pulumi-go-provider/infer"
 {{- range .Components }}
 	{{ .Alias }} "{{ .ImportPath }}"
@@ -85,6 +86,7 @@ func main() {
 		WithResources(
 			// Internal resources: created by components, not exposed in the SDKs.
 			infer.Resource(&cfrule.OriginSecretRule{}),
+			infer.Resource(&dnsrecord.ValidationRecord{}),
 {{- range .Resources }}
 			{{ .Alias }}.Resource(),
 {{- end }}

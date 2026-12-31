@@ -237,7 +237,7 @@ Every component behaves identically across all three SDKs.
 | Compute    | Lambda, Ec2Instance                                    |
 | Storage    | Bucket                                                 |
 | Database   | DynamoDB, DSQL, DSQLConnect                            |
-| Networking | Vpc, VpcEndpoint                                       |
+| Networking | Vpc, VpcEndpoint, Certificate                          |
 | Messaging  | Queue, EventBus, KinesisStream                         |
 | API & Auth | HttpApi, CognitoUserPool, CognitoAuth, OAuthAuthorizer |
 | Hosting    | SvelteKitSite                                          |

@@ -25,6 +25,8 @@ func (m *module) Construct(ctx *pulumi.Context, name, typ, urn string) (r pulumi
 		r = &AutoScalingGroup{}
 	case "anvil:aws:Bucket":
 		r = &Bucket{}
+	case "anvil:aws:Certificate":
+		r = &Certificate{}
 	case "anvil:aws:CognitoAuth":
 		r = &CognitoAuth{}
 	case "anvil:aws:CognitoUserPool":

@@ -181,8 +181,11 @@ func setupCertificate(
 	skipDns bool,
 	parent pulumi.Resource,
 ) (pulumi.StringOutput, pulumi.AnyOutput, error) {
-	// BYO cert — use the provided ARN directly, no validation needed.
+	// BYO cert — check it, then use the ARN directly.
 	if domain.CertificateArn != "" {
+		if err := checkCertificate(ctx, domain, parent); err != nil {
+			return pulumi.StringOutput{}, pulumi.AnyOutput{}, err
+		}
 		return pulumi.String(domain.CertificateArn).ToStringOutput(), pulumi.Any(nil), nil
 	}
 

@@ -47,9 +47,13 @@
         "certValidationCname": {
           "$ref": "#/types/anvil:aws:HttpApiCertValidationCname",
           "description": "ACM cert validation CNAME. Only populated when domain.dns: false and domain.certificateArn is omitted. Add this record in Cloudflare (or your DNS provider) then re-run deploy — Anvil blocks until ACM confirms validation."
+        },
+        "apiGatewayDomainTarget": {
+          "type": "string",
+          "description": "The name to point the custom domain's DNS at when domain.dns is false. Empty without a domain."
         }
       },
-      "required": ["apiId", "apiEndpoint", "url", "certValidationCname"]
+      "required": ["apiId", "apiEndpoint", "url", "certValidationCname", "apiGatewayDomainTarget"]
     }
   },
   "types": {

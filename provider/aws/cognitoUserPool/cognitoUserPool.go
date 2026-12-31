@@ -631,6 +631,9 @@ func NewCognitoUserPool(ctx *pulumi.Context, name string, args CognitoUserPoolAr
 			if hui.AcmCertificateArn == "" {
 				return nil, fmt.Errorf("CognitoUserPool %q: hostedUi.acmCertificateArn is required when customDomain is true — certificate must be in us-east-1", name)
 			}
+			if err := checkCertificate(ctx, comp, hui); err != nil {
+				return nil, fmt.Errorf("CognitoUserPool %q: %w", name, err)
+			}
 			domainMap["customDomainConfig"] = pulumi.Map{
 				"certificateArn": pulumi.String(hui.AcmCertificateArn),
 			}

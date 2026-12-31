@@ -1,13 +1,31 @@
 package cmd
 
 import (
+	"regexp"
 	"strings"
 )
+
+// inputNoise is what Pulumi puts before an error raised while working out a
+// resource's inputs.
+var inputNoise = regexp.MustCompile(`(marshaling properties: )?awaiting input property "[^"]*": `)
 
 // mapError rewrites common Pulumi/cloud errors into Anvil-branded messages.
 // Returns the rewritten message, or the original if no mapping applies.
 func mapError(msg string) string {
+	msg = inputNoise.ReplaceAllString(msg, "")
 	lower := strings.ToLower(msg)
+
+	// Route53 refusing a record. Before the general permission errors, which
+	// would hide the setting that fixes it.
+	if strings.Contains(lower, "changeresourcerecordsets") &&
+		containsAny(lower, "accessdenied", "access denied", "not authorized") {
+		return rewriteAccessDenied(msg) + "\n    " +
+			"If this role may only add DNS records, set dns.route53.addOnly to true: Anvil then never changes or deletes them."
+	}
+	if strings.Contains(lower, "tried to create resource record set") && strings.Contains(lower, "already exists") {
+		return "A DNS record for this name already exists, and Anvil doesn't overwrite it.\n    " + strings.TrimSpace(msg) +
+			"\n    If it's left over from an earlier deploy, delete it in Route53 and deploy again. Otherwise change it by hand."
+	}
 
 	// AWS credentials
 	if containsAny(lower, "no valid credential", "failed to load credentials",
